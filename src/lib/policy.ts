@@ -415,3 +415,33 @@ export function canManageJudging(user: Viewer | null): boolean {
 export function canSeeJudgingResults(user: Viewer | null): boolean {
   return canCompetition(user, "view");
 }
+
+// ---------------------------------------------------------------------------
+// Email workspace
+// ---------------------------------------------------------------------------
+
+/**
+ * Who may use the Email section.
+ *
+ *   view, reply, send   T2 Head and above: read the help and support inboxes,
+ *                       reply in a conversation, and write to individual
+ *                       people or one team.
+ *   bulk                T3 Admin and above: one message to many recipients
+ *                       (registration groups, whole tracks).
+ *   settings            T3 Admin and above: sender addresses, templates shared
+ *                       by everyone, integrations and their status.
+ *
+ * The page grid ("email") is applied first, the same way as everywhere else,
+ * and alumni and inactive accounts get nothing.
+ */
+export type EmailOp = "view" | "reply" | "send" | "bulk" | "settings";
+
+export function canEmail(user: Viewer | null, op: EmailOp): boolean {
+  if (!user) return false;
+  if (!user.isActive || user.deletedAt || user.isAlumni) return false;
+  const level = pageLevel(user, "email");
+  if (level === "NONE") return false;
+  if (op !== "view" && level !== "EDIT") return false;
+  if (op === "bulk" || op === "settings") return isAdmin(user);
+  return atLeast(user, "T2_HEAD");
+}

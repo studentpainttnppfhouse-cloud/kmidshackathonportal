@@ -44,6 +44,7 @@ export type PageKey =
   | "announcements"
   | "event"
   | "notifications"
+  | "email"
   | "admin"
   | "audit"
   | "search"
@@ -172,6 +173,13 @@ export const PORTAL_PAGES: readonly PortalPage[] = [
     blurb: "What the portal pushes into Microsoft Teams, and the delivery log.",
   },
   {
+    key: "email",
+    label: "Email",
+    href: "/email",
+    nav: true,
+    blurb: "Help and support inboxes, replies to participants and bulk email. Heads and above.",
+  },
+  {
     key: "admin",
     label: "Admin",
     href: "/admin",
@@ -276,6 +284,7 @@ export function defaultAccess(key: PageKey, tier: Tier): PageAccessLevel {
       // to T3, but relaxing it stays a decision somebody makes on purpose.
       return rank >= TIER_ORDER.T4_OWNER ? "EDIT" : "NONE";
     case "notifications":
+    case "email":
       return rank >= TIER_ORDER.T2_HEAD ? "EDIT" : "NONE";
     default:
       return "EDIT";

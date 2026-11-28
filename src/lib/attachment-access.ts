@@ -1,7 +1,7 @@
 import "server-only";
 import { readDrive, canEditDrive } from "./workspace-access";
 import { db } from "@/lib/db";
-import { can, canCompetition, canSeePage, type Viewer } from "@/lib/policy";
+import { can, canCompetition, canEmail, canSeePage, type Viewer } from "@/lib/policy";
 import {
   canRenderInline,
   isParentType,
@@ -239,6 +239,23 @@ export async function resolveParent(
         canWrite: mine && row.form.isOpen,
         path: `/forms/${row.form.id}`,
         label: "this response",
+      };
+    }
+
+    case "email_message": {
+      // Mail in the help and support inboxes, and files staff attach to what
+      // they send. Readable by whoever can open the Email section; written
+      // only by the email code itself, never through the generic upload.
+      const message = await db.emailMessage.findUnique({ where: { id: parentId }, select: { threadId: true } });
+      if (!message) return DENIED(parentType, parentId);
+      return {
+        parentType,
+        parentId,
+        departmentId: null,
+        canRead: canEmail(viewer, "view"),
+        canWrite: false,
+        path: message.threadId ? `/email/${message.threadId}` : "/email",
+        label: "this email",
       };
     }
 
