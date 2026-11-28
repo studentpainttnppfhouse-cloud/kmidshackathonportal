@@ -85,6 +85,8 @@ export const PARENT_TYPES = [
   // (national ID, ปพ.7). Split so identity files can be held to a higher bar.
   "competition_team",
   "competition_identity",
+  // Email workspace: files on an incoming or outgoing message.
+  "email_message",
 ] as const;
 
 export type ParentType = (typeof PARENT_TYPES)[number];

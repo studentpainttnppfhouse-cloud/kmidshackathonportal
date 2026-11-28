@@ -1293,3 +1293,181 @@ model CompetitionScore {
   @@index([submissionId])
   @@map("competition_scores")
 }
+
+// ---------------------------------------------------------------------------
+// Email workspace — help@ / support@ conversations and bulk email
+// ---------------------------------------------------------------------------
+//
+// Outbound goes through Resend. Inbound arrives from a Cloudflare Email Worker
+// on help@ and support@ (Cloudflare keeps the root MX records and keeps
+// forwarding a copy to Gmail). See docs/EMAIL.md.
+
+model EmailThread {
+  id               String    @id @default(cuid())
+  /// "support" or "help": which inbox the conversation belongs to.
+  mailbox          String    @db.VarChar(16)
+  /// "conversation" (shown in the inbox) or "broadcast" (one recipient of a
+  /// bulk email; hidden until they reply, then it becomes a conversation).
+  kind             String    @default("conversation") @db.VarChar(16)
+  subject          String    @db.VarChar(300)
+  /// "open" or "resolved".
+  status           String    @default("open") @db.VarChar(16)
+  /// The outside person this conversation is with.
+  participantEmail String    @db.VarChar(254)
+  participantName  String?   @db.VarChar(200)
+  /// Competition team, when the address matches a registration.
+  teamId           String?
+  assigneeId       String?
+  /// Secret routing token: replies to support+<token>@ land here.
+  replyToken       String    @unique @db.VarChar(40)
+  lastMessageAt    DateTime  @default(now())
+  /// "in" or "out", for "waiting on us" / "waiting on them".
+  lastDirection    String    @default("in") @db.VarChar(8)
+  lastStaffReplyById String?
+  lastStaffReplyAt DateTime?
+  campaignId       String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  messages EmailMessage[]
+  notes    EmailNote[]
+  reads    EmailThreadRead[]
+
+  @@index([kind, status, lastMessageAt])
+  @@index([assigneeId])
+  @@index([participantEmail])
+  @@index([campaignId])
+  @@map("email_threads")
+}
+
+/// Per-staff read marker, for unread state.
+model EmailThreadRead {
+  threadId String
+  userId   String
+  readAt   DateTime @default(now())
+
+  thread EmailThread @relation(fields: [threadId], references: [id])
+
+  @@id([threadId, userId])
+  @@index([userId])
+  @@map("email_thread_reads")
+}
+
+model EmailMessage {
+  id           String   @id @default(cuid())
+  threadId     String?
+  /// "in" (received) or "out" (sent by staff or the system).
+  direction    String   @db.VarChar(8)
+  /// out: draft | queued | sending | sent | delivered | delayed | bounced |
+  ///      complained | failed | suppressed
+  /// in:  received
+  status       String   @db.VarChar(16)
+  fromAddress  String   @db.VarChar(254)
+  fromName     String?  @db.VarChar(200)
+  /// JSON array of addresses. One address for staff sends and bulk rows.
+  toAddresses  Json
+  ccAddresses  Json?
+  subject      String   @db.VarChar(300)
+  /// What staff wrote (Markdown). Rendered to html/text at send time.
+  bodyMarkdown String?  @db.Text
+  bodyHtml     String?  @db.MediumText
+  bodyText     String?  @db.MediumText
+  /// RFC 5322 Message-ID: ours for outbound, the sender's for inbound.
+  messageIdHeader String? @unique @db.VarChar(300)
+  inReplyTo    String?  @db.VarChar(300)
+  references   String?  @db.Text
+  /// Resend's email id, for matching delivery webhooks.
+  providerId   String?  @unique @db.VarChar(100)
+  /// Prevents a double click or a retry from sending twice.
+  idempotencyKey String? @unique @db.VarChar(100)
+  sentById     String?
+  campaignId   String?
+  error        String?  @db.Text
+  attempts     Int      @default(0)
+  nextAttemptAt DateTime?
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  thread EmailThread? @relation(fields: [threadId], references: [id])
+
+  @@index([threadId, createdAt])
+  @@index([status, nextAttemptAt])
+  @@index([campaignId])
+  @@index([direction, status, createdAt])
+  @@map("email_messages")
+}
+
+/// One bulk send. Each recipient gets their own EmailMessage (private, personalised).
+model EmailCampaign {
+  id             String   @id @default(cuid())
+  mailbox        String   @default("support") @db.VarChar(16)
+  subject        String   @db.VarChar(300)
+  bodyMarkdown   String   @db.Text
+  /// The audience as chosen, for the record (group, track, filters).
+  audience       Json
+  /// draft | queued | sending | done | cancelled
+  status         String   @default("draft") @db.VarChar(16)
+  recipientCount Int      @default(0)
+  sentCount      Int      @default(0)
+  failedCount    Int      @default(0)
+  createdById    String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status])
+  @@map("email_campaigns")
+}
+
+/// Staff-only notes on a conversation. Never sent.
+model EmailNote {
+  id        String   @id @default(cuid())
+  threadId  String
+  authorId  String
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  thread EmailThread @relation(fields: [threadId], references: [id])
+
+  @@index([threadId, createdAt])
+  @@map("email_notes")
+}
+
+model EmailTemplate {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(120)
+  subject      String   @db.VarChar(300)
+  bodyMarkdown String   @db.Text
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("email_templates")
+}
+
+/// Addresses we must not send bulk mail to (unsubscribed), or at all (hard
+/// bounce, spam complaint).
+model EmailSuppression {
+  email     String   @id @db.VarChar(254)
+  /// unsubscribe | bounce | complaint | manual
+  reason    String   @db.VarChar(16)
+  detail    String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("email_suppressions")
+}
+
+/// Every webhook delivery we accepted, keyed by the provider's event id, so a
+/// retried webhook is processed once.
+model EmailEvent {
+  id         String   @id @db.VarChar(120)
+  /// "resend" or "inbound"
+  source     String   @db.VarChar(16)
+  type       String   @db.VarChar(60)
+  payload    Json
+  receivedAt DateTime @default(now())
+
+  @@index([source, receivedAt])
+  @@map("email_events")
+}

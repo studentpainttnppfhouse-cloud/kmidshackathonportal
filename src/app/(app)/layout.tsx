@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { getViewer } from "@/lib/session";
 import { atLeast, canSeePage, isAdmin, isOwner } from "@/lib/authorize";
-import { canSeeJudgingResults } from "@/lib/policy";
+import { canEmail, canSeeJudgingResults } from "@/lib/policy";
+import { countUnreadThreads } from "@/lib/email/queries";
 import { isJudge } from "@/lib/competition/judging-server";
 import { signOut } from "@/lib/actions/auth";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
@@ -69,6 +70,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .map(({ href, label, badge }) => ({ href, label, badge }));
 
   if (canSeeJudgingResults(viewer) || (await isJudge(viewer.id))) items.push({ href: "/judging", label: "Judging" });
+  if (canEmail(viewer, "view")) {
+    const unread = await countUnreadThreads(viewer.id).catch(() => 0);
+    items.push({ href: "/email", label: "Email", badge: unread || undefined });
+  }
   if (isAdmin(viewer) && sees("admin")) items.push({ href: "/admin", label: "Admin" });
   if (isAdmin(viewer) && sees("audit")) items.push({ href: "/admin/audit", label: "Audit log" });
   if (atLeast(viewer, "T2_HEAD")) items.push({ href: "/assistant", label: "Assistant" });
