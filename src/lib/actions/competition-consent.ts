@@ -157,9 +157,8 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
     id: loaded.form.id,
     detail: `${team.teamCode} round ${part} consent signed for member ${n} from ${ip}`,
   });
-  revalidatePath(`/forms/${loaded.form.id}`);
-  revalidatePath(`/forms/${loaded.form.id}/teams/${team.id}`);
-  revalidatePath(`/f/${loaded.form.id}/team/${token}`);
+  // No revalidatePath here: it would make Next re-render this public page
+  // under the person who is signing. Staff pages always render fresh.
   return { ok: `Signed on ${bangkokTimestamp(new Date(entry.signedAt))}.` };
 }
 

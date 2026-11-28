@@ -12,9 +12,11 @@ const H = 160;
 /** A drawing box for a signature. Works with touch, pen and mouse. */
 function SignaturePad({ name, label }: { name: string; label: string }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
-  const hidden = useRef<HTMLInputElement | null>(null);
   const drawing = useRef(false);
-  const [empty, setEmpty] = useState(true);
+  // Held in state, not written into the input by hand: React re-renders the
+  // hidden input on every state change and would reset a hand-set value.
+  const [data, setData] = useState("");
+  const empty = data === "";
 
   const prepare = () => {
     const ctx = canvas.current?.getContext("2d");
@@ -53,10 +55,7 @@ function SignaturePad({ name, label }: { name: string; label: string }) {
   const end = () => {
     if (!drawing.current) return;
     drawing.current = false;
-    if (canvas.current && hidden.current) {
-      hidden.current.value = canvas.current.toDataURL("image/png");
-      setEmpty(false);
-    }
+    if (canvas.current) setData(canvas.current.toDataURL("image/png"));
   };
   const clear = () => {
     const c = canvas.current;
@@ -64,8 +63,7 @@ function SignaturePad({ name, label }: { name: string; label: string }) {
     if (!c || !ctx) return;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
-    if (hidden.current) hidden.current.value = "";
-    setEmpty(true);
+    setData("");
   };
 
   return (
@@ -95,7 +93,7 @@ function SignaturePad({ name, label }: { name: string; label: string }) {
         onPointerCancel={end}
         onPointerLeave={end}
       />
-      <input ref={hidden} type="hidden" name={name} defaultValue="" />
+      <input type="hidden" name={name} value={data} readOnly />
       <div className="mt-1 flex items-center justify-between text-xs text-faint">
         <span>{empty ? "Draw inside the box." : "Signature captured."}</span>
         <button type="button" onClick={clear} className="font-semibold text-brand-deep">
@@ -120,6 +118,14 @@ export function ConsentMemberForm({
   studentName: string;
 }) {
   const [state, action] = useActionState(signConsent, initial);
+  // Once signed, the card locks right away instead of waiting for a reload.
+  if (state.ok) {
+    return (
+      <p role="status" className="hs-feedback hs-feedback-ok">
+        <span aria-hidden="true">🔒</span> {state.ok}
+      </p>
+    );
+  }
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="formId" value={formId} />

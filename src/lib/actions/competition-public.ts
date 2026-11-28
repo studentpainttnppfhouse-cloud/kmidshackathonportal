@@ -1,7 +1,6 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
@@ -244,7 +243,6 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
     id: form.id,
     detail: `Registered ${created.teamCode} "${created.teamName}" (${created.memberCount} member${created.memberCount === 1 ? "" : "s"}) from ${ip}`,
   });
-  revalidatePath(`/forms/${form.id}`);
 
   return finishRegistration(created, form.id, definition.receipt, true, token);
 }
@@ -468,7 +466,6 @@ async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageS
     id: loaded.form.id,
     detail: `${team.teamCode} submitted stage ${stage} (${reference})`,
   });
-  revalidatePath(`/forms/${loaded.form.id}`);
 
   const at = bangkokTimestamp(now);
   return {
