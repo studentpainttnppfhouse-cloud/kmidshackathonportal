@@ -19,7 +19,14 @@ export async function sendMail(to: string, subject: string, html: string, text: 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || DEFAULT_FROM, to: [to], subject, html, text }),
+      body: JSON.stringify({
+        from: process.env.MAIL_FROM || DEFAULT_FROM,
+        to: [to],
+        subject,
+        html,
+        text,
+        ...(process.env.MAIL_REPLY_TO ? { reply_to: process.env.MAIL_REPLY_TO } : {}),
+      }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) console.error("[mail] Resend refused the email:", res.status, await res.text().catch(() => ""));
