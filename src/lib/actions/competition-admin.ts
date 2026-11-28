@@ -154,31 +154,54 @@ export async function saveCompetitionSettings(_prev: AdminState, formData: FormD
   const text = (key: string) => String(formData.get(key) ?? "");
   const tick = (key: string) => formData.get(key) === "on";
 
+  const current = loaded.settings;
+  const external = loaded.workflow.track === "external";
+
+  // Payment images arrive as one JSON list of small data URLs.
+  let paymentImages = current.paymentImages;
+  if (external) {
+    try {
+      const list: unknown = JSON.parse(text("paymentImages") || "[]");
+      if (!Array.isArray(list) || list.some((item) => typeof item !== "string")) throw new Error("bad list");
+      paymentImages = list as string[];
+    } catch {
+      return { error: "The payment images could not be read. Remove them and add them again." };
+    }
+  }
+
+  // Start from what is saved, so settings this form does not show (the consent
+  // texts, "defaults applied") are never wiped by a save.
   const parsed = settingsSchema.safeParse({
+    ...current,
     rulesUrl: text("rulesUrl"),
     privacyUrl: text("privacyUrl"),
     promptUrl: text("promptUrl"),
     rubricUrl: text("rubricUrl"),
+    rulesContent: text("rulesContent"),
+    privacyContent: text("privacyContent"),
     closeTimeConfirmed: tick("closeTimeConfirmed"),
-    internalDeadlineConfirmed: tick("internalDeadlineConfirmed"),
-    reviewerAccess: text("reviewerAccess"),
-    reviewerEmail: text("reviewerEmail"),
-    payeeName: text("payeeName"),
-    bankName: text("bankName"),
-    accountNumber: text("accountNumber"),
-    promptPayId: text("promptPayId"),
-    paymentQr: formData.get("paymentQrClear") === "1" ? "" : text("paymentQr") || loaded.settings.paymentQr,
-    expectedFee: text("expectedFee") || "599",
-    refundPolicy: text("refundPolicy"),
-    capacity: text("capacity"),
-    capacityDecided: tick("capacityDecided"),
-    capacityNote: text("capacityNote"),
+    internalDeadlineConfirmed: external ? current.internalDeadlineConfirmed : tick("internalDeadlineConfirmed"),
+    ...(external
+      ? {
+          payeeName: text("payeeName"),
+          bankName: text("bankName"),
+          accountNumber: text("accountNumber"),
+          promptPayId: text("promptPayId"),
+          paymentQr: formData.get("paymentQrClear") === "1" ? "" : text("paymentQr") || current.paymentQr,
+          paymentInstructions: text("paymentInstructions"),
+          paymentImages,
+          expectedFee: text("expectedFee") || "599",
+          refundPolicy: text("refundPolicy"),
+          capacity: text("capacity"),
+          capacityDecided: tick("capacityDecided"),
+          capacityNote: text("capacityNote"),
+        }
+      : {}),
     guardianConsentText: text("guardianConsentText"),
     finalPromptNote: text("finalPromptNote"),
     aiRulesNote: text("aiRulesNote"),
     // Only the owner hands publishing to admins.
-    publishDelegatedToAdmins:
-      viewer.tier === "T4_OWNER" ? tick("publishDelegatedToAdmins") : loaded.settings.publishDelegatedToAdmins,
+    publishDelegatedToAdmins: viewer.tier === "T4_OWNER" ? tick("publishDelegatedToAdmins") : current.publishDelegatedToAdmins,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Those settings are not valid." };
 

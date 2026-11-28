@@ -15,6 +15,7 @@ import {
 import { formatBytes } from "@/lib/attachments";
 import { renderMarkdown } from "@/lib/markdown";
 import type { RegisterState, StageState } from "@/lib/actions/competition-public";
+import { InfoButtons, type InfoDocs } from "@/components/competition-info";
 
 /**
  * Answering a competition form, one lettered part at a time.
@@ -35,7 +36,10 @@ export type PaymentPanel = {
   promptPayId: string;
   paymentQr: string;
   expectedFee: string;
-  refundPolicy: string;
+  /** Markdown shown above the payee details. */
+  paymentInstructions: string;
+  /** Small data-URL images (QR codes, bank screenshots). */
+  paymentImages: string[];
 };
 
 export type TeamSummary = { code: string; name: string; roster: string[] };
@@ -45,6 +49,8 @@ type Common = {
   sections: CSection[];
   maxBytes: number;
   submitLabel: string;
+  /** Rules, privacy and refund pop-ups. A missing one hides its button. */
+  info?: InfoDocs | null;
 };
 
 type RegisterProps = Common & {
@@ -208,7 +214,13 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
           <legend className="text-lg font-bold text-ink">{section.title}</legend>
           {section.intro ? <p className="text-sm text-muted">{section.intro}</p> : null}
           {register && section.key === "E" && (props as RegisterProps).payment ? (
-            <PaymentDetails payment={(props as RegisterProps).payment!} />
+            <PaymentDetails payment={(props as RegisterProps).payment!} info={props.info} />
+          ) : null}
+          {section.key === "D" && props.info && (props.info.rules || props.info.privacy) ? (
+            <div className="space-y-2 rounded-2xl border border-line bg-tint/40 p-4 text-sm">
+              <p className="text-muted">Read these before you tick the boxes below.</p>
+              <InfoButtons info={props.info} show={["rules", "privacy"]} />
+            </div>
           ) : null}
           <SectionFields
             section={section}
@@ -696,10 +708,13 @@ async function shrinkImage(file: File): Promise<File> {
 // Payment, review and receipt
 // ---------------------------------------------------------------------------
 
-function PaymentDetails({ payment }: { payment: PaymentPanel }) {
+function PaymentDetails({ payment, info }: { payment: PaymentPanel; info?: InfoDocs | null }) {
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-tint/40 p-4 text-sm">
-      <p className="font-semibold text-ink">Pay {payment.expectedFee || "599"} THB to:</p>
+      <p className="font-semibold text-ink">Pay {payment.expectedFee || "599"} THB</p>
+      {payment.paymentInstructions ? (
+        <div className="hs-prose hs-prose-compact" dangerouslySetInnerHTML={md(payment.paymentInstructions)} />
+      ) : null}
       <dl className="grid gap-1 text-muted sm:grid-cols-[auto_1fr] sm:gap-x-4">
         {payment.payeeName ? (
           <>
@@ -726,16 +741,22 @@ function PaymentDetails({ payment }: { payment: PaymentPanel }) {
           </>
         ) : null}
       </dl>
-      {payment.paymentQr ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={payment.paymentQr} alt="Payment QR code" className="h-48 w-48 rounded-lg border border-line bg-white object-contain p-1" />
-      ) : null}
-      {payment.refundPolicy ? (
-        <div>
-          <p className="font-semibold text-ink">Refunds and withdrawal</p>
-          <div className="hs-prose hs-prose-compact mt-1" dangerouslySetInnerHTML={md(payment.refundPolicy)} />
+      {payment.paymentQr || payment.paymentImages.length > 0 ? (
+        <div className="flex flex-wrap gap-3">
+          {[payment.paymentQr, ...payment.paymentImages]
+            .filter(Boolean)
+            .map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={i}
+                src={src}
+                alt={`Payment detail ${i + 1}`}
+                className="max-h-72 max-w-full rounded-lg border border-line bg-white object-contain p-1"
+              />
+            ))}
         </div>
       ) : null}
+      {info?.refund ? <InfoButtons info={info} show={["refund"]} /> : null}
     </div>
   );
 }

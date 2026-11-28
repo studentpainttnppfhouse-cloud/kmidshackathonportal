@@ -8,6 +8,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildTemplate } from "../src/lib/competition/templates";
 import {
+  AGREED_CLOSES_AT,
+  AGREED_OPENS_AT,
+  mergeAgreedDefaults,
+} from "../src/lib/competition/install";
+import {
+  capacityOf,
   checkCompetitionDefinition,
   competitionDefinitionSchema,
   durationSeconds,
@@ -244,20 +250,101 @@ test("publishing stays blocked until the organizer decides, and nothing is guess
   const none = { opensAt: null, closesAt: null };
   const internalIssues = unresolvedSettings("internal", empty, none).filter((i) => i.blocksPublish).map((i) => i.key);
   assert.ok(internalIssues.includes("internalDeadlineConfirmed"));
-  assert.ok(!internalIssues.includes("payeeName"));
+  assert.ok(!internalIssues.includes("paymentMethod"));
   const externalIssues = unresolvedSettings("external", empty, none).filter((i) => i.blocksPublish).map((i) => i.key);
-  for (const key of ["payeeName", "paymentMethod", "refundPolicy", "capacity", "rulesUrl", "privacyUrl"]) {
+  for (const key of ["paymentMethod", "refundPolicy", "capacity", "rules", "privacy"]) {
     assert.ok(externalIssues.includes(key), key);
   }
   const ready = parseSettings({
     rulesUrl: "https://example.com/rules",
-    privacyUrl: "https://example.com/privacy",
-    reviewerAccess: "anyone_with_link",
+    privacyContent: "The approved notice.",
     closeTimeConfirmed: true,
     internalDeadlineConfirmed: true,
   });
   const times = { opensAt: new Date(), closesAt: new Date() };
   assert.equal(unresolvedSettings("internal", ready, times).filter((i) => i.blocksPublish).length, 0);
+});
+
+test("the checklist no longer asks about reviewers, and accepts text or a link", () => {
+  const none = { opensAt: null, closesAt: null };
+  for (const track of ["internal", "external"] as const) {
+    const keys = unresolvedSettings(track, parseSettings({}), none).map((i) => i.key);
+    assert.ok(!keys.includes("reviewerAccess"));
+    assert.ok(!keys.includes("reviewerEmail"));
+    assert.ok(keys.includes("rules") && keys.includes("privacy"));
+  }
+  const blocking = (settings: object) =>
+    unresolvedSettings("external", parseSettings(settings), none)
+      .filter((i) => i.blocksPublish)
+      .map((i) => i.key);
+  assert.ok(!blocking({ rulesContent: "Rules" }).includes("rules"));
+  assert.ok(!blocking({ privacyUrl: "https://example.com/p" }).includes("privacy"));
+  // Any one payment detail is enough, and the payee name alone is not required.
+  assert.ok(blocking({}).includes("paymentMethod"));
+  const image = "data:image/jpeg;base64,AAAA";
+  for (const part of [
+    { payeeName: "KMIDS" },
+    { accountNumber: "123" },
+    { promptPayId: "0812345678" },
+    { paymentQr: image },
+    { paymentInstructions: "Pay by transfer." },
+    { paymentImages: [image] },
+  ]) {
+    assert.ok(!blocking(part).includes("paymentMethod"), JSON.stringify(part));
+  }
+});
+
+test("capacityOf reads a positive whole number and nothing else", () => {
+  assert.equal(capacityOf(parseSettings({ capacity: "150" })), 150);
+  assert.equal(capacityOf(parseSettings({ capacity: " 20 " })), 20);
+  for (const bad of ["", "0", "-5", "1.5", "abc", "1e3", "150 teams"]) {
+    assert.equal(capacityOf(parseSettings({ capacity: bad })), null, bad);
+  }
+});
+
+test("agreed defaults fill only what is empty and apply once", () => {
+  const none = { opensAt: null, closesAt: null };
+  const external = mergeAgreedDefaults("external", parseSettings({}), none);
+  assert.equal(external.changed, true);
+  assert.equal(external.opensAt?.toISOString(), AGREED_OPENS_AT.toISOString());
+  assert.equal(external.closesAt?.toISOString(), AGREED_CLOSES_AT.toISOString());
+  assert.equal(external.opensAt?.toISOString(), "2026-12-11T02:09:00.000Z");
+  assert.equal(external.closesAt?.toISOString(), "2027-02-14T16:59:59.000Z");
+  assert.equal(external.settings.capacity, "150");
+  assert.equal(external.settings.capacityDecided, true);
+  assert.equal(external.settings.closeTimeConfirmed, true);
+  assert.equal(external.settings.defaultsApplied, true);
+  assert.ok(external.settings.refundPolicy.includes("non-refundable"));
+  assert.equal(external.settings.internalDeadlineConfirmed, false);
+
+  const internal = mergeAgreedDefaults("internal", parseSettings({}), none);
+  assert.equal(internal.settings.internalDeadlineConfirmed, true);
+  assert.equal(internal.settings.capacity, "");
+  assert.equal(internal.settings.refundPolicy, "");
+
+  // The merged defaults satisfy the checklist except for the things still to come.
+  const left = unresolvedSettings("external", external.settings, external)
+    .filter((i) => i.blocksPublish)
+    .map((i) => i.key);
+  assert.deepEqual(left.sort(), ["paymentMethod", "privacy", "rules"]);
+});
+
+test("agreed defaults never overwrite a value and do nothing once applied", () => {
+  const opens = new Date("2026-11-01T00:00:00Z");
+  const set = parseSettings({ capacity: "80", capacityNote: "Mine", refundPolicy: "Custom policy" });
+  const merged = mergeAgreedDefaults("external", set, { opensAt: opens, closesAt: null });
+  assert.equal(merged.settings.capacity, "80");
+  assert.equal(merged.settings.capacityNote, "Mine");
+  assert.equal(merged.settings.refundPolicy, "Custom policy");
+  assert.equal(merged.opensAt?.toISOString(), opens.toISOString());
+  assert.equal(merged.closesAt?.toISOString(), AGREED_CLOSES_AT.toISOString());
+
+  const done = parseSettings({ defaultsApplied: true });
+  const again = mergeAgreedDefaults("external", done, { opensAt: null, closesAt: null });
+  assert.equal(again.changed, false);
+  assert.equal(again.settings, done);
+  assert.equal(again.opensAt, null);
+  assert.equal(again.closesAt, null);
 });
 
 // ---------------------------------------------------------------------------

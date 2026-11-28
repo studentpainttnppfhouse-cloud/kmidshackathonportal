@@ -10,6 +10,7 @@ import { rateLimit, retryMessage, RULES } from "@/lib/rate-limit";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { mailEnabled, sendMail } from "@/lib/mail";
 import {
+  capacityOf,
   keyQuestionIds,
   validateQuestions,
   type CAnswers,
@@ -69,6 +70,30 @@ function isUniqueClash(error: unknown): boolean {
   return (error as { code?: string })?.code === "P2002";
 }
 
+/** Thrown inside the registration transaction to roll it back when the cap is reached. */
+class RegistrationFull extends Error {}
+
+const fullMessage = (cap: number) => `Registration is full. All ${cap} places have been taken.`;
+
+/** Teams that hold a place: everyone except rejected and withdrawn. */
+async function placesTaken(workflowId: string): Promise<number> {
+  return db.competitionTeam.count({
+    where: { workflowId, registrationStatus: { notIn: ["rejected", "withdrawn"] } },
+  });
+}
+
+/** Files stored for a registration that did not go through belong to nothing. */
+async function discardTeamFiles(teamId: string): Promise<void> {
+  const rows = await db.attachment.findMany({
+    where: { parentId: teamId, parentType: { in: ["competition_identity", "competition_team"] }, deletedAt: null },
+    select: { id: true },
+  });
+  if (rows.length === 0) return;
+  const ids = rows.map((row) => row.id);
+  await db.attachment.updateMany({ where: { id: { in: ids } }, data: { deletedAt: new Date() } });
+  await db.attachmentChunk.deleteMany({ where: { attachmentId: { in: ids } } });
+}
+
 function fileFromForm(formData: FormData, name: string): File | null {
   const value = formData.get(name);
   return value && typeof value === "object" && "size" in value && (value as File).size > 0 ? (value as File) : null;
@@ -126,6 +151,12 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
   const representativeEmail = (validated.answers[keys.representativeEmail] ?? "").toLowerCase();
   if (!teamName || !representativeEmail) return { error: "Team name and Member 1's email are required." };
 
+  // First come, first served: the external track has a strict cap. This early
+  // look saves storing files for a registration that cannot succeed; the
+  // check inside the transaction below is the one that cannot be raced.
+  const cap = workflow.track === "external" ? capacityOf(loaded.settings) : null;
+  if (cap !== null && (await placesTaken(workflow.id)) >= cap) return { error: fullMessage(cap) };
+
   // The id is chosen here so files can be stored against it before the row
   // exists. If the transaction then fails, those files belong to nothing and
   // no permission check will ever hand them out.
@@ -162,6 +193,13 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
           data: { next: { increment: 1 } },
         });
         const seq = counter.next;
+        if (cap !== null) {
+          // The UPDATE above holds the counter row, so registrations run one
+          // at a time. A locking read sees the latest committed rows, not this
+          // transaction's start snapshot (TiDB pessimistic transactions).
+          const rows = await tx.$queryRaw<{ n: bigint | number }[]>`SELECT COUNT(*) AS n FROM competition_teams WHERE workflowId = ${workflow.id} AND registrationStatus NOT IN ('rejected','withdrawn') FOR UPDATE`;
+          if (Number(rows[0]?.n ?? 0) >= cap) throw new RegistrationFull();
+        }
         return tx.competitionTeam.create({
           data: {
             id: teamId,
@@ -183,6 +221,15 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
         });
       });
     } catch (error) {
+      if (error instanceof RegistrationFull && cap !== null) {
+        await discardTeamFiles(teamId);
+        await audit(null, "competition.register.full", {
+          type: "form",
+          id: form.id,
+          detail: `Turned away "${teamName}" from ${ip}: all ${cap} places are taken`,
+        });
+        return { error: fullMessage(cap) };
+      }
       if (!isUniqueClash(error)) throw error;
       // Either a double-click landed first (same idempotency key), or two
       // brand-new counters raced to be created. Look, then retry.

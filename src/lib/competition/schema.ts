@@ -213,6 +213,14 @@ export function parseSettings(raw: unknown): CompetitionSettings {
   return parsed.success ? parsed.data : settingsSchema.parse({});
 }
 
+/** The entry cap as a positive whole number, or null when there is none. */
+export function capacityOf(settings: Pick<CompetitionSettings, "capacity">): number | null {
+  const raw = settings.capacity.trim();
+  if (!/^\d{1,6}$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
 export type SettingIssue = { key: string; label: string; blocksPublish: boolean };
 
 /**
@@ -233,21 +241,29 @@ export function unresolvedSettings(
   need(timing.opensAt !== null, "opensAt", "Opening date and time");
   need(timing.closesAt !== null, "closesAt", "Closing date and time");
   need(settings.closeTimeConfirmed, "closeTimeConfirmed", "Closing time confirmed as the published one");
-  need(settings.rulesUrl !== "", "rulesUrl", "Rules & Information link (acknowledgement D07 points at it)");
-  need(settings.privacyUrl !== "", "privacyUrl", "Approved privacy notice link");
-  need(settings.reviewerAccess !== "", "reviewerAccess", "Reviewer access method for Round 1 folders");
-  if (settings.reviewerAccess === "reviewer_account") {
-    need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.reviewerEmail), "reviewerEmail", "Reviewer account email");
-  }
+  need(
+    settings.rulesUrl !== "" || settings.rulesContent !== "",
+    "rules",
+    "Rules & Information (a link, or text shown in the pop-up)",
+  );
+  need(
+    settings.privacyUrl !== "" || settings.privacyContent !== "",
+    "privacy",
+    "Approved privacy notice (a link, or text shown in the pop-up)",
+  );
 
   if (track === "internal") {
     need(settings.internalDeadlineConfirmed, "internalDeadlineConfirmed", "Internal deadline confirmed");
   } else {
-    need(settings.payeeName !== "", "payeeName", "Payee name");
     need(
-      settings.accountNumber !== "" || settings.promptPayId !== "" || settings.paymentQr !== "",
+      settings.payeeName !== "" ||
+        settings.accountNumber !== "" ||
+        settings.promptPayId !== "" ||
+        settings.paymentQr !== "" ||
+        settings.paymentInstructions !== "" ||
+        settings.paymentImages.length > 0,
       "paymentMethod",
-      "Bank account, PromptPay ID or payment QR",
+      "Payment details (payee, account, PromptPay, QR, instructions or images)",
     );
     need(settings.refundPolicy !== "", "refundPolicy", "Refund and withdrawal policy");
     need(settings.capacityDecided, "capacity", "Entry cap and how it is counted");

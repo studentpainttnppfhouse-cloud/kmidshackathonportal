@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { TRACKS, type Track } from "./schema";
+import { TRACKS, parseSettings, type CompetitionSettings, type Track } from "./schema";
 import { TEMPLATE_KEY, TEMPLATE_YEAR, buildTemplate } from "./templates";
 
 /**
@@ -82,6 +82,84 @@ export async function installCompetitionTemplates(
   }
 
   return { created, ownerFound: true };
+}
+
+// ---------------------------------------------------------------------------
+// The organizers' agreed defaults
+// ---------------------------------------------------------------------------
+
+/** 11 December 2026, 09:09:00 Bangkok (UTC+7, no daylight saving). */
+export const AGREED_OPENS_AT = new Date("2026-12-11T09:09:00+07:00");
+/** 14 February 2027, 23:59:59 Bangkok. */
+export const AGREED_CLOSES_AT = new Date("2027-02-14T23:59:59+07:00");
+export const AGREED_CAPACITY = "150";
+export const AGREED_CAPACITY_NOTE = "External teams only. Rejected or withdrawn teams free their place.";
+export const AGREED_REFUND_POLICY = [
+  "The Round 1 registration fee of 599 THB is **non-refundable**.",
+  "",
+  "- Once a team has registered and paid, it cannot withdraw for a refund.",
+  "- Paying the fee does not guarantee a place in the finals.",
+  "- If the organizers cancel the event entirely, they will contact teams directly.",
+].join("\n");
+
+export type AgreedTiming = { opensAt: Date | null; closesAt: Date | null };
+
+/**
+ * The agreed defaults applied to one workflow's settings and times. Pure.
+ *
+ * Fills only what is empty, never overwrites a value someone set, and does
+ * nothing at all once `defaultsApplied` is true. It never publishes.
+ */
+export function mergeAgreedDefaults(
+  track: Track,
+  settings: CompetitionSettings,
+  timing: AgreedTiming,
+): { settings: CompetitionSettings; opensAt: Date | null; closesAt: Date | null; changed: boolean } {
+  if (settings.defaultsApplied) {
+    return { settings, opensAt: timing.opensAt, closesAt: timing.closesAt, changed: false };
+  }
+  const next: CompetitionSettings = { ...settings, closeTimeConfirmed: true, defaultsApplied: true };
+  if (track === "internal") {
+    next.internalDeadlineConfirmed = true;
+  } else {
+    if (next.capacity === "") next.capacity = AGREED_CAPACITY;
+    next.capacityDecided = true;
+    if (next.capacityNote === "") next.capacityNote = AGREED_CAPACITY_NOTE;
+    if (next.refundPolicy === "") next.refundPolicy = AGREED_REFUND_POLICY;
+  }
+  return {
+    settings: next,
+    opensAt: timing.opensAt ?? AGREED_OPENS_AT,
+    closesAt: timing.closesAt ?? AGREED_CLOSES_AT,
+    changed: true,
+  };
+}
+
+/**
+ * Fills in the organizers' decisions once per installed form. Safe on every
+ * boot: a form that already has `defaultsApplied` is skipped, so a later edit
+ * (even clearing a field) is never put back.
+ */
+export async function applyAgreedDefaults(db: PrismaClient): Promise<{ updated: Track[] }> {
+  const rows = await db.competitionWorkflow.findMany({
+    where: { installKey: { not: null } },
+    select: { id: true, track: true, settings: true, opensAt: true, closesAt: true },
+  });
+  const updated: Track[] = [];
+  for (const row of rows) {
+    const track: Track = row.track === "external" ? "external" : "internal";
+    const merged = mergeAgreedDefaults(track, parseSettings(row.settings), {
+      opensAt: row.opensAt,
+      closesAt: row.closesAt,
+    });
+    if (!merged.changed) continue;
+    await db.competitionWorkflow.update({
+      where: { id: row.id },
+      data: { settings: merged.settings, opensAt: merged.opensAt, closesAt: merged.closesAt },
+    });
+    updated.push(track);
+  }
+  return { updated };
 }
 
 async function freeSlug(db: PrismaClient, base: string): Promise<string> {
