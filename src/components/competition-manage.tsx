@@ -17,6 +17,8 @@ import {
   setStageH,
 } from "@/lib/actions/competition-admin";
 import { SettingsForm } from "@/components/competition-admin-forms";
+import { ConsentSettingsForm } from "@/components/consent-settings-form";
+import { consentSummary } from "@/lib/competition/consent";
 import { Banner, Card, SectionTitle } from "@/components/ui";
 
 const PAYMENT_LABEL: Record<string, string> = {
@@ -201,6 +203,24 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
         </Card>
       ) : null}
 
+      {mayEdit ? (
+        <Card>
+          <details className="hs-disclosure">
+            <summary>Consent forms</summary>
+            <div className="pt-4">
+              <ConsentSettingsForm
+                formId={form.id}
+                round1Text={settings.consentRound1Text}
+                round2Text={settings.consentRound2Text}
+                round1Due={settings.consentRound1Due}
+                round2Due={settings.consentRound2Due}
+                approved={settings.consentApproved}
+              />
+            </div>
+          </details>
+        </Card>
+      ) : null}
+
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <SectionTitle>
@@ -241,6 +261,7 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
                   <th className="py-2 pr-3">Folder</th>
                   <th className="py-2 pr-3">Access</th>
                   <th className="py-2 pr-3">Finalist</th>
+                  <th className="py-2 pr-3">Consent</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,6 +308,10 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
                       </td>
                       <td className="py-2 pr-3">{t.accessChecked ? "Checked" : "—"}</td>
                       <td className="py-2 pr-3">{t.finalist ? "Selected" : "—"}</td>
+                      <td className="py-2 pr-3">
+                        R1 {consentSummary(t.submissions, t.memberCount, 1).replace(" of ", "/")}
+                        {t.finalist ? `, R2 ${consentSummary(t.submissions, t.memberCount, 2).replace(" of ", "/")}` : ""}
+                      </td>
                     </tr>
                   );
                 })}

@@ -1,4 +1,5 @@
 import { csvCell } from "@/lib/forms-schema";
+import { consentSummary } from "./consent";
 import { MAX_MEMBERS, expandSection, type CAnswers, type CSection, type CompetitionDefinition, type Track } from "./schema";
 
 /**
@@ -122,6 +123,8 @@ export function buildCompetitionCsv(
       { header: "Access checked", value: (t) => (t.accessChecked ? "yes" : "no") },
       { header: "Selected finalist", value: (t) => (t.finalist ? "yes" : "no") },
       { header: "Schema version", value: (t) => String(t.schemaVersion) },
+      { header: "Consent Round 1 signed", value: (t) => consentSummary(t.submissions, t.memberCount, 1) },
+      { header: "Consent Round 2 signed", value: (t) => consentSummary(t.submissions, t.memberCount, 2) },
       ...questionColumns(
         definition.sections,
         (t) => t.registration.answers ?? {},
