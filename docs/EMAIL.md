@@ -92,3 +92,38 @@ Do these once, from a machine with Node 20 or newer. Nothing here sends mail.
 To test the portal without Cloudflare: `node scripts/send-test-inbound.mjs <url> <secret> <from> <to> <subject> [inReplyTo]`.
 
 A failed post to the portal never bounces mail. The Worker retries twice (1 s, 3 s) and then gives up; the Gmail copy remains.
+
+## Going live (checklist)
+
+Nothing below can be done from the code alone. Until every step passes, the email feature is built and tested locally but **not verified live**.
+
+1. **Render environment:** add these to the portal service, then redeploy:
+   - `RESEND_WEBHOOK_SECRET` (step 2)
+   - `INBOUND_EMAIL_SECRET` (any random 32+ characters, the same value as the Worker's)
+   - `EMAIL_DISPATCH_SECRET` (random 32+ characters)
+   - `MAIL_SUPPORT_FROM="KMIDS Hack Portal Support <support@kmidshackportal.com>"`
+   - `APP_URL=https://<portal domain>`
+   - Keep `RESEND_API_KEY` and `MAIL_FROM` as they are.
+2. **Resend webhook:** in Resend → Webhooks, add `https://<portal domain>/api/email/resend-webhook` for the events `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained` and `email.failed`. Copy its signing secret (`whsec_…`) into `RESEND_WEBHOOK_SECRET`.
+3. **Inbound Worker:** follow "Deploying the inbound Worker" above. Set `PORTAL_INBOUND_URL` to `https://<portal domain>/api/email/inbound`.
+4. **Queue safety net:** have a scheduler (cron-job.org, a GitHub Action or a Render cron job) call `GET https://<portal domain>/api/email/dispatch` with `Authorization: Bearer $EMAIL_DISPATCH_SECRET` every minute. Mail normally goes out straight away; this only picks up retries.
+5. **Live test.** Use the organizers' own addresses only, never participants.
+   1. In Email → Settings, send a test email to a personal address you control.
+   2. Confirm it arrives, and that Settings shows a recent Resend event and the message shows **Delivered**.
+   3. Reply to it from that mailbox. Confirm the reply appears in the same conversation in the portal without refreshing, and that a copy is in `kmidshackportal@gmail.com`.
+   4. Reply again from the portal and confirm it arrives threaded in the mail client.
+   5. Write a fresh email to `help@` from another address. Confirm it opens a new help@ conversation.
+
+### Tested locally (MariaDB, a mock Resend server, the real Worker code)
+
+Each of these passed:
+
+- **Inbound:** the Worker forwarded a copy to Gmail first and posted a signed copy to the portal. A new message created a conversation and kept its attachment. A duplicate delivery was stored once, and a bad signature was refused.
+- **Staff reply:** a reply sent from the browser reached Resend exactly once. It came from support@, with the private `support+token` reply address and our Message-ID.
+- **Delivery webhooks:** delivered status showed, a replayed webhook was ignored, and a late "sent" event did not overwrite "delivered".
+- **External replies:** a reply matched by the token, or by `In-Reply-To` alone, joined the right conversation. It appeared on an open page without a refresh, and the second staff reply threaded correctly.
+- **Staff workflow:** another staff member's open page showed "replied" when someone else answered. Internal notes were saved and never sent, and resolving worked.
+- **Private copies:** a message to two addresses went out as two private copies. A bulk send to 6 teams made 6 private messages, each with its tokens filled in and a List-Unsubscribe header.
+- **Unsubscribe:** the link worked, and a tampered link was refused.
+- **Failures:** when Resend was unreachable, the message stayed queued, then retried and sent. A hard bounce suppressed the address, and the next send was skipped.
+- **Permissions:** members are refused. Heads cannot open bulk email or settings. The dispatch endpoint refuses requests without its secret.

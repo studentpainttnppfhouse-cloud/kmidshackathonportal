@@ -17,7 +17,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 
 function FilterLink({ params, patch, children, active }: { params: InboxParams; patch: Partial<InboxParams>; children: React.ReactNode; active: boolean }) {
   return (
-    <Link href={inboxHref(params, patch)} aria-current={active ? "true" : undefined} className={`hs-chip ${active ? "is-active font-semibold text-brand-deep" : ""}`}>
+    <Link href={inboxHref(params, patch)} aria-current={active ? "true" : undefined} aria-pressed={active} className="hs-chip-toggle">
       {children}
     </Link>
   );
