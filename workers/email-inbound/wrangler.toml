@@ -1,0 +1,9 @@
+name = "kmids-email-inbound"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+GMAIL_FORWARD_TO = "kmidshackportal@gmail.com"
+PORTAL_INBOUND_URL = "https://REPLACE-WITH-PORTAL-HOST/api/email/inbound"
+
+# Secret, set with: npx wrangler secret put INBOUND_EMAIL_SECRET

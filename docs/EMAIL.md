@@ -72,3 +72,23 @@ Every message records `sentById`. Internal notes live in `email_notes` and are n
 | Outbound | `src/lib/email/resend.ts`, `render.ts`, `recipients.ts`, `outbox.ts`, `src/lib/actions/email.ts`, `src/app/api/email/{resend-webhook,dispatch,unsubscribe}` |
 | Inbound | `workers/email-inbound/`, `src/lib/email/threading.ts`, `src/lib/email/inbound.ts`, `src/app/api/email/inbound` |
 | Workspace UI | `src/app/(app)/email/**`, `src/components/email/**`, `src/lib/actions/email-workflow.ts`, `src/app/api/email/{stream,changes}` |
+
+## Deploying the inbound Worker
+
+Do these once, from a machine with Node 20 or newer. Nothing here sends mail.
+
+1. Install: `cd workers/email-inbound && npm install`.
+2. Log in to Cloudflare: `npx wrangler login`.
+3. Open `wrangler.toml` and set `PORTAL_INBOUND_URL` to `https://<portal host>/api/email/inbound`. `GMAIL_FORWARD_TO` stays `kmidshackportal@gmail.com`.
+4. Create a long random secret (at least 32 characters), then store it in the Worker: `npx wrangler secret put INBOUND_EMAIL_SECRET`. Set the same value as `INBOUND_EMAIL_SECRET` on the portal and redeploy the portal.
+5. Deploy: `npx wrangler deploy`.
+6. In the Cloudflare dashboard, open the domain, then Email, Email Routing.
+   1. Settings: turn on Subaddressing, so `support+<token>@` is delivered to the `support@` rule.
+   2. Routing rules: edit the `help@` rule and the `support@` rule. Change the action from "Send to an email" to "Send to a Worker" and pick `kmids-email-inbound`. Gmail forwarding continues, because the Worker forwards each message first.
+   3. Destination addresses: keep `kmidshackportal@gmail.com` listed and verified. `message.forward` only works for verified destinations.
+7. Do not add Resend inbound MX records at the root domain. Cloudflare Email Routing owns the root MX records, and only one receiver can.
+8. Verify: send a mail from a personal address to `support@kmidshackportal.com`. It must arrive in Gmail and appear as a new conversation in the portal inbox within a minute. Reply from the portal and answer that reply: the answer must join the same conversation. Use `npx wrangler tail` to read Worker logs.
+
+To test the portal without Cloudflare: `node scripts/send-test-inbound.mjs <url> <secret> <from> <to> <subject> [inReplyTo]`.
+
+A failed post to the portal never bounces mail. The Worker retries twice (1 s, 3 s) and then gives up; the Gmail copy remains.
