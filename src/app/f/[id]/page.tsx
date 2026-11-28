@@ -8,9 +8,11 @@ import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { FormFill } from "@/components/form-fill";
 import { formatDateLong } from "@/lib/dates";
 import { availability, bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
+import { capacityOf } from "@/lib/competition/schema";
 import { registerCompetitionTeam } from "@/lib/actions/competition-public";
 import { CompetitionForm } from "@/components/competition-form";
-import { EventLinks, Markdown, PublicShell } from "@/components/competition-public";
+import { InfoButtons } from "@/components/competition-info";
+import { EventLinks, Markdown, PublicShell, buildInfoDocs } from "@/components/competition-public";
 
 export const metadata: Metadata = { title: "Form · Hackathon Studio", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -103,9 +105,21 @@ async function CompetitionRegistrationPage({
           promptPayId: settings.promptPayId,
           paymentQr: settings.paymentQr,
           expectedFee: settings.expectedFee,
-          refundPolicy: settings.refundPolicy,
+          paymentInstructions: settings.paymentInstructions,
+          paymentImages: settings.paymentImages,
         }
       : null;
+  const info = buildInfoDocs(form.id, settings, workflow.track);
+
+  // The external track has a strict cap, first come, first served.
+  const cap = workflow.track === "external" ? capacityOf(settings) : null;
+  const taken =
+    cap !== null && state === "open"
+      ? await db.competitionTeam.count({
+          where: { workflowId: workflow.id, registrationStatus: { notIn: ["rejected", "withdrawn"] } },
+        })
+      : 0;
+  const full = cap !== null && taken >= cap;
 
   return (
     <PublicShell
@@ -125,12 +139,18 @@ async function CompetitionRegistrationPage({
         </p>
       ) : null}
       <Markdown source={definition.intro} className="mt-4" />
-      <div className="mt-4">
+      <div className="mt-4 space-y-2">
+        <InfoButtons info={info} show={["rules", "privacy"]} />
         <EventLinks settings={settings} />
       </div>
 
       <div className="mt-8">
-        {state === "open" ? (
+        {state === "open" && full ? (
+          <div className="rounded-2xl border border-line bg-surface-2 p-4">
+            <p className="text-lg font-bold text-ink">Registration is full</p>
+            <p className="mt-1 text-sm text-muted">All {cap} places have been taken. Thank you for your interest.</p>
+          </div>
+        ) : state === "open" ? (
           <CompetitionForm
             mode="register"
             formId={form.id}
@@ -139,6 +159,7 @@ async function CompetitionRegistrationPage({
             submitLabel={definition.registerLabel}
             action={registerCompetitionTeam}
             payment={payment}
+            info={info}
           />
         ) : state === "not_yet_open" ? (
           <p className="text-sm text-muted">

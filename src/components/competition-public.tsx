@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderMarkdown } from "@/lib/markdown";
-import type { CompetitionSettings } from "@/lib/competition/schema";
+import type { CompetitionSettings, Track } from "@/lib/competition/schema";
+import type { InfoDocs } from "@/components/competition-info";
 
 /** The white card every public competition page sits in. */
 export function PublicShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -25,13 +26,11 @@ export function Markdown({ source, className = "" }: { source: string; className
   );
 }
 
-/** Rules, privacy notice, prompt and rubric, whichever the organizers have set. */
+/** Round 1 prompt and rubric links. Rules and privacy are pop-ups, see `buildInfoDocs`. */
 export function EventLinks({ settings }: { settings: CompetitionSettings }) {
   const links = [
-    { href: settings.rulesUrl, label: "Rules & Information" },
     { href: settings.promptUrl, label: "Round 1 prompt" },
     { href: settings.rubricUrl, label: "Rubric" },
-    { href: settings.privacyUrl, label: "Privacy notice" },
   ].filter((l) => l.href);
   if (links.length === 0) return null;
   return (
@@ -44,6 +43,69 @@ export function EventLinks({ settings }: { settings: CompetitionSettings }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * What the Rules, Privacy and Refund pop-ups show. A pop-up is null (so its
+ * button is hidden) when the organizers set neither text nor a link.
+ */
+export function buildInfoDocs(formId: string, settings: CompetitionSettings, track: Track): InfoDocs {
+  const rules =
+    settings.rulesContent || settings.rulesUrl
+      ? {
+          title: "Rules & Information",
+          content: settings.rulesContent,
+          url: settings.rulesUrl,
+          pageHref: settings.rulesContent ? `/f/${formId}/rules` : null,
+        }
+      : null;
+  const privacy =
+    settings.privacyContent || settings.privacyUrl
+      ? {
+          title: "Privacy notice",
+          content: settings.privacyContent,
+          url: settings.privacyUrl,
+          pageHref: settings.privacyContent ? `/f/${formId}/privacy` : null,
+        }
+      : null;
+  const refund =
+    track === "external" && settings.refundPolicy
+      ? { title: "Refund and withdrawal policy", content: settings.refundPolicy, url: "", pageHref: null }
+      : null;
+  return { rules, privacy, refund };
+}
+
+/** A rules or privacy page, with a way back to the form. */
+export function InfoPage({
+  formId,
+  eyebrow,
+  title,
+  content,
+  url,
+}: {
+  formId: string;
+  eyebrow: string;
+  title: string;
+  content: string;
+  url: string;
+}) {
+  return (
+    <PublicShell>
+      <a href={`/f/${formId}`} className="text-sm font-semibold text-brand-deep">
+        ← Back to the form
+      </a>
+      <p className="hs-eyebrow mt-5">{eyebrow}</p>
+      <h1 className="mt-1 text-2xl font-bold text-ink">{title}</h1>
+      {content ? <Markdown source={content} className="mt-5" /> : null}
+      {url ? (
+        <p className="mt-5 text-sm">
+          <a href={url} target="_blank" rel="noreferrer noopener" className="font-semibold text-brand-deep">
+            Open the published document ↗
+          </a>
+        </p>
+      ) : null}
+    </PublicShell>
   );
 }
 

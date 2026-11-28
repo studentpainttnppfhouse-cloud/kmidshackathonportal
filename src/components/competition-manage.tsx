@@ -9,7 +9,7 @@ import {
   toBangkokLocal,
   type LoadedWorkflow,
 } from "@/lib/competition/server";
-import { keyQuestionIds, unresolvedSettings, type CAnswers } from "@/lib/competition/schema";
+import { capacityOf, keyQuestionIds, unresolvedSettings, type CAnswers } from "@/lib/competition/schema";
 import {
   createFromTemplate,
   duplicateCompetition,
@@ -52,6 +52,8 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
   });
   const keys = keyQuestionIds(workflow.track);
   const p = workflow.track === "internal" ? "I" : "E";
+  const cap = workflow.track === "external" ? capacityOf(settings) : null;
+  const placesTaken = teams.filter((t) => t.registrationStatus !== "rejected" && t.registrationStatus !== "withdrawn").length;
   const fDone = teams.filter((t) => t.submissions.some((s) => s.stage === "F" && s.status === "final")).length;
 
   const publish = setCompetitionPublished.bind(null, form.id, true);
@@ -107,6 +109,11 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
           <span className="hs-pill bg-surface-2 text-muted">
             Finalist confirmation (H): {workflow.stageHActive ? "on" : "off"}
           </span>
+          {cap !== null ? (
+            <span className={`hs-pill ${placesTaken >= cap ? "bg-tint text-brand-deep" : "bg-surface-2 text-muted"}`}>
+              {placesTaken} of {cap} places taken
+            </span>
+          ) : null}
           <span className="hs-pill bg-surface-2 text-muted">Schema version {workflow.version}</span>
         </div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
