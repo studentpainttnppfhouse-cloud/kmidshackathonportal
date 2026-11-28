@@ -64,8 +64,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const next = WEBHOOK_STATUS[type];
     const providerId = event.data?.email_id;
+    let message: Awaited<ReturnType<typeof db.emailMessage.findUnique>> = null;
     if (next && providerId) {
-      const message = await db.emailMessage.findUnique({ where: { providerId } });
+      message = await db.emailMessage.findUnique({ where: { providerId } });
       if (message) {
         if (canAdvance(message.status, next)) {
           const bounceNote = event.data?.bounce?.message ?? event.data?.reason ?? null;
@@ -81,7 +82,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
       }
 
-      const recipients = ([] as string[]).concat(event.data?.to ?? []);
+      // Resend sends `to`; fall back to the stored recipients if it is missing.
+      const stored = Array.isArray(message?.toAddresses) ? (message!.toAddresses as string[]) : [];
+      const recipients = ([] as string[]).concat(event.data?.to ?? stored).map((a) => String(a).toLowerCase());
       if (type === "email.complained") {
         for (const to of recipients) await suppress(to, "complaint", "Spam complaint");
       } else if (type === "email.bounced" && String(event.data?.bounce?.type ?? "").toLowerCase() === "permanent") {
