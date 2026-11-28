@@ -34,7 +34,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { resolveDatabaseUrl } from "../src/lib/database-url";
-import { installCompetitionTemplates } from "../src/lib/competition/install";
+import { applyAgreedDefaults, installCompetitionTemplates } from "../src/lib/competition/install";
 
 const STRICT = process.argv.includes("--strict");
 const databaseUrl = resolveDatabaseUrl();
@@ -333,6 +333,10 @@ async function main(): Promise<boolean> {
       const installed = await installCompetitionTemplates(db);
       if (installed.created.length > 0) {
         say(`installed competition form drafts: ${installed.created.join(", ")}.`);
+      }
+      const defaults = await applyAgreedDefaults(db);
+      if (defaults.updated.length > 0) {
+        say(`applied the agreed defaults to: ${defaults.updated.join(", ")}.`);
       }
     } catch (error) {
       complain(`could not install the competition form drafts: ${error instanceof Error ? error.message : String(error)}`);

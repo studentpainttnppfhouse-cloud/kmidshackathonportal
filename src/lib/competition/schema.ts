@@ -173,12 +173,52 @@ export const settingsSchema = z.object({
   aiRulesNote: z.string().trim().max(2000).default(""),
   /** The owner may let admins publish, open and close. */
   publishDelegatedToAdmins: z.boolean().default(false),
+
+  // --- Shown inside the site (pop-ups and their own pages) -----------------
+  /** Rules & Information, as Markdown, shown in a pop-up and on its own page. */
+  rulesContent: z.string().trim().max(30000).default(""),
+  /** The approved PDPA privacy notice, as Markdown. Never pre-filled. */
+  privacyContent: z.string().trim().max(30000).default(""),
+  /** External payment instructions, as Markdown, above Part E. */
+  paymentInstructions: z.string().trim().max(5000).default(""),
+  /** Up to four images shown with the payment instructions (small data URLs). */
+  paymentImages: z
+    .array(
+      z
+        .string()
+        .max(1_000_000)
+        .refine((v) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v), "Payment images must be images."),
+    )
+    .max(4)
+    .default([]),
+
+  // --- Consent forms (two parts) -------------------------------------------
+  /** Round 1 consent text (Markdown). Opens once staff accept the registration. */
+  consentRound1Text: z.string().trim().max(20000).default(""),
+  /** Round 2 (on-site final) consent text (Markdown). Opens for finalists. */
+  consentRound2Text: z.string().trim().max(20000).default(""),
+  /** An admin confirms the consent wording is approved before it opens. */
+  consentApproved: z.boolean().default(false),
+  /** Optional due dates shown to teams, YYYY-MM-DD (Bangkok). */
+  consentRound1Due: z.string().trim().max(10).default(""),
+  consentRound2Due: z.string().trim().max(10).default(""),
+
+  /** Set once the organizer's agreed defaults have been filled in. */
+  defaultsApplied: z.boolean().default(false),
 });
 export type CompetitionSettings = z.infer<typeof settingsSchema>;
 
 export function parseSettings(raw: unknown): CompetitionSettings {
   const parsed = settingsSchema.safeParse(raw ?? {});
   return parsed.success ? parsed.data : settingsSchema.parse({});
+}
+
+/** The entry cap as a positive whole number, or null when there is none. */
+export function capacityOf(settings: Pick<CompetitionSettings, "capacity">): number | null {
+  const raw = settings.capacity.trim();
+  if (!/^\d{1,6}$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
 export type SettingIssue = { key: string; label: string; blocksPublish: boolean };
@@ -201,21 +241,29 @@ export function unresolvedSettings(
   need(timing.opensAt !== null, "opensAt", "Opening date and time");
   need(timing.closesAt !== null, "closesAt", "Closing date and time");
   need(settings.closeTimeConfirmed, "closeTimeConfirmed", "Closing time confirmed as the published one");
-  need(settings.rulesUrl !== "", "rulesUrl", "Rules & Information link (acknowledgement D07 points at it)");
-  need(settings.privacyUrl !== "", "privacyUrl", "Approved privacy notice link");
-  need(settings.reviewerAccess !== "", "reviewerAccess", "Reviewer access method for Round 1 folders");
-  if (settings.reviewerAccess === "reviewer_account") {
-    need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.reviewerEmail), "reviewerEmail", "Reviewer account email");
-  }
+  need(
+    settings.rulesUrl !== "" || settings.rulesContent !== "",
+    "rules",
+    "Rules & Information (a link, or text shown in the pop-up)",
+  );
+  need(
+    settings.privacyUrl !== "" || settings.privacyContent !== "",
+    "privacy",
+    "Approved privacy notice (a link, or text shown in the pop-up)",
+  );
 
   if (track === "internal") {
     need(settings.internalDeadlineConfirmed, "internalDeadlineConfirmed", "Internal deadline confirmed");
   } else {
-    need(settings.payeeName !== "", "payeeName", "Payee name");
     need(
-      settings.accountNumber !== "" || settings.promptPayId !== "" || settings.paymentQr !== "",
+      settings.payeeName !== "" ||
+        settings.accountNumber !== "" ||
+        settings.promptPayId !== "" ||
+        settings.paymentQr !== "" ||
+        settings.paymentInstructions !== "" ||
+        settings.paymentImages.length > 0,
       "paymentMethod",
-      "Bank account, PromptPay ID or payment QR",
+      "Payment details (payee, account, PromptPay, QR, instructions or images)",
     );
     need(settings.refundPolicy !== "", "refundPolicy", "Refund and withdrawal policy");
     need(settings.capacityDecided, "capacity", "Entry cap and how it is counted");

@@ -8,13 +8,18 @@ import { audit } from "@/lib/audit";
 import { requireViewer } from "@/lib/authorize";
 import { canCompetition, type CompetitionOp, type Viewer } from "@/lib/policy";
 import { appOrigin } from "@/lib/request";
+import { mailEnabled, sendMail } from "@/lib/mail";
+import { consentRecipients, consentPartState, parsePart, type ConsentPart } from "@/lib/competition/consent";
+import { consentEmail } from "@/lib/competition/emails";
 import { rateLimit, retryMessage, RULES } from "@/lib/rate-limit";
 import { installCompetitionTemplates } from "@/lib/competition/install";
 import { buildTemplate } from "@/lib/competition/templates";
 import {
   checkCompetitionDefinition,
   parseCompetitionDefinition,
+  parseSettings,
   settingsSchema,
+  type CAnswers,
   unresolvedSettings,
   type CQuestion,
   type CSection,
@@ -154,31 +159,54 @@ export async function saveCompetitionSettings(_prev: AdminState, formData: FormD
   const text = (key: string) => String(formData.get(key) ?? "");
   const tick = (key: string) => formData.get(key) === "on";
 
+  const current = loaded.settings;
+  const external = loaded.workflow.track === "external";
+
+  // Payment images arrive as one JSON list of small data URLs.
+  let paymentImages = current.paymentImages;
+  if (external) {
+    try {
+      const list: unknown = JSON.parse(text("paymentImages") || "[]");
+      if (!Array.isArray(list) || list.some((item) => typeof item !== "string")) throw new Error("bad list");
+      paymentImages = list as string[];
+    } catch {
+      return { error: "The payment images could not be read. Remove them and add them again." };
+    }
+  }
+
+  // Start from what is saved, so settings this form does not show (the consent
+  // texts, "defaults applied") are never wiped by a save.
   const parsed = settingsSchema.safeParse({
+    ...current,
     rulesUrl: text("rulesUrl"),
     privacyUrl: text("privacyUrl"),
     promptUrl: text("promptUrl"),
     rubricUrl: text("rubricUrl"),
+    rulesContent: text("rulesContent"),
+    privacyContent: text("privacyContent"),
     closeTimeConfirmed: tick("closeTimeConfirmed"),
-    internalDeadlineConfirmed: tick("internalDeadlineConfirmed"),
-    reviewerAccess: text("reviewerAccess"),
-    reviewerEmail: text("reviewerEmail"),
-    payeeName: text("payeeName"),
-    bankName: text("bankName"),
-    accountNumber: text("accountNumber"),
-    promptPayId: text("promptPayId"),
-    paymentQr: formData.get("paymentQrClear") === "1" ? "" : text("paymentQr") || loaded.settings.paymentQr,
-    expectedFee: text("expectedFee") || "599",
-    refundPolicy: text("refundPolicy"),
-    capacity: text("capacity"),
-    capacityDecided: tick("capacityDecided"),
-    capacityNote: text("capacityNote"),
+    internalDeadlineConfirmed: external ? current.internalDeadlineConfirmed : tick("internalDeadlineConfirmed"),
+    ...(external
+      ? {
+          payeeName: text("payeeName"),
+          bankName: text("bankName"),
+          accountNumber: text("accountNumber"),
+          promptPayId: text("promptPayId"),
+          paymentQr: formData.get("paymentQrClear") === "1" ? "" : text("paymentQr") || current.paymentQr,
+          paymentInstructions: text("paymentInstructions"),
+          paymentImages,
+          expectedFee: text("expectedFee") || "599",
+          refundPolicy: text("refundPolicy"),
+          capacity: text("capacity"),
+          capacityDecided: tick("capacityDecided"),
+          capacityNote: text("capacityNote"),
+        }
+      : {}),
     guardianConsentText: text("guardianConsentText"),
     finalPromptNote: text("finalPromptNote"),
     aiRulesNote: text("aiRulesNote"),
     // Only the owner hands publishing to admins.
-    publishDelegatedToAdmins:
-      viewer.tier === "T4_OWNER" ? tick("publishDelegatedToAdmins") : loaded.settings.publishDelegatedToAdmins,
+    publishDelegatedToAdmins: viewer.tier === "T4_OWNER" ? tick("publishDelegatedToAdmins") : current.publishDelegatedToAdmins,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Those settings are not valid." };
 
@@ -414,6 +442,8 @@ export async function reviewTeam(_prev: AdminState, formData: FormData): Promise
 
   if (changes.length === 0) return { ok: "Nothing changed." };
   await db.competitionTeam.update({ where: { id: team.id }, data });
+  const newlyAccepted = data.registrationStatus === "accepted";
+  const newlyFinalist = data.finalist === true;
   await audit(viewer.id, "competition.team.reviewed", {
     type: "form",
     id: team.workflow.formId,
@@ -421,7 +451,64 @@ export async function reviewTeam(_prev: AdminState, formData: FormData): Promise
   });
   refresh(team.workflow.formId);
   revalidatePath(`/forms/${team.workflow.formId}/teams/${team.id}`);
-  return { ok: "Saved." };
+
+  const sentNotes: string[] = [];
+  if (newlyAccepted) sentNotes.push(await sendConsentLinks(viewer.id, team.id, 1));
+  if (newlyFinalist) sentNotes.push(await sendConsentLinks(viewer.id, team.id, 2));
+  return { ok: ["Saved.", ...sentNotes].join(" ") };
+}
+
+/**
+ * Makes a fresh team link (the old one stops working) and emails the consent
+ * form for one part to every member. Returns a sentence saying what happened.
+ */
+async function sendConsentLinks(actorId: string, teamId: string, part: ConsentPart): Promise<string> {
+  const team = await db.competitionTeam.findUnique({ where: { id: teamId }, include: { workflow: true } });
+  if (!team) return "Team not found.";
+  const settings = parseSettings(team.workflow.settings);
+  const state = consentPartState(part, settings, team);
+  if (!state.open) return `Consent Part ${part} email not sent: ${state.reason}`;
+  if (!mailEnabled()) return `Consent Part ${part} email not sent: email is not set up.`;
+  const answers = ((team.registration as { answers?: CAnswers }).answers ?? {}) as CAnswers;
+  const to = consentRecipients(team.track === "external" ? "external" : "internal", team.memberCount, answers, team.representativeEmail);
+  if (to.length === 0) return `Consent Part ${part} email not sent: no member emails.`;
+
+  const token = newContinuationToken();
+  await db.competitionTeam.update({
+    where: { id: team.id },
+    data: { continuationHash: hashToken(token), continuationIssuedAt: new Date() },
+  });
+  const url = `${await appOrigin()}${continuationPath(team.workflow.formId, token)}`;
+  const due = part === 1 ? settings.consentRound1Due : settings.consentRound2Due;
+  const mail = consentEmail(part, team, url, due || undefined);
+  const results = await Promise.all(to.map((address) => sendMail(address, mail.subject, mail.html, mail.text)));
+  const sent = results.filter(Boolean).length;
+  await audit(actorId, "competition.consent.emailed", {
+    type: "form",
+    id: team.workflow.formId,
+    detail: `${team.teamCode} consent Part ${part}: emailed ${sent} of ${to.length} (new team link made)`,
+  });
+  return sent === to.length
+    ? `Consent Part ${part} link emailed to ${sent} address${sent === 1 ? "" : "es"}. Older team links stopped working.`
+    : `Consent Part ${part}: ${sent} of ${to.length} emails went out. Older team links stopped working.`;
+}
+
+/** Staff: send the consent link for one part again. Makes a new team link. */
+export async function resendConsentEmail(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  let viewer: Viewer;
+  try {
+    viewer = await guard("review");
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+  const part = parsePart(formData.get("part"));
+  const teamId = String(formData.get("teamId") ?? "");
+  if (!part) return { error: "Choose Part 1 or Part 2." };
+  const team = await db.competitionTeam.findUnique({ where: { id: teamId }, select: { id: true, workflow: { select: { formId: true } } } });
+  if (!team) return { error: "That team no longer exists." };
+  const message = await sendConsentLinks(viewer.id, team.id, part);
+  revalidatePath(`/forms/${team.workflow.formId}/teams/${team.id}`);
+  return message.includes("not sent") ? { error: message } : { ok: message };
 }
 
 /** Staff record that they made the organizer copy of a submitted folder. */

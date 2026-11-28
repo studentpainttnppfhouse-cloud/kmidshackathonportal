@@ -10,6 +10,14 @@ import { bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
 import { expandSection, type CAnswers, type CSection } from "@/lib/competition/schema";
 import { ArchiveForm, IssueLinkForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
 import { Card, SectionTitle } from "@/components/ui";
+import { ResendConsentButton } from "@/components/competition-consent";
+import {
+  CONSENT_STAGE,
+  consentPartState,
+  consentStatus,
+  type ConsentPart,
+  type ConsentPayload,
+} from "@/lib/competition/consent";
 
 export const metadata: Metadata = { title: "Team" };
 export const dynamic = "force-dynamic";
@@ -158,6 +166,63 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
         ) : (
           <p className="text-sm text-faint">Not submitted.</p>
         )}
+      </Card>
+
+      <Card>
+        <SectionTitle>Consent forms</SectionTitle>
+        <div className="space-y-5">
+          {([1, 2] as ConsentPart[]).map((part) => {
+            const state = consentPartState(part, loaded.settings, team);
+            const row = team.submissions.find((s) => s.stage === CONSENT_STAGE[part]);
+            const members = ((row?.payload as ConsentPayload | undefined)?.members ?? {}) as NonNullable<ConsentPayload["members"]>;
+            const status = consentStatus(row?.payload, team.memberCount);
+            return (
+              <div key={part} className="space-y-2">
+                <p className="text-sm font-bold text-brand-deep">
+                  Part {part}: {part === 1 ? "Round 1" : "Round 2 (on-site final)"} · {status.signedCount} of {team.memberCount} signed
+                </p>
+                {!state.open ? <p className="text-sm text-faint">Not open: {state.reason}</p> : null}
+                <ul className="space-y-2 text-sm">
+                  {status.perMember.map((m) => {
+                    const e = members[String(m.n)];
+                    return (
+                      <li key={m.n} className="rounded-xl border border-line-soft p-3">
+                        <p className="font-semibold text-ink">
+                          Member {m.n}: {e ? e.studentName : "not signed yet"}
+                        </p>
+                        {e ? (
+                          <div className="mt-1 space-y-0.5 text-muted">
+                            <p>Signed {bangkokTimestamp(new Date(e.signedAt))}</p>
+                            <p>
+                              Guardian: {e.guardianName} ({e.relationship}) · {e.guardianPhone} · {e.guardianEmail}
+                            </p>
+                            {seeIdentity ? (
+                              <p>
+                                <a href={`/api/attachments/${e.guardianSignatureId}`} className="text-brand-deep underline">
+                                  Guardian signature
+                                </a>{" "}
+                                ·{" "}
+                                <a href={`/api/attachments/${e.studentSignatureId}`} className="text-brand-deep underline">
+                                  Student signature
+                                </a>
+                              </p>
+                            ) : (
+                              <p className="text-faint">Signature images: admins and the owner can open them.</p>
+                            )}
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {canCompetition(viewer, "review") && state.open ? <ResendConsentButton teamId={team.id} part={part} /> : null}
+              </div>
+            );
+          })}
+          {canCompetition(viewer, "review") ? (
+            <p className="text-xs text-faint">Sending makes a new link; older links stop working.</p>
+          ) : null}
+        </div>
       </Card>
 
       {h ? (

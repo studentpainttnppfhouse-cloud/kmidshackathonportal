@@ -7,7 +7,8 @@ import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { loadWorkflow } from "@/lib/competition/server";
 import { previewOnly } from "@/lib/actions/competition-admin";
 import { CompetitionForm } from "@/components/competition-form";
-import { EventLinks, Markdown } from "@/components/competition-public";
+import { InfoButtons } from "@/components/competition-info";
+import { EventLinks, Markdown, buildInfoDocs } from "@/components/competition-public";
 import { Banner } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Preview" };
@@ -23,6 +24,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const loaded = await loadWorkflow(id);
   if (!loaded || !canCompetition(viewer, "view")) notFound();
   const { form, definition, settings, workflow } = loaded;
+  // In the preview, the "open as a page" links work only after publishing.
+  const info = buildInfoDocs(form.id, settings, workflow.track);
   const sample = { code: `${workflow.track}01`, name: "Sample Team", roster: ["Member One", "Member Two"] };
 
   return (
@@ -35,7 +38,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
       <div className="hs-card mx-auto max-w-2xl p-5 sm:p-8">
         <h1 className="text-2xl font-bold text-ink">{definition.title}</h1>
         <Markdown source={definition.intro} className="mt-4" />
-        <div className="mt-4">
+        <div className="mt-4 space-y-2">
+          <InfoButtons info={info} show={["rules", "privacy"]} />
           <EventLinks settings={settings} />
         </div>
         <div className="mt-8">
@@ -46,6 +50,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
             maxBytes={MAX_UPLOAD_BYTES}
             submitLabel={definition.registerLabel}
             action={previewOnly}
+            info={info}
             payment={
               workflow.track === "external"
                 ? {
@@ -55,7 +60,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
                     promptPayId: settings.promptPayId,
                     paymentQr: settings.paymentQr,
                     expectedFee: settings.expectedFee,
-                    refundPolicy: settings.refundPolicy || "(refund policy not set)",
+                    paymentInstructions: settings.paymentInstructions,
+                    paymentImages: settings.paymentImages,
                   }
                 : null
             }

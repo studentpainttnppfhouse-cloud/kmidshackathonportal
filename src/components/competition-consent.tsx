@@ -1,0 +1,193 @@
+"use client";
+
+import { useActionState, useRef, useState } from "react";
+import { BotFields, Feedback, SubmitButton } from "@/components/form-bits";
+import { signConsent, type ConsentState } from "@/lib/actions/competition-consent";
+import { resendConsentEmail, type AdminState } from "@/lib/actions/competition-admin";
+
+const initial: ConsentState = {};
+const W = 500;
+const H = 160;
+
+/** A drawing box for a signature. Works with touch, pen and mouse. */
+function SignaturePad({ name, label }: { name: string; label: string }) {
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const drawing = useRef(false);
+  // Held in state, not written into the input by hand: React re-renders the
+  // hidden input on every state change and would reset a hand-set value.
+  const [data, setData] = useState("");
+  const empty = data === "";
+
+  const prepare = () => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return null;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#111111";
+    return ctx;
+  };
+
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: ((e.clientX - rect.left) / rect.width) * W, y: ((e.clientY - rect.top) / rect.height) * H };
+  };
+
+  const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const ctx = prepare();
+    if (!ctx) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drawing.current = true;
+    const { x, y } = point(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 0.1, y + 0.1);
+    ctx.stroke();
+  };
+  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawing.current) return;
+    const ctx = prepare();
+    if (!ctx) return;
+    const { x, y } = point(e);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  };
+  const end = () => {
+    if (!drawing.current) return;
+    drawing.current = false;
+    if (canvas.current) setData(canvas.current.toDataURL("image/png"));
+  };
+  const clear = () => {
+    const c = canvas.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    setData("");
+  };
+
+  return (
+    <div>
+      <p className="hs-label">{label}</p>
+      <canvas
+        ref={(el) => {
+          canvas.current = el;
+          if (el && !el.dataset.ready) {
+            el.dataset.ready = "1";
+            const ctx = el.getContext("2d");
+            if (ctx) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, W, H);
+            }
+          }
+        }}
+        width={W}
+        height={H}
+        role="img"
+        aria-label={`${label}: draw with your finger or mouse`}
+        className="w-full rounded-xl border border-line bg-white"
+        style={{ touchAction: "none", aspectRatio: `${W} / ${H}` }}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onPointerLeave={end}
+      />
+      <input type="hidden" name={name} value={data} readOnly />
+      <div className="mt-1 flex items-center justify-between text-xs text-faint">
+        <span>{empty ? "Draw inside the box." : "Signature captured."}</span>
+        <button type="button" onClick={clear} className="font-semibold text-brand-deep">
+          Clear
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function ConsentMemberForm({
+  formId,
+  token,
+  part,
+  member,
+  studentName,
+}: {
+  formId: string;
+  token: string;
+  part: 1 | 2;
+  member: number;
+  studentName: string;
+}) {
+  const [state, action] = useActionState(signConsent, initial);
+  // Once signed, the card locks right away instead of waiting for a reload.
+  if (state.ok) {
+    return (
+      <p role="status" className="hs-feedback hs-feedback-ok">
+        <span aria-hidden="true">🔒</span> {state.ok}
+      </p>
+    );
+  }
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="formId" value={formId} />
+      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="part" value={part} />
+      <input type="hidden" name="member" value={member} />
+      <BotFields />
+      <div>
+        <label className="hs-label">Student full name</label>
+        <input className="hs-input" value={studentName} readOnly />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`g-name-${part}-${member}`} className="hs-label">
+            Guardian full name
+          </label>
+          <input id={`g-name-${part}-${member}`} name="guardianName" className="hs-input" required maxLength={200} autoComplete="off" />
+        </div>
+        <div>
+          <label htmlFor={`g-rel-${part}-${member}`} className="hs-label">
+            Relationship to the student
+          </label>
+          <input id={`g-rel-${part}-${member}`} name="relationship" className="hs-input" required maxLength={80} placeholder="Mother, father, guardian" />
+        </div>
+        <div>
+          <label htmlFor={`g-phone-${part}-${member}`} className="hs-label">
+            Guardian phone
+          </label>
+          <input id={`g-phone-${part}-${member}`} name="guardianPhone" type="tel" className="hs-input" required maxLength={30} placeholder="+66 81 234 5678" />
+        </div>
+        <div>
+          <label htmlFor={`g-email-${part}-${member}`} className="hs-label">
+            Guardian email
+          </label>
+          <input id={`g-email-${part}-${member}`} name="guardianEmail" type="email" className="hs-input" required maxLength={254} />
+        </div>
+      </div>
+      <label className="flex items-start gap-2 text-sm text-ink">
+        <input type="checkbox" name="agreed" required className="mt-1 accent-pink-500" />I have read the text above and I agree.
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SignaturePad name="guardianSignature" label="Guardian signature" />
+        <SignaturePad name="studentSignature" label="Student signature" />
+      </div>
+      <p className="text-xs text-faint">The date is recorded when you press Sign.</p>
+      <Feedback state={state} />
+      <SubmitButton pendingLabel="Saving…">Sign for {studentName}</SubmitButton>
+    </form>
+  );
+}
+
+/** Staff: email the consent link for one part to every member. */
+export function ResendConsentButton({ teamId, part }: { teamId: string; part: 1 | 2 }) {
+  const [state, action] = useActionState(resendConsentEmail, {} as AdminState);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="teamId" value={teamId} />
+      <input type="hidden" name="part" value={part} />
+      <SubmitButton className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs" pendingLabel="Sending…">
+        Email Part {part} link to all members
+      </SubmitButton>
+      <Feedback state={state} />
+    </form>
+  );
+}

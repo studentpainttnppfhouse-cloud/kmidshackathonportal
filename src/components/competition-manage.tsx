@@ -9,7 +9,7 @@ import {
   toBangkokLocal,
   type LoadedWorkflow,
 } from "@/lib/competition/server";
-import { keyQuestionIds, unresolvedSettings, type CAnswers } from "@/lib/competition/schema";
+import { capacityOf, keyQuestionIds, unresolvedSettings, type CAnswers } from "@/lib/competition/schema";
 import {
   createFromTemplate,
   duplicateCompetition,
@@ -17,6 +17,8 @@ import {
   setStageH,
 } from "@/lib/actions/competition-admin";
 import { SettingsForm } from "@/components/competition-admin-forms";
+import { ConsentSettingsForm } from "@/components/consent-settings-form";
+import { consentSummary } from "@/lib/competition/consent";
 import { Banner, Card, SectionTitle } from "@/components/ui";
 
 const PAYMENT_LABEL: Record<string, string> = {
@@ -52,6 +54,8 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
   });
   const keys = keyQuestionIds(workflow.track);
   const p = workflow.track === "internal" ? "I" : "E";
+  const cap = workflow.track === "external" ? capacityOf(settings) : null;
+  const placesTaken = teams.filter((t) => t.registrationStatus !== "rejected" && t.registrationStatus !== "withdrawn").length;
   const fDone = teams.filter((t) => t.submissions.some((s) => s.stage === "F" && s.status === "final")).length;
 
   const publish = setCompetitionPublished.bind(null, form.id, true);
@@ -107,6 +111,11 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
           <span className="hs-pill bg-surface-2 text-muted">
             Finalist confirmation (H): {workflow.stageHActive ? "on" : "off"}
           </span>
+          {cap !== null ? (
+            <span className={`hs-pill ${placesTaken >= cap ? "bg-tint text-brand-deep" : "bg-surface-2 text-muted"}`}>
+              {placesTaken} of {cap} places taken
+            </span>
+          ) : null}
           <span className="hs-pill bg-surface-2 text-muted">Schema version {workflow.version}</span>
         </div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -201,6 +210,24 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
         </Card>
       ) : null}
 
+      {mayEdit ? (
+        <Card>
+          <details className="hs-disclosure">
+            <summary>Consent forms</summary>
+            <div className="pt-4">
+              <ConsentSettingsForm
+                formId={form.id}
+                round1Text={settings.consentRound1Text}
+                round2Text={settings.consentRound2Text}
+                round1Due={settings.consentRound1Due}
+                round2Due={settings.consentRound2Due}
+                approved={settings.consentApproved}
+              />
+            </div>
+          </details>
+        </Card>
+      ) : null}
+
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <SectionTitle>
@@ -241,6 +268,7 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
                   <th className="py-2 pr-3">Folder</th>
                   <th className="py-2 pr-3">Access</th>
                   <th className="py-2 pr-3">Finalist</th>
+                  <th className="py-2 pr-3">Consent</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,6 +315,10 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
                       </td>
                       <td className="py-2 pr-3">{t.accessChecked ? "Checked" : "—"}</td>
                       <td className="py-2 pr-3">{t.finalist ? "Selected" : "—"}</td>
+                      <td className="py-2 pr-3">
+                        R1 {consentSummary(t.submissions, t.memberCount, 1).replace(" of ", "/")}
+                        {t.finalist ? `, R2 ${consentSummary(t.submissions, t.memberCount, 2).replace(" of ", "/")}` : ""}
+                      </td>
                     </tr>
                   );
                 })}
