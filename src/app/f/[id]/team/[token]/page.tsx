@@ -12,7 +12,8 @@ import {
   type ConsentPart,
   type ConsentPayload,
 } from "@/lib/competition/consent";
-import { Markdown, PublicShell, reviewerAccessText } from "@/components/competition-public";
+import { Markdown, PublicShell, buildInfoDocs, reviewerAccessText } from "@/components/competition-public";
+import { InfoButtons } from "@/components/competition-info";
 
 export const metadata: Metadata = {
   title: "Your team · KMIDS Hackathon 2027",
@@ -78,6 +79,9 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
       <p className="mt-1 font-mono text-lg font-bold text-brand-deep">{team.teamCode}</p>
       <p className="mt-2 text-sm text-muted">Members: {roster.join(", ")}</p>
       <p className="mt-1 text-xs text-faint">Registered {bangkokTimestamp(team.registeredAt)}</p>
+      <div className="mt-3">
+        <InfoButtons info={buildInfoDocs(form.id, settings, workflow.track)} show={["rules", "privacy"]} />
+      </div>
 
       {inactive ? (
         <p className="hs-feedback hs-feedback-error mt-6">

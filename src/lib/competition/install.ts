@@ -95,9 +95,10 @@ export const AGREED_CLOSES_AT = new Date("2027-02-14T23:59:59+07:00");
 export const AGREED_CAPACITY = "150";
 export const AGREED_CAPACITY_NOTE = "External teams only. Rejected or withdrawn teams free their place.";
 export const AGREED_REFUND_POLICY = [
-  "The Round 1 registration fee of 599 THB is **non-refundable**.",
+  "The Round 1 registration fee of 599 THB is **non-refundable**, and registrations **cannot be withdrawn**.",
   "",
-  "- Once a team has registered and paid, it cannot withdraw for a refund.",
+  "- Once a team has registered and paid, the fee is not returned for any reason, including a team deciding not to take part.",
+  "- A registered team cannot withdraw its registration or transfer it to another team.",
   "- Paying the fee does not guarantee a place in the finals.",
   "- If the organizers cancel the event entirely, they will contact teams directly.",
 ].join("\n");
