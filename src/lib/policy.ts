@@ -401,3 +401,17 @@ export function canCompetition(
       return isOwner(user) || (Boolean(options.publishDelegatedToAdmins) && isAdmin(user));
   }
 }
+
+// ---------------------------------------------------------------------------
+// Round 1 judging
+// ---------------------------------------------------------------------------
+
+/** Admins and above run judging: judges, rubric, open or close. */
+export function canManageJudging(user: Viewer | null): boolean {
+  return canCompetition(user, "edit");
+}
+
+/** Heads and above see the ranked results and the CSV. */
+export function canSeeJudgingResults(user: Viewer | null): boolean {
+  return canCompetition(user, "view");
+}

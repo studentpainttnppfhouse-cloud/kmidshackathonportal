@@ -1253,3 +1253,43 @@ model CompetitionSubmission {
   @@unique([teamId, stage])
   @@map("competition_submissions")
 }
+
+/// Round 1 judging settings, one row per competition year.
+model CompetitionJudging {
+  year      Int      @id
+  /// List of criteria: { id, label, description, max }.
+  rubric    Json
+  open      Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@map("competition_judging")
+}
+
+/// A portal user who may score Round 1 entries for a year.
+model CompetitionJudge {
+  id        String   @id @default(cuid())
+  year      Int
+  userId    String
+  addedById String
+  createdAt DateTime @default(now())
+
+  @@unique([year, userId])
+  @@map("competition_judges")
+}
+
+/// One judge's score for one final Round 1 entry.
+model CompetitionScore {
+  id           String   @id @default(cuid())
+  submissionId String
+  judgeUserId  String
+  /// Criterion id to number.
+  scores       Json
+  total        Float
+  comment      String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([submissionId, judgeUserId])
+  @@index([submissionId])
+  @@map("competition_scores")
+}
