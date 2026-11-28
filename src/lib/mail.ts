@@ -1,4 +1,8 @@
 import "server-only";
+import { db } from "@/lib/db";
+import { sendOne } from "@/lib/email/resend";
+import { automatedFooter, messageIdHeader, parseFrom } from "@/lib/email/render";
+import { newId } from "@/lib/email/tokens";
 
 /**
  * Outgoing email through Resend (https://resend.com), called over plain HTTPS
@@ -13,28 +17,48 @@ export function mailEnabled(): boolean {
 }
 
 export async function sendMail(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
+  if (!process.env.RESEND_API_KEY) return false;
+  const id = newId();
+  const from = process.env.MAIL_FROM || DEFAULT_FROM;
+  const footed = automatedFooter(html, text);
+  const result = await sendOne({
+    from,
+    to: [to],
+    replyTo: process.env.MAIL_REPLY_TO || undefined,
+    subject,
+    html: footed.html,
+    text: footed.text,
+    headers: { "Message-ID": messageIdHeader(id) },
+    idempotencyKey: `auto-${id}`,
+  });
+  if (!result.ok) console.error("[mail] Resend refused or could not send the email:", result.status ?? "", result.error);
+
+  // Keep a record so automated mail shows up in Sent with its delivery status.
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM || DEFAULT_FROM,
-        to: [to],
-        subject,
-        html,
-        text,
-        ...(process.env.MAIL_REPLY_TO ? { reply_to: process.env.MAIL_REPLY_TO } : {}),
-      }),
-      signal: AbortSignal.timeout(10_000),
+    const parsed = parseFrom(from);
+    await db.emailMessage.create({
+      data: {
+        id,
+        direction: "out",
+        status: result.ok ? "sent" : "failed",
+        fromAddress: parsed.address,
+        fromName: parsed.name,
+        toAddresses: [to.toLowerCase()],
+        subject: subject.slice(0, 300),
+        bodyText: footed.text,
+        messageIdHeader: messageIdHeader(id),
+        providerId: result.ok ? result.id : null,
+        idempotencyKey: `auto-${id}`,
+        sentById: null,
+        error: result.ok ? null : result.error.slice(0, 500),
+        attempts: 1,
+        sentAt: result.ok ? new Date() : null,
+      },
     });
-    if (!res.ok) console.error("[mail] Resend refused the email:", res.status, await res.text().catch(() => ""));
-    return res.ok;
   } catch (err) {
-    console.error("[mail] Could not reach Resend:", err);
-    return false;
+    console.error("[mail] Could not log the automated email:", err);
   }
+  return result.ok;
 }
 
 function escapeHtml(s: string): string {
