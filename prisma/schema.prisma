@@ -1471,3 +1471,18 @@ model EmailEvent {
   @@index([source, receivedAt])
   @@map("email_events")
 }
+
+/// The public event website. One row per page, keyed by its slug. Edited in
+/// `draft`; `published` is what visitors see, copied from the draft on purpose.
+model SitePage {
+  slug          String    @id @db.VarChar(80)
+  draft         Json
+  published     Json?
+  publishedAt   DateTime?
+  publishedById String?
+  updatedById   String?
+  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+
+  @@map("site_pages")
+}

@@ -12,7 +12,7 @@ export type NavItem = { href: string; label: string; badge?: number };
 
 const groups = [
   { label: "Workspace", paths: ["/dashboard", "/announcements", "/my-tasks", "/assignments", "/calendar", "/meetings", "/departments", "/people", "/email", "/assistant"] },
-  { label: "Shared resources", paths: ["/drive", "/brand", "/forms", "/judging"] },
+  { label: "Shared resources", paths: ["/drive", "/brand", "/forms", "/website", "/judging"] },
   { label: "Manage", paths: ["/admin", "/admin/audit"] },
 ];
 const dailyPaths = ["/dashboard", "/my-tasks", "/calendar", "/departments"];
@@ -35,6 +35,7 @@ const ICON: Record<string, string> = {
   "/drive": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5",
   "/brand": "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 0 0 4-4c0-4.5-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01",
   "/forms": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
+  "/website": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
   "/judging": "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
   "/admin": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
   "/admin/audit": "M4 5h16M4 10h16M4 15h10M4 20h7",
