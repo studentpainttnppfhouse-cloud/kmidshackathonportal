@@ -250,13 +250,13 @@ export const SECTION_ANCHOR: Partial<Record<SectionType, string>> = {
 // ---------------------------------------------------------------------------
 
 const none = (): ImageSlot => ({ alt: "" });
-const TBA = "[To be announced]";
+const TBA = "To be announced";
 
 export const DEFAULT_CONTENT: SiteContent = {
   meta: {
-    title: "KMIDS Hackathon 2027: MedTech & Digital Health",
+    title: "KMIDS Hackathon 2027 | MedTech & Digital Health",
     description:
-      "A hackathon for secondary school students in Thailand. Teams of 1 to 4 build ideas in MedTech and digital health. Register now.",
+      "KMIDS Hackathon 2027 is a MedTech & Digital Health competition for secondary school students in Thailand, with an online Round 1 and a two-day final on 20 to 21 March 2027.",
     ogImage: none(),
     rulesUrl: "",
   },
@@ -267,11 +267,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       eyebrow: "KMIDS Hackathon 2027",
       lines: ["MEDTECH", "& DIGITAL", "HEALTH"],
       subtitle:
-        "A hackathon for secondary school students studying in Thailand. Bring an idea that could make healthcare better. Build it with a team of 1 to 4.",
+        "The third KMIDS hackathon, for secondary school students in Thailand. Bring an idea that could make healthcare better. Build it with a team of 1 to 4.",
       facts: [
         { label: "Final", value: "20 to 21 March 2027" },
         { label: "Team size", value: "1 to 4 students" },
-        { label: "Where", value: "Round 1 online. Final at KMIDS." },
+        { label: "Where", value: "Round 1 online. Final at KMIDS Building, 7th floor." },
       ],
       internalCta: "Register: KMIDS students",
       externalCta: "Register: other schools",
@@ -282,8 +282,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "stats",
       items: [
         { value: "1 to 4", label: "team size" },
-        { value: "4 min", label: "video pitch" },
         { value: "150", label: "external team places" },
+        { value: "23", label: "finalist teams" },
         { value: "2 days", label: "on-site final" },
       ],
     },
@@ -292,33 +292,46 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "KMIDS Hackathon 2027 is a team competition for secondary school students studying in Thailand. The theme is MedTech & Digital Health.\n\nYour team turns its own idea into a short pitch. Round 1 is online. The best teams are invited to an on-site final at KMIDS.\n\nIdeas must be the team's own. AI-generated or AI-assisted ideas are not allowed.",
+        "KMIDS Hackathon 2027 is the third hackathon at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is MedTech & Digital Health. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: 23 finalist teams, made up of the top 20 external teams and the top 3 KMIDS teams.\n\nThe final is on Saturday 20 and Sunday 21 March 2027, 8:00 to 17:00 both days, at the KMIDS Building, 7th floor (Auditorium and Gymnasium).\n\nIdeas must be the team's own. Using AI to generate or help generate ideas is prohibited and leads to disqualification.",
       image: none(),
     },
     {
       id: "themes",
       type: "themes",
       heading: "Challenge areas",
-      intro: `The areas teams can work in will be shared soon. ${TBA}`,
+      intro:
+        "Choose a problem in one of these areas. Your solution can be an app, platform, system, wearable or digital tool.",
       items: [
-        { title: TBA, body: "Details coming soon.", image: none() },
-        { title: TBA, body: "Details coming soon.", image: none() },
-        { title: TBA, body: "Details coming soon.", image: none() },
+        {
+          title: "Access and hospital efficiency",
+          body: "Queues, wait times, telemedicine and triage.",
+          image: none(),
+        },
+        {
+          title: "Ageing and chronic care",
+          body: "Elderly home care, fall detection, remote monitoring, diabetes and hypertension, and medication adherence.",
+          image: none(),
+        },
+        {
+          title: "Prevention and wellbeing",
+          body: "Mental health, PM2.5 health, nutrition, accessibility for patients with disabilities, and emergency first aid.",
+          image: none(),
+        },
       ],
     },
     {
       id: "tracks",
       type: "tracks",
       heading: "Tracks",
-      intro: "Pick the track that fits your team. Every team has 1 to 4 students.",
+      intro: "Pick the track that fits your team. Every team has 1 to 4 students, and each student joins one team only.",
       internal: {
         name: "Internal",
         audience: "KMIDS students",
         price: "Free",
         points: [
           "Teams made entirely of KMIDS students.",
-          "Any number of teams can enter.",
-          "The top 3 teams advance to the final.",
+          "KMIDS teams may not mix with other schools.",
+          "The top 3 KMIDS teams advance to the final.",
         ],
         image: none(),
       },
@@ -327,10 +340,10 @@ export const DEFAULT_CONTENT: SiteContent = {
         audience: "Other schools in Thailand",
         price: "599 THB per team",
         points: [
-          "Students from other schools in Thailand.",
-          "Mixed schools are allowed. No KMIDS members.",
+          "Secondary school students in Thailand.",
+          "Teams may mix schools.",
           "Up to 150 teams.",
-          "The top 20 teams advance to the final.",
+          "The top 20 external teams advance to the final.",
         ],
         image: none(),
       },
@@ -339,17 +352,22 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "timeline",
       type: "timeline",
       heading: "Timeline",
-      intro: "All times are Bangkok time.",
+      intro: "Key dates for 2027.",
       items: [
         {
-          date: "11 December 2026, 09:09",
+          date: "11 December 2026",
           title: "Registration opens",
           body: "Register your team on the track that fits you.",
         },
         {
-          date: "14 February 2027, 23:59",
-          title: "Registration and Round 1 close",
-          body: "Register and send your Round 1 work before this time.",
+          date: "14 February 2027",
+          title: "Round 1 closes",
+          body: "Send your Round 1 work before this date.",
+        },
+        {
+          date: "17 to 28 February 2027",
+          title: "Round 1 judging",
+          body: "Judges score every entry.",
         },
         {
           date: "8 March 2027",
@@ -358,7 +376,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           date: "17 March 2027",
-          title: "Finalists confirm",
+          title: "Team confirmation deadline",
           body: "Finalist teams confirm their place by this date.",
         },
         {
@@ -372,11 +390,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "prizes",
       type: "prizes",
       heading: "Prizes and awards",
-      intro: `Prize details will be shared soon. ${TBA}`,
+      intro:
+        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award of 2,000 THB goes to one team from any tier. Every Round 1 entrant gets a certificate.",
       items: [
-        { title: TBA, value: TBA, body: "Details coming soon.", image: none() },
-        { title: TBA, value: TBA, body: "Details coming soon.", image: none() },
-        { title: TBA, value: TBA, body: "Details coming soon.", image: none() },
+        { title: "1st place", value: "7,500 THB", body: "Cash prize and a plaque.", image: none() },
+        { title: "2nd place", value: "5,000 THB", body: "Cash prize and a plaque.", image: none() },
+        { title: "3rd place", value: "3,500 THB", body: "Cash prize and a plaque.", image: none() },
       ],
     },
     {
@@ -387,19 +406,19 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [
         {
           title: "Register your team",
-          body: "Choose your track and register a team of 1 to 4 students.",
+          body: "Registration opens 11 December 2026. Choose your track and register a team of 1 to 4 students. External teams pay 599 THB per team. KMIDS teams are free.",
         },
         {
           title: "Round 1, online",
-          body: "Send a video pitch of up to 4 minutes, a 6 to 10 slide PDF pitch deck and a one-page PDF Impact Brief. Share all three in one Google Drive folder. Use English or Thai. You do not need a physical prototype.",
+          body: "Round 1 closes on 14 February 2027. Send a video pitch of up to 4 minutes (unlisted YouTube or Google Drive link), a pitch deck of 6 to 10 slides as one PDF, and a one-page Impact Brief PDF (problem, who it affects, solution, intended impact). Use English or Thai. No prototype is required.",
         },
         {
           title: "Finalists are chosen",
-          body: "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 3 Internal teams and the top 20 External teams advance.",
+          body: "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 20 external teams and the top 3 KMIDS teams advance.",
         },
         {
           title: "The final, on site",
-          body: "On 20 to 21 March 2027 at KMIDS. A new prompt is revealed on day 1. The team must be the same one that registered. Pitch in English: 6 minutes of pitch and 4 minutes of Q&A. The final PDF is due at 17:00 on Saturday 20 March 2027. Round 1 scores do not carry forward.",
+          body: "On 20 to 21 March 2027 at KMIDS. A new, narrower prompt is revealed on Saturday morning. Submit a PDF through a Google Form by 17:00 on Saturday. There are no late or edited submissions. On Sunday each team pitches for 6 minutes, then 4 minutes of Q&A. The final is in English. The team must be the same as in Round 1, with no substitutions.",
         },
       ],
     },
@@ -407,12 +426,14 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "judging",
       type: "judging",
       heading: "Judging criteria",
-      intro: `These headings are provisional. The full criteria will be shared soon. ${TBA}`,
+      intro:
+        `Four judges score each team independently on a 0 to 5 scale. Judges: ${TBA}.`,
       items: [
-        { title: "Problem and impact", body: `Provisional. ${TBA}` },
-        { title: "Solution and originality", body: `Provisional. ${TBA}` },
-        { title: "Feasibility", body: `Provisional. ${TBA}` },
-        { title: "Pitch", body: `Provisional. ${TBA}` },
+        { title: "Novelty & Innovation (30%)", body: "How new and original the idea is." },
+        { title: "Business Model & Commercial Viability (25%)", body: "Whether the idea could work as a real product or service." },
+        { title: "Effectiveness & Impact (20%)", body: "How well it solves the problem and who it helps." },
+        { title: "Technology (15%)", body: "How well the technology fits and works." },
+        { title: "Presentation (10%)", body: "How clearly the team pitches and answers questions." },
       ],
     },
     {
@@ -423,9 +444,13 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "Who can enter?",
           answer:
-            "Secondary school students studying in Thailand. KMIDS students enter the Internal track. Students from other schools enter the External track.",
+            "Secondary school students in Thailand. KMIDS students enter the Internal track. Students from other schools enter the External track.",
         },
-        { question: "How big can a team be?", answer: "A team has 1 to 4 students." },
+        {
+          question: "How big can a team be?",
+          answer:
+            "A team has 1 to 4 students. Each student can be in one team only. External teams may mix schools. KMIDS teams may not mix with other schools.",
+        },
         {
           question: "Does it cost anything?",
           answer:
@@ -434,19 +459,36 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "Can we use AI to come up with our idea?",
           answer:
-            "No. Ideas must be the team's own. AI-generated or AI-assisted ideas are not allowed.",
+            "No. Using AI to generate or help generate ideas is prohibited and leads to disqualification.",
+        },
+        {
+          question: "Who can help us?",
+          answer: "Only registered team members and official mentors may help with your work.",
         },
         {
           question: "Do we need to build a prototype?",
-          answer: "Not for Round 1. You do not need a physical prototype.",
+          answer:
+            "No. A digital prototype (Figma, CAD or a short program) is recommended, but it does not earn extra points.",
         },
         {
           question: "Which language do we use?",
           answer: "Round 1 can be in English or Thai. The on-site final is in English.",
         },
         {
-          question: "Do Round 1 scores count in the final?",
-          answer: "No. Round 1 scores do not carry forward.",
+          question: "What do teams receive?",
+          answer:
+            "Every Round 1 entrant gets a certificate. Every finalist gets a medal. See Prizes and awards for details.",
+        },
+        {
+          question: "Can I get a refund or withdraw?",
+          answer: [
+            "The Round 1 registration fee of 599 THB is **non-refundable**, and registrations **cannot be withdrawn**.",
+            "",
+            "- Once a team has registered and paid, the fee is not returned for any reason, including a team deciding not to take part.",
+            "- A registered team cannot withdraw its registration or transfer it to another team.",
+            "- Paying the fee does not guarantee a place in the finals.",
+            "- If the organizers cancel the event entirely, they will contact teams directly.",
+          ].join("\n"),
         },
         {
           question: "Who can I ask for help?",
@@ -457,13 +499,14 @@ export const DEFAULT_CONTENT: SiteContent = {
     {
       id: "partners",
       type: "partners",
-      heading: "Partners and sponsors",
-      intro: `Our partners will be shown here. ${TBA}`,
+      heading: "Hosted by",
+      intro: "KMIDS Community Services and the Student Council.",
       items: [
-        { name: TBA, url: "", image: none() },
-        { name: TBA, url: "", image: none() },
-        { name: TBA, url: "", image: none() },
-        { name: TBA, url: "", image: none() },
+        { name: "KMIDS Connect", url: "", image: none() },
+        { name: "UniLang", url: "", image: none() },
+        { name: "Step by Step", url: "", image: none() },
+        { name: "Operation Smile", url: "", image: none() },
+        { name: "KMIDS Student Council", url: "", image: none() },
       ],
     },
     {
