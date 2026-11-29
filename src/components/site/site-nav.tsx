@@ -11,15 +11,10 @@ export type SiteNavLink = { href: string; label: string };
 export function SiteNav({
   links,
   registerHref,
-  staffHref,
-  staffLabel,
   floating = true,
 }: {
   links: SiteNavLink[];
   registerHref: string;
-  /** Where the staff link goes: /login, or /dashboard when already signed in. */
-  staffHref: string;
-  staffLabel: string;
   /** True when the light hero is first, so the bar can sit clear over it. */
   floating?: boolean;
 }) {
@@ -37,8 +32,9 @@ export function SiteNav({
     <header className="kh-nav" data-solid={solid || !floating} data-open={open}>
       <div className="kh-wrap kh-wrap--wide">
         <div className="kh-nav-bar">
-          <a className="kh-wordmark" href="#top" onClick={() => setOpen(false)}>
-            KMIDS HACK 2027
+          <a className="kh-wordmark kh-wordmark--logo" href="#top" onClick={() => setOpen(false)} aria-label="KMIDS HACK 2027, back to top">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/hack-logo-white.png" alt="" width={477} height={200} />
           </a>
           <nav aria-label="Page sections">
             <ul className="kh-nav-links">
@@ -50,10 +46,6 @@ export function SiteNav({
             </ul>
           </nav>
           <div className="kh-nav-end">
-            {/* Future: a "Participant login" link can sit beside this one. */}
-            <a className="kh-staff" href={staffHref}>
-              {staffLabel}
-            </a>
             <a className="kh-pill" href={registerHref} onClick={() => setOpen(false)}>
               Register
             </a>
@@ -82,11 +74,6 @@ export function SiteNav({
                 </a>
               </li>
             ))}
-            <li>
-              <a href={staffHref} onClick={() => setOpen(false)}>
-                {staffLabel}
-              </a>
-            </li>
           </ul>
         </nav>
       </div>

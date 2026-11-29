@@ -3,478 +3,885 @@
 import { useEffect, useRef } from "react";
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
+  CapsuleGeometry,
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
   DirectionalLight,
   Group,
   HemisphereLight,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  PMREMGenerator,
+  Points,
+  PointsMaterial,
   RepeatWrapping,
   Scene,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
   SRGBColorSpace,
+  TorusGeometry,
   TubeGeometry,
   Vector3,
   WebGLRenderer,
-  type BufferGeometry,
   type Material,
-  type Object3D,
   type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-export type HeroFonts = { display: string; mono: string };
-export type AnchorPx = { x: number; y: number; ok: boolean };
+export type HeroFonts = { title: string; pixel: string; label: string; sans: string };
 export type SceneApi = {
-  /** Draw one frame. p is scroll progress 0..1, t is seconds. Returns the screen position of the four annotation targets. */
-  render: (p: number, t: number) => AnchorPx[];
+  /** Draw one frame. p is scroll progress 0..1, t is seconds. */
+  render: (p: number, t: number) => void;
 };
 
-type Props = {
-  fonts: HeroFonts;
-  onReady: (api: SceneApi) => void;
-  onFail: () => void;
-};
+type Props = { fonts: HeroFonts; onReady: (api: SceneApi) => void; onFail: () => void };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const easeInOut = (k: number) => -(Math.cos(Math.PI * k) - 1) / 2;
+const smooth = (a: number, b: number, v: number) => {
+  const k = clamp01((v - a) / (b - a));
+  return k * k * (3 - 2 * k);
+};
+const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+/** Deterministic pseudo random in 0..1. */
+const hash = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
 
 const NAVY = "#1f2a4f";
 const PINK = "#e0457b";
 const CREAM = "#efe6d2";
+const SCREEN_PINK = "#ec6a9c";
+const SCREEN_NAVY = "#18203f";
+const INK = "#fff4e0";
 
-// ---------------------------------------------------------------- textures
+// ------------------------------------------------------------ screen cards
 
-type Painter = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+export type Card = { kicker: string; big: string; small?: string };
+export const CARDS: Card[] = [
+  { kicker: "WHO CAN JOIN", big: "GRADES 9 TO 12" },
+  { kicker: "ENTRY FEE", big: "599 THB", small: "PER TEAM" },
+  { kicker: "ROUND 1", big: "ONLINE", small: "QUALIFIER" },
+  { kicker: "ROUND 2", big: "FINAL ON-SITE", small: "KMIDS BUILDING" },
+  { kicker: "EVENT DATES", big: "20 TO 21 MARCH", small: "2027" },
+  { kicker: "REGISTRATION", big: "11 DEC TO 14 FEB", small: "2026 TO 2027" },
+];
 
-function canvasTexture(w: number, h: number, paint: Painter, redraws: (() => void)[]) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-  paint(ctx, w, h);
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 8;
-  redraws.push(() => {
-    ctx.clearRect(0, 0, w, h);
-    paint(ctx, w, h);
-    tex.needsUpdate = true;
-  });
-  return tex;
+/** Card index shown at progress p, or -1 for the poster state. Shared with the DOM mirror. */
+export function cardAt(p: number, slots: number): number {
+  const a = 0.17;
+  const b = 0.58;
+  if (p < a || p >= b) return -1;
+  return Math.min(slots - 1, Math.floor(((p - a) / (b - a)) * slots));
 }
 
-function scanlines(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = "rgba(60,0,30,0.10)";
-  for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1.5);
-  const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.95);
-  g.addColorStop(0, "rgba(255,255,255,0.10)");
-  g.addColorStop(1, "rgba(60,0,30,0.38)");
+type Content =
+  | { kind: "hack" }
+  | { kind: "prize" }
+  | { kind: "eq" }
+  | { kind: "crest" }
+  | { kind: "card"; card: Card; tone: "pink" | "navy" };
+
+type Images = { hack: HTMLImageElement; crest: HTMLImageElement };
+
+function fitFont(ctx: CanvasRenderingContext2D, text: string, family: string, size: number, maxW: number, weight = "") {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  const w = ctx.measureText(text).width;
+  if (w > maxW) {
+    s = Math.floor((s * maxW) / w);
+    ctx.font = `${weight} ${s}px ${family}`;
+  }
+  return s;
+}
+
+function paintContent(ctx: CanvasRenderingContext2D, w: number, h: number, c: Content, t: number, f: HeroFonts, img: Images) {
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  const pinkBg = () => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#f27aa8");
+    g.addColorStop(1, "#e5568f");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  };
+  const navyBg = () => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#22305c");
+    g.addColorStop(1, SCREEN_NAVY);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  };
+  switch (c.kind) {
+    case "hack":
+    case "crest": {
+      pinkBg();
+      const im = c.kind === "hack" ? img.hack : img.crest;
+      if (im.complete && im.naturalWidth) {
+        const maxW = c.kind === "hack" ? w * 0.8 : w * 0.5;
+        const maxH = c.kind === "hack" ? h * 0.62 : h * 0.78;
+        const s = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight);
+        const dw = im.naturalWidth * s;
+        const dh = im.naturalHeight * s;
+        const x = (w - dw) / 2;
+        const y = (h - dh) / 2;
+        if (c.kind === "hack") {
+          // A deep pink drop under the white logo, like the poster's outline.
+          ctx.globalAlpha = 0.55;
+          ctx.filter = "brightness(0.35) sepia(1) saturate(6) hue-rotate(290deg)";
+          ctx.drawImage(im, x + w * 0.012, y + w * 0.014, dw, dh);
+          ctx.filter = "none";
+          ctx.globalAlpha = 1;
+        }
+        ctx.drawImage(im, x, y, dw, dh);
+      }
+      break;
+    }
+    case "prize": {
+      pinkBg();
+      ctx.fillStyle = INK;
+      fitFont(ctx, "TOTAL PRIZE", f.pixel, h * 0.13, w * 0.8);
+      ctx.fillText("TOTAL PRIZE", w / 2, h * 0.27);
+      const size = fitFont(ctx, "XX,XXX+", f.pixel, h * 0.5, w * 0.94);
+      ctx.fillStyle = "rgba(150,20,70,0.55)";
+      ctx.fillText("XX,XXX+", w / 2 + size * 0.05, h * 0.74 + size * 0.05);
+      ctx.fillStyle = INK;
+      ctx.fillText("XX,XXX+", w / 2, h * 0.74);
+      break;
+    }
+    case "eq": {
+      ctx.fillStyle = "#211830";
+      ctx.fillRect(0, 0, w, h);
+      const cols = 12;
+      const rows = 9;
+      const padX = w * 0.08;
+      const padY = h * 0.12;
+      const gap = w * 0.014;
+      const cw = (w - padX * 2 - gap * (cols - 1)) / cols;
+      const rh = (h - padY * 2 - gap * (rows - 1)) / rows;
+      for (let col = 0; col < cols; col++) {
+        const level = 0.2 + 0.8 * Math.abs(Math.sin(t * (1.2 + (col % 5) * 0.31) + col * 1.7) * Math.cos(t * 0.7 + col));
+        const lit = Math.max(1, Math.round(level * rows));
+        for (let r = 0; r < rows; r++) {
+          const x = padX + col * (cw + gap);
+          const y = h - padY - (r + 1) * rh - r * gap;
+          ctx.fillStyle = r < lit ? (r >= rows - 2 ? "#ff8fbd" : r >= rows - 4 ? PINK : "#2fc4b6") : "rgba(255,255,255,0.05)";
+          ctx.fillRect(x, y, cw, rh);
+        }
+      }
+      break;
+    }
+    case "card": {
+      const pink = c.tone === "pink";
+      if (pink) pinkBg();
+      else navyBg();
+      const { kicker, big, small } = c.card;
+      ctx.fillStyle = pink ? "#7a1240" : "#2fc4b6";
+      fitFont(ctx, kicker, f.pixel, h * 0.09, w * 0.8);
+      ctx.fillText(kicker, w / 2, h * (small ? 0.22 : 0.27));
+      ctx.fillStyle = pink ? INK : "#ffffff";
+      fitFont(ctx, big, f.title, h * 0.46, w * 0.86, "600");
+      ctx.fillText(big, w / 2, h * (small ? 0.64 : 0.74));
+      if (small) {
+        ctx.fillStyle = pink ? "#7a1240" : "#f7a8c8";
+        fitFont(ctx, small, f.pixel, h * 0.085, w * 0.8);
+        ctx.fillText(small, w / 2, h * 0.84);
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/** CRT finish: scanlines, vignette and a soft glare, drawn over the content. */
+function crtFinish(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.save();
+  ctx.fillStyle = "rgba(40,0,25,0.10)";
+  const step = Math.max(3, Math.round(h / 150));
+  for (let y = 0; y < h; y += step) ctx.fillRect(0, y, w, step * 0.4);
+  const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.72);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(1, "rgba(60,0,30,0.22)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, w * 0.6, h * 0.8);
+  g.addColorStop(0, "rgba(255,255,255,0.16)");
+  g.addColorStop(0.45, "rgba(255,255,255,0.03)");
+  g.addColorStop(0.46, "rgba(255,255,255,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+  ctx.restore();
 }
 
-function paintHack(f: HeroFonts): Painter {
-  return (ctx, w, h) => {
-    ctx.fillStyle = "#ee6a9d";
-    ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `${h * 0.62}px ${f.display}`;
-    ctx.lineWidth = h * 0.035;
-    ctx.strokeStyle = "#a81f57";
-    ctx.strokeText("HACK", w / 2, h * 0.52);
-    ctx.fillStyle = "#fff3df";
-    ctx.fillText("HACK", w / 2, h * 0.52);
-    ctx.font = `bold ${h * 0.085}px ${f.mono}`;
-    ctx.fillStyle = "#fff3df";
-    ctx.fillText("KMIDS", w * 0.72, h * 0.2);
-    ctx.strokeStyle = "#fff3df";
-    ctx.lineWidth = h * 0.012;
-    ctx.beginPath();
-    const y = h * 0.86;
-    ctx.moveTo(w * 0.16, y);
-    ctx.lineTo(w * 0.38, y);
-    ctx.lineTo(w * 0.42, y - h * 0.07);
-    ctx.lineTo(w * 0.47, y + h * 0.08);
-    ctx.lineTo(w * 0.51, y - h * 0.04);
-    ctx.lineTo(w * 0.55, y);
-    ctx.lineTo(w * 0.84, y);
-    ctx.stroke();
-    scanlines(ctx, w, h);
-  };
-}
-
-function paintPrize(f: HeroFonts): Painter {
-  return (ctx, w, h) => {
-    ctx.fillStyle = "#e85a93";
-    ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff3df";
-    ctx.font = `bold ${h * 0.12}px ${f.mono}`;
-    ctx.fillText("TOTAL PRIZE", w / 2, h * 0.17);
-    ctx.font = `${h * 0.56}px ${f.display}`;
-    ctx.lineWidth = h * 0.028;
-    ctx.strokeStyle = "#a81f57";
-    ctx.lineJoin = "round";
-    ctx.strokeText("XX,XXX+", w / 2, h * 0.6, w * 0.86);
-    ctx.fillText("XX,XXX+", w / 2, h * 0.6, w * 0.86);
-    scanlines(ctx, w, h);
-  };
-}
-
-function paintBars(t: number): Painter {
-  return (ctx, w, h) => {
-    ctx.fillStyle = "#24152f";
-    ctx.fillRect(0, 0, w, h);
-    const cols = 14;
-    const rows = 10;
-    const gap = w * 0.012;
-    const cw = (w - gap * (cols + 1)) / cols;
-    const rh = (h * 0.86 - gap * (rows + 1)) / rows;
-    for (let c = 0; c < cols; c++) {
-      const level = 0.25 + 0.75 * Math.abs(Math.sin(t * (1.3 + (c % 5) * 0.37) + c * 1.7));
-      const lit = Math.round(level * rows);
-      for (let r = 0; r < rows; r++) {
-        const on = r < lit;
-        const x = gap + c * (cw + gap);
-        const y = h * 0.93 - (r + 1) * (rh + gap);
-        ctx.fillStyle = on ? (r > rows * 0.7 ? "#ff7ab0" : r > rows * 0.4 ? "#e0457b" : "#1aa39a") : "rgba(255,255,255,0.06)";
-        ctx.fillRect(x, y, cw, rh);
+class Screen {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  tex: CanvasTexture;
+  key = "";
+  private scratch: HTMLCanvasElement;
+  private sctx: CanvasRenderingContext2D;
+  constructor(
+    public w: number,
+    public h: number,
+  ) {
+    this.canvas = document.createElement("canvas");
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.ctx = this.canvas.getContext("2d")!;
+    this.scratch = document.createElement("canvas");
+    this.scratch.width = w;
+    this.scratch.height = h;
+    this.sctx = this.scratch.getContext("2d")!;
+    this.tex = new CanvasTexture(this.canvas);
+    this.tex.colorSpace = SRGBColorSpace;
+    this.tex.anisotropy = 8;
+  }
+  /** Paint content; glitch 0..1 adds RGB split, tears and jitter. */
+  paint(c: Content, t: number, glitch: number, f: HeroFonts, img: Images) {
+    const { w, h, ctx } = this;
+    if (glitch <= 0.01) {
+      paintContent(ctx, w, h, c, t, f, img);
+    } else {
+      paintContent(this.sctx, w, h, c, t, f, img);
+      const seed = Math.floor(t * 24);
+      const dx = (6 + 30 * glitch) * (hash(seed) - 0.5) * 2;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(this.scratch, 0, 0);
+      // Colour fringes: tinted copies shifted sideways.
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = 0.55 * glitch;
+      ctx.filter = "sepia(1) saturate(8) hue-rotate(-50deg)";
+      ctx.drawImage(this.scratch, dx, 0);
+      ctx.filter = "sepia(1) saturate(8) hue-rotate(140deg)";
+      ctx.drawImage(this.scratch, -dx, 0);
+      ctx.filter = "none";
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      // Scanline tears.
+      const bands = 3 + Math.floor(glitch * 6);
+      for (let i = 0; i < bands; i++) {
+        const y = hash(seed * 7 + i) * h;
+        const bh = h * (0.02 + hash(seed * 3 + i) * 0.08);
+        const off = (hash(seed * 11 + i) - 0.5) * w * 0.25 * glitch;
+        ctx.drawImage(this.scratch, 0, y, w, bh, off, y, w, bh);
       }
+      ctx.fillStyle = `rgba(255,255,255,${0.12 * glitch})`;
+      ctx.fillRect(0, hash(seed * 5) * h, w, h * 0.012);
     }
-    scanlines(ctx, w, h);
-  };
-}
-
-function paintKeypad(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = "#e0457b";
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#f6b3cc";
-  const cols = 3;
-  for (let i = 0; i < cols; i++) {
-    const pw = w / cols;
-    for (let x = 0; x < 6; x++) {
-      for (let y = 0; y < 5; y++) {
-        ctx.fillRect(i * pw + 8 + x * ((pw - 16) / 6) + 2, 8 + y * ((h - 16) / 5) + 2, (pw - 16) / 6 - 4, (h - 16) / 5 - 4);
-      }
-    }
-    ctx.fillStyle = "#efe6d2";
-    ctx.fillRect(i * pw - 2, 0, 5, h);
-    ctx.fillStyle = "#f6b3cc";
+    crtFinish(ctx, w, h);
+    this.tex.needsUpdate = true;
   }
 }
 
-function paintKeyboard(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = "#c83a6e";
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#ff8db8";
-  const cols = 14;
-  const rows = 4;
+// ------------------------------------------------------------ static textures
+
+function noiseCanvas(size: number, base: number, spread: number, blotch = 0, cell = 4) {
+  // Value noise: a coarse random grid scaled up with smoothing, plus fine grain.
+  const small = document.createElement("canvas");
+  const n = Math.max(2, Math.round(size / cell));
+  small.width = small.height = n;
+  const sctx = small.getContext("2d")!;
+  const img = sctx.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) {
+    const v = base + (Math.random() - 0.5) * spread;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  sctx.putImageData(img, 0, 0);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(small, 0, 0, size, size);
+  for (let i = 0; i < blotch; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = size * (0.04 + Math.random() * 0.12);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const d = Math.random() < 0.5 ? 0 : 255;
+    g.addColorStop(0, `rgba(${d},${d},${d},0.06)`);
+    g.addColorStop(1, `rgba(${d},${d},${d},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  return c;
+}
+
+function tex(canvas: HTMLCanvasElement, srgb = true, repeat?: [number, number]) {
+  const t = new CanvasTexture(canvas);
+  if (srgb) t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat) {
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.repeat.set(repeat[0], repeat[1]);
+  }
+  return t;
+}
+
+function wallTexture() {
+  const s = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = s;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = "rgba(120,150,230,0.16)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, s - 2, s - 2);
+  ctx.strokeStyle = "rgba(120,150,230,0.06)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo((i * s) / 4, 0);
+    ctx.lineTo((i * s) / 4, s);
+    ctx.moveTo(0, (i * s) / 4);
+    ctx.lineTo(s, (i * s) / 4);
+    ctx.stroke();
+  }
+  return tex(c, true, [36, 12]);
+}
+
+function floorTexture() {
+  const s = 512;
+  const c = noiseCanvas(s, 0, 0);
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#e9578f";
+  ctx.fillRect(0, 0, s, s);
+  const n = noiseCanvas(s, 128, 22, 30, 16);
+  ctx.globalAlpha = 0.1;
+  ctx.globalCompositeOperation = "overlay";
+  ctx.drawImage(n, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  // One clean thin stripe per tile, so the lines are evenly spaced and straight.
+  ctx.fillStyle = "rgba(255,214,230,0.55)";
+  ctx.fillRect(0, 0, s, 3);
+  return tex(c, true, [10, 14]);
+}
+
+function floorRoughness() {
+  return tex(noiseCanvas(256, 215, 60, 20), false, [16, 16]);
+}
+
+function glowTexture(color: string) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, color);
+  g.addColorStop(0.25, color.replace(/[\d.]+\)$/, "0.5)"));
+  g.addColorStop(1, color.replace(/[\d.]+\)$/, "0)"));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return tex(c);
+}
+
+function shadowBlob() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+  g.addColorStop(0, "rgba(60,5,35,0.5)");
+  g.addColorStop(0.55, "rgba(60,5,35,0.22)");
+  g.addColorStop(1, "rgba(60,5,35,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return tex(c);
+}
+
+function ecgTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.strokeStyle = "rgba(140,200,255,1)";
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  const pts = [0, 64, 150, 64, 180, 50, 200, 64, 230, 64, 245, 14, 262, 112, 280, 64, 320, 64, 345, 46, 370, 64, 512, 64];
+  ctx.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  ctx.stroke();
+  return tex(c);
+}
+
+function plateTexture(f: HeroFonts, lines: [string, string]) {
+  const c = document.createElement("canvas");
+  c.width = 768;
+  c.height = 160;
+  const paint = () => {
+    const ctx = c.getContext("2d")!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#26243a";
+    ctx.textBaseline = "alphabetic";
+    fitFont(ctx, lines[0], f.pixel, 70, 700);
+    ctx.fillText(lines[0], 24, 82);
+    ctx.fillStyle = PINK;
+    fitFont(ctx, lines[1], f.label, 44, 700, "700");
+    ctx.fillText(lines[1], 26, 136);
+  };
+  paint();
+  const t = tex(c);
+  return { t, redraw: () => (paint(), (t.needsUpdate = true)) };
+}
+
+// ------------------------------------------------------------------ models
+
+type Mats = ReturnType<typeof makeMats>;
+
+function makeMats(rough: Texture, grime: Texture) {
+  const plastic = (color: string, roughness: number, clearcoat = 0.35) =>
+    new MeshPhysicalMaterial({
+      color: new Color(color),
+      roughness,
+      metalness: 0,
+      clearcoat,
+      clearcoatRoughness: 0.35,
+      roughnessMap: rough,
+      map: grime,
+      envMapIntensity: 0.55,
+    });
+  return {
+    cream: plastic(CREAM, 0.55),
+    creamShade: plastic("#d9cba9", 0.6, 0.2),
+    pink: plastic(PINK, 0.42, 0.5),
+    pinkDeep: plastic("#a92a5c", 0.45, 0.4),
+    bezel: plastic("#6f1a40", 0.35, 0.6),
+    dark: new MeshStandardMaterial({ color: "#2a2633", roughness: 0.75, roughnessMap: rough }),
+    seam: new MeshStandardMaterial({ color: "#8f8270", roughness: 0.9 }),
+    rubber: new MeshStandardMaterial({ color: "#1d1b24", roughness: 0.95 }),
+    metal: new MeshPhysicalMaterial({ color: "#c9c3b8", metalness: 0.85, roughness: 0.32, envMapIntensity: 1 }),
+    teal: plastic("#1aa39a", 0.4),
+    gold: new MeshPhysicalMaterial({ color: "#c9a64a", metalness: 0.7, roughness: 0.35 }),
+    keyCap: plastic("#f6b3cc", 0.5, 0.3),
+    keyCream: plastic("#f4ecdc", 0.5, 0.3),
+    glass: new MeshPhysicalMaterial({
+      color: "#ffffff",
+      roughness: 0.05,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.12,
+      clearcoat: 1,
+      envMapIntensity: 1.6,
+      depthWrite: false,
+    }),
+    paper: new MeshStandardMaterial({ color: "#fbf7ee", roughness: 0.9 }),
+  };
+}
+
+const SHARED = {
+  screw: new CylinderGeometry(0.014, 0.014, 0.008, 12),
+  slot: new BoxGeometry(0.022, 0.004, 0.004),
+  foot: new CylinderGeometry(0.05, 0.06, 0.04, 16),
+};
+
+function rbox(w: number, h: number, d: number, r: number, mat: Material, x: number, y: number, z: number, parent: Object3D, shadow = true) {
+  const radius = Math.max(0.003, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
+  const mesh = new Mesh(new RoundedBoxGeometry(w, h, d, 3, radius), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function screw(m: Mats, x: number, y: number, z: number, parent: Object3D) {
+  const s = new Mesh(SHARED.screw, m.metal);
+  s.rotation.x = Math.PI / 2;
+  s.position.set(x, y, z);
+  const slot = new Mesh(SHARED.slot, m.dark);
+  slot.position.set(x, y, z + 0.004);
+  slot.rotation.z = hash(x * 13 + y * 7) * Math.PI;
+  parent.add(s, slot);
+}
+
+/** Four screws at the corners of a front panel. */
+function screws(m: Mats, cx: number, cy: number, z: number, w: number, h: number, parent: Object3D) {
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) screw(m, cx + (sx * w) / 2, cy + (sy * h) / 2, z, parent);
+}
+
+/** Horizontal vent slots. */
+function vents(m: Mats, cx: number, cy: number, z: number, w: number, count: number, gap: number, parent: Object3D, mat?: Material) {
+  for (let i = 0; i < count; i++) rbox(w, 0.014, 0.01, 0.005, mat ?? m.dark, cx, cy + (i - (count - 1) / 2) * gap, z, parent, false);
+}
+
+/** A slightly bulged CRT face, so reflections and the picture curve like glass. */
+function crtGeometry(w: number, h: number, bulge: number) {
+  const geo = new PlaneGeometry(w, h, 18, 14);
+  const pos = geo.attributes.position as BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) / (w / 2);
+    const y = pos.getY(i) / (h / 2);
+    pos.setZ(i, bulge * (1 - x * x * 0.85) * (1 - y * y * 0.85));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function crt(m: Mats, screen: Screen, w: number, h: number, x: number, y: number, z: number, parent: Object3D) {
+  const face = new Mesh(crtGeometry(w, h, 0.018), new MeshBasicMaterial({ map: screen.tex, toneMapped: false }));
+  face.position.set(x, y, z);
+  const glass = new Mesh(crtGeometry(w, h, 0.02), m.glass);
+  glass.position.set(x, y, z + 0.002);
+  glass.renderOrder = 2;
+  parent.add(face, glass);
+}
+
+/** Recessed keypad with individual keys, built as one instanced mesh. */
+function keypad(
+  m: Mats,
+  cols: number,
+  rows: number,
+  w: number,
+  d: number,
+  x: number,
+  y: number,
+  z: number,
+  parent: Object3D,
+  keyMat: Material,
+  tilt = 0,
+) {
+  const g = new Group();
+  g.position.set(x, y, z);
+  g.rotation.x = tilt;
+  rbox(w, 0.02, d, 0.008, m.dark, 0, 0, 0, g, false);
+  const kw = (w * 0.92) / cols;
+  const kd = (d * 0.88) / rows;
+  const keys = new InstancedMesh(new RoundedBoxGeometry(kw * 0.8, 0.022, kd * 0.78, 2, 0.006), keyMat, cols * rows);
+  const mtx = new Matrix4();
+  let i = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      ctx.fillRect(10 + c * ((w - 20) / cols) + 2, 10 + r * ((h - 20) / rows) + 2, (w - 20) / cols - 4, (h - 20) / rows - 4);
+      mtx.makeTranslation(-w * 0.46 + kw * (c + 0.5), 0.014, -d * 0.44 + kd * (r + 0.5));
+      keys.setMatrixAt(i++, mtx);
     }
   }
+  keys.castShadow = false;
+  keys.receiveShadow = true;
+  g.add(keys);
+  parent.add(g);
+  return g;
 }
 
-function paintCrest(f: HeroFonts): Painter {
-  return (ctx, w, h) => {
-    const bg = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, h);
-    bg.addColorStop(0, "#f7a9c6");
-    bg.addColorStop(1, "#d65a8b");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-    const cx = w / 2;
-    const top = h * 0.14;
-    const sw = w * 0.3;
-    const sh = h * 0.72;
-    ctx.beginPath();
-    ctx.moveTo(cx - sw, top);
-    ctx.lineTo(cx + sw, top);
-    ctx.lineTo(cx + sw, top + sh * 0.55);
-    ctx.quadraticCurveTo(cx + sw, top + sh * 0.9, cx, top + sh);
-    ctx.quadraticCurveTo(cx - sw, top + sh * 0.9, cx - sw, top + sh * 0.55);
-    ctx.closePath();
-    ctx.fillStyle = "#fff3df";
-    ctx.fill();
-    ctx.lineWidth = h * 0.03;
-    ctx.strokeStyle = "#c9a64a";
-    ctx.stroke();
-    ctx.fillStyle = "#2a3a78";
-    ctx.fillRect(cx - sw * 0.82, top + sh * 0.08, sw * 1.64, sh * 0.2);
-    ctx.fillStyle = "#fff3df";
-    ctx.font = `bold ${h * 0.09}px ${f.mono}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("KMIDS", cx, top + sh * 0.18);
-    ctx.fillStyle = "#1aa39a";
-    ctx.beginPath();
-    ctx.arc(cx, top + sh * 0.52, sw * 0.38, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#c9a64a";
-    ctx.fillRect(cx - sw * 0.05, top + sh * 0.36, sw * 0.1, sw * 0.64);
-    ctx.fillRect(cx - sw * 0.32, top + sh * 0.5, sw * 0.64, sw * 0.1);
-    scanlines(ctx, w, h);
-  };
+type Led = { mat: MeshBasicMaterial; sprite: Sprite; base: number; speed: number; phase: number };
+
+function led(color: string, glowTex: Texture, x: number, y: number, z: number, parent: Object3D, leds: Led[], speed = 0) {
+  const mat = new MeshBasicMaterial({ color: new Color(color), toneMapped: false });
+  const bulb = new Mesh(new SphereGeometry(0.014, 12, 8), mat);
+  bulb.position.set(x, y, z);
+  const sprite = new Sprite(new SpriteMaterial({ map: glowTex, color: new Color(color), blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 }));
+  sprite.scale.setScalar(0.11);
+  sprite.position.set(x, y, z + 0.01);
+  parent.add(bulb, sprite);
+  leds.push({ mat, sprite, base: 0.85, speed, phase: Math.random() * 6 });
+}
+
+function knob(m: Mats, x: number, y: number, z: number, parent: Object3D, mat?: Material) {
+  const k = new Mesh(new CylinderGeometry(0.035, 0.04, 0.04, 20), mat ?? m.dark);
+  k.rotation.x = Math.PI / 2;
+  k.position.set(x, y, z + 0.02);
+  const mark = new Mesh(new BoxGeometry(0.006, 0.03, 0.004), m.keyCream);
+  mark.position.set(x, y + 0.012, z + 0.042);
+  k.castShadow = true;
+  parent.add(k, mark);
+}
+
+function toggle(m: Mats, x: number, y: number, z: number, up: boolean, parent: Object3D) {
+  rbox(0.05, 0.07, 0.016, 0.006, m.metal, x, y, z, parent, false);
+  const lever = new Mesh(new CylinderGeometry(0.006, 0.008, 0.06, 8), m.metal);
+  lever.position.set(x, y + (up ? 0.016 : -0.016), z + 0.03);
+  lever.rotation.x = up ? -0.9 : 0.9;
+  lever.rotation.x += Math.PI / 2;
+  parent.add(lever);
+}
+
+function buildCabinet(m: Mats, screens: Record<"left" | "mid" | "right", Screen>, fonts: HeroFonts, glow: Record<string, Texture>, leds: Led[], redraws: (() => void)[], lite: boolean) {
+  const g = new Group();
+  // Rubber feet, dark kick plinth, cream base with the maker's plate.
+  for (const fx of [-1.45, -0.5, 0.5, 1.45]) for (const fz of [-0.35, 0.4]) {
+    const f = new Mesh(SHARED.foot, m.rubber);
+    f.position.set(fx, 0.02, fz);
+    g.add(f);
+  }
+  rbox(3.2, 0.12, 1.06, 0.03, m.dark, 0, 0.1, 0.02, g);
+  rbox(3.14, 0.3, 1.04, 0.05, m.cream, 0, 0.3, 0, g);
+  rbox(3.02, 0.008, 0.01, 0.003, m.seam, 0, 0.42, 0.52, g, false);
+  const plate = plateTexture(fonts, ["CHRONOBYTE", "MEDICAL  MODEL KH-2027"]);
+  redraws.push(plate.redraw);
+  rbox(0.82, 0.19, 0.012, 0.012, m.metal, -1.02, 0.3, 0.522, g, false);
+  const label = new Mesh(new PlaneGeometry(0.76, 0.158), new MeshStandardMaterial({ map: plate.t, transparent: true, roughness: 0.5 }));
+  label.position.set(-1.02, 0.3, 0.53);
+  g.add(label);
+  screws(m, -1.02, 0.3, 0.53, 0.74, 0.13, g);
+  vents(m, 1.0, 0.3, 0.523, 0.7, 4, 0.045, g);
+
+  // Back riser and the stepped side fin with pink ribs.
+  rbox(3.1, 2.46, 0.3, 0.06, m.cream, 0, 1.28, -0.5, g);
+  rbox(0.3, 2.62, 0.82, 0.06, m.cream, -1.62, 1.36, -0.1, g);
+  for (let i = 0; i < 7; i++) rbox(0.14, 0.055, 0.66, 0.02, m.pink, -1.78, 0.72 + i * 0.19, 0.04, g);
+  // Side vents on the fin.
+  for (let i = 0; i < 8; i++) {
+    const v = rbox(0.01, 0.012, 0.4, 0.004, m.dark, -1.775, 2.02 + i * 0.035, -0.02, g, false);
+    v.castShadow = false;
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const x = i - 1;
+    // Drawer module: body, inset panel seams, recessed pull and screws.
+    rbox(0.98, 0.64, 0.96, 0.04, m.cream, x, 0.77, 0, g);
+    rbox(0.84, 0.008, 0.01, 0.003, m.seam, x, 0.52, 0.481, g, false);
+    rbox(0.84, 0.008, 0.01, 0.003, m.seam, x, 1.03, 0.481, g, false);
+    rbox(0.008, 0.5, 0.01, 0.003, m.seam, x - 0.42, 0.775, 0.481, g, false);
+    rbox(0.008, 0.5, 0.01, 0.003, m.seam, x + 0.42, 0.775, 0.481, g, false);
+    rbox(0.36, 0.07, 0.03, 0.02, m.dark, x, 0.9, 0.475, g, false);
+    rbox(0.32, 0.045, 0.07, 0.018, m.creamShade, x, 0.9, 0.5, g);
+    screws(m, x, 0.775, 0.484, 0.76, 0.42, g);
+    // Console module.
+    rbox(0.98, 0.92, 0.9, 0.05, m.cream, x, 1.7, -0.02, g);
+    rbox(0.9, 0.008, 0.01, 0.003, m.seam, x, 1.27, 0.436, g, false);
+    // Module divider seam.
+    if (i < 2) rbox(0.012, 1.6, 0.012, 0.004, m.seam, x + 0.495, 1.3, 0.44, g, false);
+  }
+  // Pink stripe and header with recessed slots.
+  rbox(3.02, 0.18, 1.0, 0.045, m.pink, 0, 1.15, 0.02, g);
+  rbox(3.0, 0.01, 0.01, 0.004, m.pinkDeep, 0, 1.15, 0.522, g, false);
+  rbox(3.06, 0.22, 0.98, 0.05, m.pink, 0, 2.26, 0, g);
+  for (let i = 0; i < 3; i++) {
+    rbox(0.86, 0.1, 0.02, 0.02, m.pinkDeep, i - 1, 2.26, 0.49, g, false);
+    screw(m, i - 1 - 0.47, 2.26, 0.495, g);
+  }
+
+  // Left and middle CRTs with keypads on shelves.
+  const crts: [number, Screen][] = [
+    [-1, screens.left],
+    [0, screens.mid],
+  ];
+  for (const [x, s] of crts) {
+    rbox(0.84, 0.66, 0.12, 0.08, m.bezel, x, 1.76, 0.44, g);
+    rbox(0.74, 0.56, 0.02, 0.05, m.dark, x, 1.76, 0.488, g, false);
+    crt(m, s, 0.7, 0.52, x, 1.76, 0.505, g);
+    led("rgba(80,255,190,1)", glow.teal, x + 0.36, 1.46, 0.505, g, leds, 0);
+    rbox(0.88, 0.08, 0.34, 0.03, m.cream, x, 1.36, 0.6, g);
+    keypad(m, lite ? 6 : 9, lite ? 3 : 4, 0.72, 0.24, x, 1.41, 0.62, g, m.keyCap, 0.12);
+  }
+
+  // Right module: equaliser, toggles and knobs, LEDs, printer.
+  rbox(0.86, 0.58, 0.1, 0.07, m.dark, 1, 1.82, 0.43, g);
+  crt(m, screens.right, 0.76, 0.48, 1, 1.82, 0.495, g);
+  rbox(0.3, 0.07, 0.04, 0.02, m.pink, 0.82, 1.46, 0.46, g);
+  rbox(0.3, 0.07, 0.04, 0.02, m.pink, 1.18, 1.46, 0.46, g);
+  toggle(m, 0.68, 1.36, 0.47, true, g);
+  toggle(m, 0.76, 1.36, 0.47, false, g);
+  knob(m, 1.3, 1.36, 0.47, g, m.pinkDeep);
+  led("rgba(255,90,150,1)", glow.pink, 0.88, 1.36, 0.48, g, leds, 2.2);
+  led("rgba(255,210,90,1)", glow.gold, 0.95, 1.36, 0.48, g, leds, 0.8);
+  led("rgba(80,255,190,1)", glow.teal, 1.02, 1.36, 0.48, g, leds, 0);
+  // Printer: housing, roller, paper and slot.
+  rbox(0.72, 0.22, 0.5, 0.06, m.cream, 1, 1.18, 0.6, g);
+  rbox(0.56, 0.03, 0.04, 0.01, m.dark, 1, 1.25, 0.86, g, false);
+  const roller = new Mesh(new CylinderGeometry(0.05, 0.05, 0.6, 24), m.pink);
+  roller.rotation.z = Math.PI / 2;
+  roller.position.set(1, 1.33, 0.72);
+  roller.castShadow = true;
+  g.add(roller);
+  for (const sx of [-1, 1]) {
+    const cap = new Mesh(new CylinderGeometry(0.055, 0.055, 0.03, 24), m.pinkDeep);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.set(1 + sx * 0.31, 1.33, 0.72);
+    g.add(cap);
+  }
+  const paper = new Mesh(new PlaneGeometry(0.42, 0.16), m.paper);
+  paper.position.set(1, 1.3, 0.875);
+  paper.rotation.x = -0.25;
+  g.add(paper);
+  keypad(m, 6, 2, 0.4, 0.1, 1, 1.295, 0.74, g, m.keyCap, 0);
+  // Screws on each console face.
+  for (let i = 0; i < 3; i++) screws(m, i - 1, 1.76, 0.436, 0.88, 0.7, g);
+  return g;
+}
+
+function buildDesk(m: Mats, screens: { crest: Screen; heart: Screen; pad: Screen }, glow: Record<string, Texture>, leds: Led[], lite: boolean) {
+  const g = new Group();
+  const legGeo = new CylinderGeometry(0.022, 0.022, 0.38, 12);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const leg = new Mesh(legGeo, m.metal);
+      leg.position.set(sx * 0.5, 0.19, sz * 0.34);
+      leg.castShadow = true;
+      g.add(leg);
+      const foot = new Mesh(SHARED.foot, m.rubber);
+      foot.scale.setScalar(0.6);
+      foot.position.set(sx * 0.5, 0.012, sz * 0.34);
+      g.add(foot);
+    }
+  }
+  rbox(1.1, 0.8, 0.8, 0.05, m.cream, 0, 0.76, 0, g);
+  for (let i = 0; i < 3; i++) {
+    const y = 0.5 + i * 0.255;
+    rbox(0.98, 0.226, 0.05, 0.03, m.pink, 0, y, 0.405, g);
+    rbox(0.2, 0.06, 0.06, 0.025, m.keyCream, 0, y + 0.02, 0.44, g);
+  }
+  rbox(1.16, 0.06, 0.86, 0.03, m.cream, 0, 1.19, 0, g);
+
+  const y0 = 1.22;
+  // Base unit: vents, floppy slot, small teal display and a power LED.
+  rbox(0.74, 0.24, 0.42, 0.04, m.cream, 0, y0 + 0.12, -0.08, g);
+  vents(m, 0.17, y0 + 0.12, 0.132, 0.28, 5, 0.035, g, m.pink);
+  rbox(0.2, 0.14, 0.01, 0.01, m.dark, -0.2, y0 + 0.12, 0.13, g, false);
+  const pad = new Mesh(new PlaneGeometry(0.18, 0.12), new MeshBasicMaterial({ map: screens.pad.tex, toneMapped: false }));
+  pad.position.set(-0.2, y0 + 0.12, 0.137);
+  g.add(pad);
+  led("rgba(80,255,190,1)", glow.teal, 0.33, y0 + 0.05, 0.135, g, leds, 0);
+  // Keyboard deck with individual keys and a trackball.
+  rbox(0.8, 0.08, 0.36, 0.04, m.cream, 0, y0 + 0.04, 0.28, g);
+  keypad(m, lite ? 10 : 14, 4, 0.6, 0.24, -0.06, y0 + 0.085, 0.29, g, m.keyCap, 0.08);
+  const ball = new Mesh(new SphereGeometry(0.042, 24, 16), m.pinkDeep);
+  ball.position.set(0.32, y0 + 0.1, 0.3);
+  ball.castShadow = true;
+  g.add(ball);
+  const ring = new Mesh(new TorusGeometry(0.046, 0.008, 8, 24), m.dark);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(0.32, y0 + 0.082, 0.3);
+  g.add(ring);
+  // CRT monitor: pink housing, cream back, bezel, curved screen, side displays.
+  const my = y0 + 0.56;
+  rbox(0.7, 0.56, 0.46, 0.1, m.pink, 0, my, -0.12, g);
+  rbox(0.52, 0.42, 0.3, 0.1, m.cream, 0, my, -0.44, g);
+  rbox(0.5, 0.42, 0.06, 0.06, m.bezel, -0.07, my, 0.12, g);
+  crt(m, screens.crest, 0.42, 0.33, -0.07, my, 0.152, g);
+  rbox(0.15, 0.36, 0.03, 0.03, m.dark, 0.25, my, 0.115, g, false);
+  const pa = new Mesh(new PlaneGeometry(0.11, 0.11), new MeshBasicMaterial({ map: screens.pad.tex, toneMapped: false }));
+  pa.position.set(0.25, my + 0.08, 0.133);
+  const he = new Mesh(new PlaneGeometry(0.11, 0.12), new MeshBasicMaterial({ map: screens.heart.tex, toneMapped: false }));
+  he.position.set(0.25, my - 0.08, 0.133);
+  g.add(pa, he);
+  for (let i = 0; i < 3; i++) led(i === 1 ? "rgba(255,90,150,1)" : "rgba(255,210,90,1)", i === 1 ? glow.pink : glow.gold, 0.21 + i * 0.04, my - 0.2, 0.13, g, leds, i === 1 ? 1.4 : 0);
+  // Handle on top.
+  rbox(0.3, 0.03, 0.05, 0.015, m.pinkDeep, 0, my + 0.29, -0.12, g);
+  return g;
 }
 
 function paintHeart(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = "#14203f";
   ctx.fillRect(0, 0, w, h);
   const cx = w / 2;
-  const cy = h * 0.5;
-  const s = Math.min(w, h) * 0.34;
+  const cy = h * 0.52;
+  const s = Math.min(w, h) * 0.3;
   ctx.beginPath();
   ctx.moveTo(cx, cy + s);
   ctx.bezierCurveTo(cx - s * 1.6, cy - s * 0.1, cx - s * 0.7, cy - s * 1.2, cx, cy - s * 0.4);
   ctx.bezierCurveTo(cx + s * 0.7, cy - s * 1.2, cx + s * 1.6, cy - s * 0.1, cx, cy + s);
   ctx.fillStyle = "#1aa39a";
   ctx.fill();
-  ctx.lineWidth = s * 0.14;
+  ctx.lineWidth = s * 0.12;
   ctx.strokeStyle = "#7ff0e4";
   ctx.stroke();
-  ctx.strokeStyle = "#14203f";
-  ctx.lineWidth = s * 0.1;
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.9, cy + s * 0.1);
-  ctx.lineTo(cx - s * 0.3, cy + s * 0.1);
-  ctx.lineTo(cx - s * 0.1, cy - s * 0.3);
-  ctx.lineTo(cx + s * 0.15, cy + s * 0.45);
-  ctx.lineTo(cx + s * 0.35, cy + s * 0.1);
-  ctx.lineTo(cx + s * 0.9, cy + s * 0.1);
-  ctx.stroke();
 }
 
-function paintTealPad(ctx: CanvasRenderingContext2D, w: number, h: number) {
+function paintPad(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = "#14203f";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#1aa39a";
+  ctx.strokeStyle = "#2fc4b6";
   ctx.lineWidth = h * 0.12;
   ctx.beginPath();
-  ctx.arc(w * 0.42, h / 2, h * 0.3, 0.6, Math.PI * 2 - 0.6);
+  ctx.arc(w * 0.4, h / 2, h * 0.26, 0.7, Math.PI * 2 - 0.7);
   ctx.stroke();
   ctx.fillStyle = "#c9a64a";
-  ctx.fillRect(w * 0.7, h * 0.3, w * 0.18, h * 0.12);
-  ctx.fillRect(w * 0.7, h * 0.55, w * 0.12, h * 0.12);
+  ctx.fillRect(w * 0.68, h * 0.32, w * 0.16, h * 0.1);
+  ctx.fillRect(w * 0.68, h * 0.56, w * 0.1, h * 0.1);
 }
 
-function paintLabel(f: HeroFonts): Painter {
-  return (ctx, w, h) => {
-    ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#2b2733";
-    ctx.font = `${h * 0.52}px ${f.display}`;
-    ctx.fillText("CHRONOBYTE", w * 0.02, h * 0.55);
-    ctx.fillStyle = PINK;
-    ctx.font = `bold ${h * 0.24}px ${f.mono}`;
-    ctx.fillText("MEDICAL", w * 0.02, h * 0.88);
+// ------------------------------------------------- floating medical elements
+
+type Floater = { obj: Object3D; base: Vector3; amp: number; speed: number; phase: number; spin: number };
+
+function buildFloaters(count: number, glowTex: Texture, ecgTex: Texture) {
+  const group = new Group();
+  const floaters: Floater[] = [];
+  const capsuleGeo = new CapsuleGeometry(0.09, 0.16, 6, 14);
+  const plusGeo = new BoxGeometry(0.26, 0.08, 0.05);
+  const tones = ["#34457f", "#4a3f78", "#2c5079", "#563f70"];
+  const capMats = tones.map((c) => new MeshStandardMaterial({ color: c, roughness: 0.5, emissive: new Color(c), emissiveIntensity: 0.15 }));
+  const plusMats = ["#33467e", "#2d4f78", "#4c3f74"].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.6, emissive: new Color(c), emissiveIntensity: 0.18 }));
+  const ecgMat = new MeshBasicMaterial({ map: ecgTex, transparent: true, opacity: 0.22, depthWrite: false, color: new Color("#9fc8ff") });
+
+  const place = (i: number) => {
+    // Spread across the backdrop, behind the machines, in two depth layers.
+    const x = (hash(i * 3.1) - 0.5) * 18;
+    const y = 2.4 + hash(i * 5.7) * 4.6;
+    const z = -4.6 + hash(i * 9.3) * 2.6;
+    return new Vector3(x, y, z);
   };
-}
-
-function gridTexture(size: number, bg: string, line: string, lineWidth: number, repeat: [number, number]) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, size, size);
-  ctx.strokeStyle = line;
-  ctx.lineWidth = lineWidth;
-  ctx.strokeRect(lineWidth / 2, lineWidth / 2, size - lineWidth, size - lineWidth);
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(repeat[0], repeat[1]);
-  tex.anisotropy = 16;
-  return tex;
-}
-
-function blobTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext("2d")!;
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  g.addColorStop(0, "rgba(70,10,40,0.55)");
-  g.addColorStop(0.6, "rgba(70,10,40,0.22)");
-  g.addColorStop(1, "rgba(70,10,40,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
-
-// ------------------------------------------------------------------ models
-
-function disposeTree(root: Object3D) {
-  root.traverse((o) => {
-    const m = o as Mesh;
-    if (m.geometry) (m.geometry as BufferGeometry).dispose();
-    const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
-    for (const mat of mats as (Material & Record<string, unknown>)[]) {
-      for (const key of ["map", "emissiveMap"]) {
-        const tex = mat[key] as Texture | undefined;
-        if (tex && "dispose" in tex) tex.dispose();
-      }
-      mat.dispose();
+  for (let i = 0; i < count; i++) {
+    const kind = i % 5;
+    let obj: Object3D;
+    if (kind <= 1) {
+      // Two-tone capsule.
+      const cap = new Group();
+      const a = new Mesh(capsuleGeo, capMats[i % capMats.length]);
+      const b = new Mesh(new CylinderGeometry(0.092, 0.092, 0.1, 14), plusMats[i % plusMats.length]);
+      b.position.y = -0.06;
+      cap.add(a, b);
+      cap.rotation.set(hash(i) * 3, hash(i + 1) * 3, hash(i + 2) * 3);
+      obj = cap;
+    } else if (kind <= 3) {
+      const plus = new Group();
+      const mat = plusMats[i % plusMats.length];
+      const h1 = new Mesh(plusGeo, mat);
+      const h2 = new Mesh(plusGeo, mat);
+      h2.rotation.z = Math.PI / 2;
+      plus.add(h1, h2);
+      obj = plus;
+    } else {
+      const line = new Mesh(new PlaneGeometry(1.4, 0.35), ecgMat);
+      obj = line;
     }
-  });
-}
-
-type Mats = Record<"cream" | "creamShade" | "pink" | "pinkDeep" | "bezel" | "dark" | "teal" | "gold", MeshStandardMaterial>;
-
-function makeMats(): Mats {
-  const std = (color: string, roughness = 0.6) => new MeshStandardMaterial({ color: new Color(color), roughness, metalness: 0.02 });
-  return {
-    cream: std(CREAM, 0.62),
-    creamShade: std("#d6c9aa", 0.7),
-    pink: std(PINK, 0.5),
-    pinkDeep: std("#a92a5c", 0.5),
-    bezel: std("#7d1f48", 0.4),
-    dark: std("#2b2733", 0.7),
-    teal: std("#1aa39a", 0.5),
-    gold: std("#c9a64a", 0.45),
-  };
-}
-
-function rbox(w: number, h: number, d: number, r: number, mat: Material, x = 0, y = 0, z = 0, parent?: Object3D) {
-  const radius = Math.max(0.004, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
-  const mesh = new Mesh(new RoundedBoxGeometry(w, h, d, 3, radius), mat);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent?.add(mesh);
-  return mesh;
-}
-
-function screenPlane(w: number, h: number, tex: Texture, x: number, y: number, z: number, parent: Object3D) {
-  const mesh = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex, toneMapped: false }));
-  mesh.position.set(x, y, z);
-  parent.add(mesh);
-  return mesh;
-}
-
-function decalPlane(w: number, h: number, tex: Texture, x: number, y: number, z: number, parent: Object3D, flat = false) {
-  const mesh = new Mesh(new PlaneGeometry(w, h), new MeshStandardMaterial({ map: tex, roughness: 0.7, transparent: true }));
-  mesh.position.set(x, y, z);
-  if (flat) mesh.rotation.x = -Math.PI / 2;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function buildCabinet(m: Mats, fonts: HeroFonts, redraws: (() => void)[]): { group: Group; barsTex: CanvasTexture; barsCanvas: HTMLCanvasElement } {
-  const g = new Group();
-  // Plinth, with a dark kick strip underneath and the maker's label.
-  rbox(3.2, 0.14, 1.1, 0.04, m.dark, 0, 0.07, 0.02, g);
-  rbox(3.1, 0.3, 1.02, 0.05, m.cream, 0, 0.29, 0, g);
-  decalPlane(1.5, 0.2, canvasTexture(768, 100, paintLabel(fonts), redraws), -0.8, 0.28, 0.512, g);
-
-  // Back riser and the stepped fin on the left, with pink ribs.
-  rbox(3.1, 2.46, 0.3, 0.06, m.cream, 0, 1.27, -0.5, g);
-  rbox(0.3, 2.6, 0.8, 0.05, m.cream, -1.6, 1.34, -0.1, g);
-  for (let i = 0; i < 6; i++) rbox(0.12, 0.06, 0.7, 0.02, m.pink, -1.74, 0.75 + i * 0.2, 0.05, g);
-
-  for (let i = 0; i < 3; i++) {
-    const x = i - 1;
-    rbox(0.98, 0.62, 0.96, 0.04, m.cream, x, 0.75, 0, g); // drawer body
-    rbox(0.9, 0.012, 0.01, 0.004, m.creamShade, x, 0.62, 0.483, g);
-    rbox(0.34, 0.05, 0.08, 0.02, m.creamShade, x, 0.86, 0.5, g); // handle
-    rbox(0.98, 0.9, 0.9, 0.05, m.cream, x, 1.69, -0.02, g); // console
+    const base = place(i);
+    obj.position.copy(base);
+    obj.scale.setScalar(0.8 + hash(i * 2.3) * 0.8);
+    group.add(obj);
+    floaters.push({ obj, base, amp: 0.12 + hash(i * 4.4) * 0.2, speed: 0.15 + hash(i * 6.6) * 0.25, phase: hash(i) * 6.28, spin: (hash(i * 8.8) - 0.5) * 0.4 });
   }
-  rbox(3.0, 0.18, 1.0, 0.04, m.pink, 0, 1.15, 0.02, g); // stripe
-  rbox(3.04, 0.2, 0.98, 0.04, m.pink, 0, 2.24, 0, g); // header
-  for (let i = 0; i < 3; i++) rbox(0.84, 0.09, 0.02, 0.02, m.pinkDeep, i - 1, 2.24, 0.495, g);
 
-  // Left and middle CRTs.
-  const screens: [number, (f: HeroFonts) => Painter][] = [
-    [-1, paintHack],
-    [0, paintPrize],
-  ];
-  for (const [x, paint] of screens) {
-    rbox(0.82, 0.64, 0.12, 0.07, m.bezel, x, 1.72, 0.46, g);
-    screenPlane(0.68, 0.5, canvasTexture(1024, 752, paint(fonts), redraws), x, 1.72, 0.524, g);
-    rbox(0.86, 0.08, 0.3, 0.03, m.cream, x, 1.36, 0.6, g); // shelf
-    decalPlane(0.7, 0.22, canvasTexture(512, 160, paintKeypad, redraws), x, 1.405, 0.62, g, true);
+  // Blue sparkles.
+  const n = count * 4;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (hash(i * 1.37) - 0.5) * 18;
+    pos[i * 3 + 1] = 1.8 + hash(i * 2.91) * 5.5;
+    pos[i * 3 + 2] = -5 + hash(i * 4.17) * 4.2;
   }
-  // Right module: bar display, slots, printer.
-  rbox(0.86, 0.56, 0.1, 0.06, m.dark, 1, 1.8, 0.46, g);
-  const barsCanvas = document.createElement("canvas");
-  barsCanvas.width = 512;
-  barsCanvas.height = 330;
-  const barsCtx = barsCanvas.getContext("2d")!;
-  paintBars(0)(barsCtx, 512, 330);
-  const barsTex = new CanvasTexture(barsCanvas);
-  barsTex.colorSpace = SRGBColorSpace;
-  screenPlane(0.76, 0.46, barsTex, 1, 1.8, 0.512, g);
-  rbox(0.3, 0.07, 0.04, 0.02, m.pink, 0.84, 1.46, 0.46, g);
-  rbox(0.3, 0.07, 0.04, 0.02, m.pink, 1.18, 1.46, 0.46, g);
-  rbox(0.7, 0.2, 0.5, 0.05, m.cream, 1, 1.3, 0.55, g);
-  const roller = new Mesh(new CylinderGeometry(0.05, 0.05, 0.56, 20), m.pink);
-  roller.rotation.z = Math.PI / 2;
-  roller.position.set(0.96, 1.46, 0.62);
-  roller.castShadow = true;
-  g.add(roller);
-  rbox(0.5, 0.03, 0.2, 0.01, m.dark, 1.04, 1.405, 0.62, g);
-  return { group: g, barsTex, barsCanvas };
-}
-
-function buildDesk(m: Mats, fonts: HeroFonts, redraws: (() => void)[]) {
-  const g = new Group();
-  const legGeo = new CylinderGeometry(0.025, 0.025, 0.36, 10);
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const leg = new Mesh(legGeo, m.creamShade);
-      leg.position.set(sx * 0.5, 0.18, sz * 0.36);
-      leg.castShadow = true;
-      g.add(leg);
-    }
-  }
-  rbox(1.1, 0.78, 0.8, 0.05, m.cream, 0, 0.74, 0, g);
-  for (let i = 0; i < 3; i++) {
-    const y = 0.5 + i * 0.25;
-    rbox(0.98, 0.22, 0.04, 0.025, m.pink, 0, y, 0.4, g);
-    rbox(0.22, 0.05, 0.06, 0.02, m.cream, 0, y, 0.44, g);
-  }
-  rbox(1.16, 0.06, 0.86, 0.03, m.cream, 0, 1.16, 0, g);
-
-  const y0 = 1.19;
-  rbox(0.76, 0.1, 0.44, 0.04, m.cream, 0, y0 + 0.05, 0.18, g); // keyboard deck
-  decalPlane(0.62, 0.22, canvasTexture(512, 180, paintKeyboard, redraws), 0, y0 + 0.103, 0.2, g, true);
-  const ball = new Mesh(new SphereGeometry(0.04, 16, 12), m.pinkDeep);
-  ball.position.set(0.33, y0 + 0.13, 0.25);
-  ball.castShadow = true;
-  g.add(ball);
-  rbox(0.72, 0.22, 0.4, 0.04, m.cream, 0, y0 + 0.21, -0.08, g); // vent block
-  for (let i = 0; i < 4; i++) rbox(0.26, 0.018, 0.012, 0.006, m.pink, 0.17, y0 + 0.14 + i * 0.04, 0.125, g);
-  screenPlane(0.2, 0.13, canvasTexture(256, 168, paintTealPad, redraws), -0.22, y0 + 0.21, 0.126, g);
-  rbox(0.68, 0.54, 0.46, 0.1, m.pink, 0, y0 + 0.59, -0.1, g); // CRT housing
-  rbox(0.5, 0.4, 0.3, 0.08, m.cream, 0, y0 + 0.59, -0.42, g);
-  rbox(0.5, 0.4, 0.06, 0.06, m.bezel, -0.05, y0 + 0.59, 0.14, g);
-  screenPlane(0.4, 0.3, canvasTexture(512, 384, paintCrest(fonts), redraws), -0.05, y0 + 0.59, 0.174, g);
-  screenPlane(0.11, 0.11, canvasTexture(128, 128, paintTealPad, redraws), 0.26, y0 + 0.68, 0.132, g);
-  screenPlane(0.11, 0.13, canvasTexture(128, 150, paintHeart, redraws), 0.26, y0 + 0.52, 0.132, g);
-  return g;
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  const sparkMat = new PointsMaterial({ size: 0.11, map: glowTex, color: new Color("#8fd0ff"), transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true });
+  const sparks = new Points(geo, sparkMat);
+  group.add(sparks);
+  return { group, floaters, sparks, sparkMat };
 }
 
 // ------------------------------------------------------------------- scene
 
-type Layout = {
-  fov: number;
-  pos: Vector3;
-  look: Vector3;
-  deskPos: Vector3;
-  deskScale: number;
-};
+type Shot = { look: Vector3; pos: Vector3; fov: number };
 
 export default function HeroScene({ fonts, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -485,6 +892,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const stage = canvas.parentElement as HTMLElement;
+    const lite = window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
 
     let renderer: WebGLRenderer;
     try {
@@ -495,200 +903,306 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     }
     let disposed = false;
     renderer.setClearColor(new Color(NAVY));
+    renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
+    // The machines never move, so the shadow map is rendered once.
+    renderer.shadowMap.autoUpdate = false;
 
     const scene = new Scene();
+    const pmrem = new PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
+    pmrem.dispose();
+
     const camera = new PerspectiveCamera(30, 1, 0.05, 80);
     const redraws: (() => void)[] = [];
-    const mats = makeMats();
+    const roughTex = tex(noiseCanvas(256, 150, 60, 18, 8), false);
+    const grimeTex = tex(noiseCanvas(256, 248, 8, 30, 16));
+    const m = makeMats(roughTex, grimeTex);
+    const glow = {
+      teal: glowTexture("rgba(90,255,200,1)"),
+      pink: glowTexture("rgba(255,110,170,1)"),
+      gold: glowTexture("rgba(255,215,110,1)"),
+      blue: glowTexture("rgba(160,215,255,1)"),
+    };
+    const leds: Led[] = [];
 
-    // Lights: warm key from the front left, cool fill from the right, soft ambient.
-    const key = new DirectionalLight(0xffe0b8, 3.1);
-    key.position.set(-5, 8, 7);
+    const images: Images = { hack: new Image(), crest: new Image() };
+
+    const S = {
+      left: new Screen(1120, 832),
+      mid: new Screen(1120, 832),
+      right: new Screen(1120, 708),
+      crest: new Screen(640, 503),
+      heart: new Screen(128, 140),
+      pad: new Screen(192, 128),
+    };
+    paintHeart(S.heart.ctx, 128, 140);
+    paintPad(S.pad.ctx, 192, 128);
+
+    // Lights: warm key with soft shadows, cool rim, low hemisphere fill.
+    const key = new DirectionalLight(0xffe6c4, 2.6);
+    key.position.set(-4.5, 8, 6.5);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -7;
-    key.shadow.camera.right = 7;
-    key.shadow.camera.top = 6;
-    key.shadow.camera.bottom = -4;
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 30;
-    key.shadow.bias = -0.0004;
+    key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
+    Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -3, near: 1, far: 25 });
+    key.shadow.bias = -0.0003;
     key.shadow.normalBias = 0.02;
-    key.shadow.radius = 5;
+    key.shadow.radius = 6;
     scene.add(key);
-    const fill = new DirectionalLight(0x9db6ff, 1.05);
-    fill.position.set(7, 3.5, 5);
+    const rim = new DirectionalLight(0x9db6ff, 1.0);
+    rim.position.set(6, 4, -2);
+    scene.add(rim);
+    const fill = new DirectionalLight(0xffd0e0, 0.5);
+    fill.position.set(2, 2, 8);
     scene.add(fill);
-    scene.add(new HemisphereLight(0xdfe6ff, 0xe8568f, 0.7));
+    scene.add(new HemisphereLight(0xdfe6ff, 0xe8568f, 0.45));
 
     // Backdrop and floor.
-    const wallTex = gridTexture(256, NAVY, "#2e3d73", 2, [40, 14]);
-    const wall = new Mesh(new PlaneGeometry(90, 31), new MeshBasicMaterial({ map: wallTex, toneMapped: false }));
-    wall.position.set(0, 12.5, -6);
+    const wallTex = wallTexture();
+    const wall = new Mesh(new PlaneGeometry(80, 26), new MeshBasicMaterial({ map: wallTex, toneMapped: false }));
+    wall.position.set(0, 12, -6);
     scene.add(wall);
-    const floorTex = gridTexture(256, "#e8568f", "#f7a8c8", 3, [44, 12]);
-    floorTex.center.set(0.5, 0.5);
-    floorTex.rotation = 0.5;
-    const floor = new Mesh(new PlaneGeometry(90, 24), new MeshStandardMaterial({ map: floorTex, roughness: 0.95, metalness: 0 }));
+    const floorTex = floorTexture();
+    const floorRough = floorRoughness();
+    const floor = new Mesh(new PlaneGeometry(40, 28), new MeshStandardMaterial({ map: floorTex, roughness: 0.85, roughnessMap: floorRough, envMapIntensity: 0.3 }));
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, 6);
+    floor.position.set(0, 0, 8);
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const cabinet = buildCabinet(mats, fonts, redraws);
-    cabinet.group.position.set(-1.7, 0, 0);
-    scene.add(cabinet.group);
-    const desk = buildDesk(mats, fonts, redraws);
+    const cabinet = buildCabinet(m, S, fonts, glow, leds, redraws, lite);
+    cabinet.position.set(-1.05, 0, 0);
+    scene.add(cabinet);
+    const desk = buildDesk(m, S, glow, leds, lite);
+    desk.position.set(1.42, 0, 0.75);
+    desk.rotation.y = -0.18;
+    desk.scale.setScalar(0.88);
     scene.add(desk);
 
-    const cable = new Mesh(
-      new TubeGeometry(
-        new CatmullRomCurve3([
-          new Vector3(-0.64, 0.86, 0.54),
-          new Vector3(-0.46, 0.62, 0.9),
-          new Vector3(-0.05, 0.38, 1.18),
-          new Vector3(0.26, 0.2, 1.1),
-          new Vector3(0.44, 0.1, 0.98),
-        ]),
-        56,
-        0.035,
-        10,
-        false,
-      ),
-      mats.pinkDeep,
-    );
+    // Cable from the right module down to the floor and into the desk, with connectors.
+    const curve = new CatmullRomCurve3([
+      new Vector3(0.28, 0.95, 0.5),
+      new Vector3(0.42, 0.85, 0.72),
+      new Vector3(0.5, 0.35, 1.0),
+      new Vector3(0.62, 0.035, 1.25),
+      new Vector3(0.86, 0.035, 1.3),
+      new Vector3(1.0, 0.2, 1.1),
+      new Vector3(1.0, 0.55, 0.95),
+    ]);
+    const cable = new Mesh(new TubeGeometry(curve, 80, 0.026, 12, false), m.pinkDeep);
     cable.castShadow = true;
     scene.add(cable);
+    for (const [u, flip] of [
+      [0, -1],
+      [1, 1],
+    ] as const) {
+      const c = new Mesh(new CylinderGeometry(0.04, 0.04, 0.09, 16), m.metal);
+      const p = curve.getPointAt(u);
+      const tng = curve.getTangentAt(u).multiplyScalar(flip);
+      c.position.copy(p).addScaledVector(tng, 0.03);
+      c.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), tng.normalize());
+      c.castShadow = true;
+      scene.add(c);
+    }
 
-    const blobMat = new MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false });
+    // Soft contact shadows under each machine.
+    const blobMat = new MeshBasicMaterial({ map: shadowBlob(), transparent: true, depthWrite: false });
     const blobA = new Mesh(new PlaneGeometry(1, 1), blobMat);
     blobA.rotation.x = -Math.PI / 2;
-    blobA.scale.set(4.4, 1.9, 1);
-    blobA.position.set(-1.7, 0.004, 0.15);
-    scene.add(blobA);
+    blobA.scale.set(4.2, 1.7, 1);
+    blobA.position.set(-1.05, 0.003, 0.05);
     const blobB = new Mesh(new PlaneGeometry(1, 1), blobMat);
     blobB.rotation.x = -Math.PI / 2;
-    scene.add(blobB);
+    blobB.scale.set(1.6, 1.2, 1);
+    blobB.position.set(1.42, 0.004, 0.75);
+    scene.add(blobA, blobB);
 
-    // Fonts arrive after first paint: redraw every canvas once they have loaded.
-    const loadFonts = async () => {
-      try {
-        await Promise.all([document.fonts.load(`64px ${fonts.display}`), document.fonts.load(`bold 24px ${fonts.mono}`)]);
-        if (!disposed) {
-          redraws.forEach((fn) => fn());
-          render(lastP, lastT, true);
-        }
-      } catch {
-        /* the fallback fonts stay */
-      }
-    };
+    const floaters = buildFloaters(lite ? 18 : 34, glow.blue, ecgTexture());
+    scene.add(floaters.group);
+    renderer.shadowMap.needsUpdate = true;
 
-    // ------------------------------------------------------------ layout
-    let layout: Layout;
+    // ------------------------------------------------------------ framing
     let width = 1;
     let height = 1;
     let aspect = 1;
-    const endPos = new Vector3();
-    const endLook = new Vector3();
-    let endFov = 20;
-    const SCREEN = new Vector3(-1.7, 1.72, 0.524);
+    let wide = true;
+    const shots: Shot[] = [];
+    const MID_SCREEN = new Vector3(-1.05, 1.76, 0.52);
 
-    const computeLayout = () => {
-      if (aspect >= 1) {
-        layout = {
-          fov: 30,
-          pos: new Vector3(-0.05, 2.1, 8.7),
-          look: new Vector3(-0.05, 2.2, 0.2),
-          deskPos: new Vector3(0.85, 0, 0.95),
-          deskScale: 0.85,
-        };
+    const fit = (w: number, h: number, fov: number) => {
+      const t = Math.tan((fov / 2) * (Math.PI / 180));
+      return Math.max(h / 2 / t, w / 2 / (t * aspect));
+    };
+    const shot = (look: Vector3, dir: Vector3, w: number, h: number, fov: number, lift = 0): Shot => {
+      const d = fit(w, h, fov);
+      const pos = look.clone().addScaledVector(dir.clone().normalize(), d);
+      return { look: look.clone().add(new Vector3(0, lift, 0)), pos, fov };
+    };
+
+    const computeShots = () => {
+      wide = aspect >= 0.9;
+      shots.length = 0;
+      if (wide) {
+        // 0: the poster composition, 3/4 view from the left and above. The title takes the top third,
+        // so the frame is taller than the machines and the look point is raised.
+        shots.push(shot(new Vector3(-0.2, 1.35, 0.3), new Vector3(-0.34, 0.28, 1), 7.0, 6.0, 28, 0.95));
+        // 1: the three screens, all readable.
+        shots.push(shot(new Vector3(-0.95, 1.7, 0.5), new Vector3(-0.2, 0.1, 1), 4.0, 1.9, 26));
+        // 2: right up to the middle screen.
+        shots.push(shot(MID_SCREEN, new Vector3(0, 0, 1), 1.3, 0.98, 22));
       } else {
-        const fov = 36;
-        const dist = Math.min(2.65 / (Math.tan((fov / 2) * (Math.PI / 180)) * aspect), 22);
-        layout = {
-          fov,
-          pos: new Vector3(-0.7, 2.2, dist),
-          look: new Vector3(-0.7, 3.9 + (aspect < 0.6 ? 0.3 : 0.2), 0),
-          deskPos: new Vector3(0.7, 0, 0.9),
-          deskScale: 0.8,
-        };
+        shots.push(shot(new Vector3(-0.5, 1.25, 0.3), new Vector3(-0.28, 0.3, 1), 4.9, 6.6, 34, 0.7));
+        shots.push(shot(new Vector3(-1.05, 1.62, 0.5), new Vector3(-0.15, 0.12, 1), 1.25, 2.2, 32));
+        shots.push(shot(MID_SCREEN, new Vector3(0, 0, 1), 0.96, 0.9, 28));
       }
-      desk.position.copy(layout.deskPos);
-      desk.scale.setScalar(layout.deskScale);
-      blobB.scale.set(1.9 * layout.deskScale, 1.4 * layout.deskScale, 1);
-      blobB.position.set(layout.deskPos.x, 0.005, layout.deskPos.z);
-
-      endFov = 22;
-      const tanHalf = Math.tan((endFov / 2) * (Math.PI / 180));
-      const dist = Math.max(0.56 / 2 / tanHalf, 0.74 / 2 / (tanHalf * aspect));
-      endPos.set(SCREEN.x, SCREEN.y, SCREEN.z + dist);
-      endLook.copy(SCREEN);
     };
 
     const resize = () => {
-      const w = Math.max(1, stage.clientWidth);
-      const h = Math.max(1, stage.clientHeight);
-      width = w;
-      height = h;
-      aspect = w / h;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h, false);
+      width = Math.max(1, stage.clientWidth);
+      height = Math.max(1, stage.clientHeight);
+      aspect = width / height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
+      renderer.setSize(width, height, false);
       camera.aspect = aspect;
-      computeLayout();
-      render(lastP, lastT, true);
+      computeShots();
+      for (const s of Object.values(S)) s.key = "";
+      render(lastP, lastT);
+    };
+
+    // ------------------------------------------------------------ screen states
+    const screenState = (p: number, t: number) => {
+      const glitchMid = smooth(0.64, 0.69, p) * (1 - smooth(0.71, 0.77, p));
+      const midFinal: Content = p >= 0.7 ? { kind: "hack" } : { kind: "prize" };
+      let left: Content = { kind: "hack" };
+      let right: Content = { kind: "eq" };
+      let mid: Content = midFinal;
+      let gl = 0;
+      let gr = 0;
+      let gm = glitchMid;
+      if (wide) {
+        const idx = cardAt(p, 3);
+        if (idx >= 0) {
+          left = { kind: "card", card: CARDS[idx * 2], tone: "pink" };
+          right = { kind: "card", card: CARDS[idx * 2 + 1], tone: "navy" };
+        }
+        // A short flicker each time the cards change.
+        const edge = (x: number) => Math.max(0, 1 - Math.abs(p - x) / 0.012);
+        const e = Math.max(edge(0.17), edge(0.307), edge(0.443), edge(0.58));
+        gl = e;
+        gr = e;
+      } else {
+        const idx = cardAt(p, 6);
+        if (idx >= 0) mid = { kind: "card", card: CARDS[idx], tone: idx % 2 ? "navy" : "pink" };
+        const edge = (x: number) => Math.max(0, 1 - Math.abs(p - x) / 0.01);
+        let e = 0;
+        for (let i = 0; i <= 6; i++) e = Math.max(e, edge(0.17 + (i * 0.41) / 6));
+        gm = Math.max(gm, e);
+      }
+      // Occasional tiny glitch on the HACK logo, so it feels alive.
+      if (p >= 0.77 && hash(Math.floor(t * 2)) > 0.9) gm = Math.max(gm, 0.25);
+      return { left, right, mid, gl, gr, gm };
+    };
+
+    const idOf = (c: Content) => (c.kind === "card" ? c.card.big : c.kind);
+    const update = (s: Screen, c: Content, g: number, t: number) => {
+      const anim = c.kind === "eq" || g > 0.01;
+      const key = `${idOf(c)}|${g > 0.01 ? Math.floor(t * 24) : 0}|${c.kind === "eq" ? Math.floor(t * 12) : 0}|${anim}`;
+      if (key === s.key) return;
+      s.key = key;
+      s.paint(c, t, g, fonts, images);
     };
 
     // ------------------------------------------------------------ render
     let lastP = 0;
     let lastT = 0;
-    let lastBars = -1;
     const look = new Vector3();
-    const tmp = new Vector3();
-    const anchors: AnchorPx[] = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, ok: false }));
+    const tmpA = new Vector3();
+    const tmpB = new Vector3();
 
-    const project = (v: Vector3, out: AnchorPx) => {
-      tmp.copy(v).project(camera);
-      out.x = (tmp.x * 0.5 + 0.5) * width;
-      out.y = (-tmp.y * 0.5 + 0.5) * height;
-      out.ok = tmp.z > -1 && tmp.z < 1;
-    };
-
-    function render(p: number, t: number, force = false) {
+    function render(p: number, t: number) {
       lastP = p;
       lastT = t;
-      if (!layout) return anchors;
-      if (force || (t - lastBars > 0.08 && p < 0.97)) {
-        lastBars = t;
-        paintBars(t)(cabinet.barsCanvas.getContext("2d")!, 512, 330);
-        cabinet.barsTex.needsUpdate = true;
-      }
-      const k = easeInOut(clamp01((p - 0.03) / 0.88));
-      camera.fov = lerp(layout.fov, endFov, k);
-      camera.position.lerpVectors(layout.pos, endPos, k);
-      const sway = (1 - k) * 0.5;
-      camera.position.x += Math.sin(t * 0.35) * 0.05 * sway;
+      if (shots.length < 3) return;
+      const st = screenState(p, t);
+      update(S.left, st.left, st.gl, t);
+      update(S.mid, st.mid, st.gm, t);
+      update(S.right, st.right, st.gr, t);
+      update(S.crest, { kind: "crest" }, 0, 0);
+
+      const k1 = ease(clamp01((p - 0.03) / 0.15));
+      const k2 = ease(clamp01((p - 0.58) / 0.18));
+      const [a, b, c] = shots;
+      tmpA.lerpVectors(a.pos, b.pos, k1);
+      tmpB.lerpVectors(b.pos, c.pos, k2);
+      camera.position.copy(k2 > 0 ? tmpB : tmpA);
+      tmpA.lerpVectors(a.look, b.look, k1);
+      tmpB.lerpVectors(b.look, c.look, k2);
+      look.copy(k2 > 0 ? tmpB : tmpA);
+      camera.fov = k2 > 0 ? lerp(b.fov, c.fov, k2) : lerp(a.fov, b.fov, k1);
+      // Gentle handheld sway that settles as the camera arrives.
+      const sway = (1 - k2) * 0.6;
+      camera.position.x += Math.sin(t * 0.33) * 0.05 * sway;
       camera.position.y += Math.sin(t * 0.27) * 0.03 * sway;
-      look.lerpVectors(layout.look, endLook, k);
       camera.lookAt(look);
       camera.updateProjectionMatrix();
-      renderer.render(scene, camera);
 
-      // Annotation targets: date (computer), prize (middle screen), grades (left screen), round (drawers).
-      camera.updateMatrixWorld();
-      desk.updateMatrixWorld(true);
-      project(desk.localToWorld(tmp.set(0, 1.19 + 0.82, 0.12)).clone(), anchors[0]);
-      project(cabinet.group.localToWorld(tmp.set(0, 2.05, 0.55)).clone(), anchors[1]);
-      project(cabinet.group.localToWorld(tmp.set(-1, 2.05, 0.55)).clone(), anchors[2]);
-      project(cabinet.group.localToWorld(tmp.set(1, 2.1, 0.55)).clone(), anchors[3]);
-      return anchors;
+      for (const f of floaters.floaters) {
+        f.obj.position.set(f.base.x + Math.sin(t * f.speed * 0.6 + f.phase) * f.amp * 1.5, f.base.y + Math.sin(t * f.speed + f.phase) * f.amp, f.base.z);
+        f.obj.rotation.z = f.phase + t * f.spin;
+        f.obj.rotation.y = t * f.spin * 0.6;
+      }
+      floaters.sparks.position.y = Math.sin(t * 0.2) * 0.15;
+      floaters.sparks.position.x = Math.sin(t * 0.13) * 0.2;
+      floaters.sparkMat.opacity = 0.55 + Math.sin(t * 1.3) * 0.15;
+      for (const l of leds) {
+        if (!l.speed) continue;
+        const on = Math.sin(t * l.speed + l.phase) > -0.2 ? 1 : 0.25;
+        (l.sprite.material as SpriteMaterial).opacity = l.base * on;
+        l.mat.color.setScalar(1).multiplyScalar(on);
+      }
+      renderer.render(scene, camera);
     }
 
+    // Fonts and images arrive after first paint: repaint every canvas once they are in.
+    const repaintAll = () => {
+      if (disposed) return;
+      redraws.forEach((fn) => fn());
+      for (const s of Object.values(S)) s.key = "";
+      paintHeart(S.heart.ctx, 128, 140);
+      paintPad(S.pad.ctx, 192, 128);
+      S.heart.tex.needsUpdate = S.pad.tex.needsUpdate = true;
+      render(lastP, lastT);
+    };
+    images.hack.onload = repaintAll;
+    images.crest.onload = repaintAll;
+    images.hack.src = "/brand/hack-logo-white.png";
+    images.crest.src = "/brand/kmids-crest.png";
+    const loadFonts = async () => {
+      try {
+        await Promise.all([
+          document.fonts.load(`600 120px ${fonts.title}`),
+          document.fonts.load(`60px ${fonts.pixel}`),
+          document.fonts.load(`700 40px ${fonts.label}`),
+        ]);
+        await document.fonts.ready;
+      } catch {
+        /* fallbacks stay */
+      }
+      repaintAll();
+    };
+    const onFontsDone = () => repaintAll();
+    document.fonts.addEventListener?.("loadingdone", onFontsDone);
+
     const onLost = (e: Event) => e.preventDefault();
-    const onRestored = () => render(lastP, lastT, true);
+    const onRestored = () => {
+      renderer.shadowMap.needsUpdate = true;
+      repaintAll();
+    };
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
     const ro = new ResizeObserver(resize);
@@ -700,12 +1214,21 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     return () => {
       disposed = true;
       ro.disconnect();
+      document.fonts.removeEventListener?.("loadingdone", onFontsDone);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
-      disposeTree(scene);
-      wallTex.dispose();
-      floorTex.dispose();
-      Object.values(mats).forEach((mat) => mat.dispose());
+      scene.traverse((o) => {
+        const mesh = o as Mesh;
+        mesh.geometry?.dispose();
+        const mats = mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
+        for (const mat of mats as (Material & { map?: Texture | null })[]) {
+          mat.map?.dispose();
+          mat.dispose();
+        }
+      });
+      Object.values(S).forEach((s) => s.tex.dispose());
+      [roughTex, grimeTex, wallTex, floorTex, floorRough, ...Object.values(glow)].forEach((t) => t.dispose());
+      envRT.dispose();
       renderer.dispose();
     };
     // The scene is built once; fonts and callbacks are read at mount.

@@ -1065,3 +1065,134 @@ html:has(.kh-site) {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------- logo and footer */
+
+.kh-wordmark--logo {
+  display: inline-flex;
+  align-items: center;
+}
+.kh-wordmark--logo img {
+  height: 34px;
+  width: auto;
+}
+@media (min-width: 960px) {
+  .kh-wordmark--logo img {
+    height: 40px;
+  }
+}
+.kh-footer-logo {
+  height: 44px;
+  width: auto;
+}
+.kh-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+}
+.kh-site .kh-footer-staff {
+  font-size: 13px;
+  opacity: 0.75;
+  text-decoration: none;
+}
+.kh-site .kh-footer-staff:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------ poster type, below hero */
+
+.kh-site {
+  --kh-ui: var(--f-sans, Poppins), Poppins, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+@media (min-width: 768px) {
+  .kh-site {
+    font-size: 18px;
+  }
+}
+.kh-site .kh-h2 {
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: clamp(64px, 10vw, 128px);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.kh-site .kh-eyebrow,
+.kh-site .kh-tag,
+.kh-site .kh-t-date,
+.kh-site .kh-stat-label,
+.kh-site .kh-value {
+  font-family: var(--f-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kh-site .kh-eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+}
+.kh-site .kh-stat-value {
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: clamp(64px, 8vw, 104px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+.kh-site .kh-stat-label {
+  font-size: 14px;
+}
+.kh-site .kh-card {
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.kh-site .kh-card::after {
+  /* a thin pink tab on every card, like the poster's machine trims */
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 0;
+  width: 44px;
+  height: 5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--kh-pink);
+}
+.kh-site .kh-card h3 {
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.kh-site .kh-card p,
+.kh-site .kh-t-body,
+.kh-site .kh-lead {
+  font-size: inherit;
+}
+.kh-site .kh-t-title {
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 24px;
+}
+.kh-site .kh-t-date {
+  font-size: 14px;
+  font-weight: 700;
+}
+.kh-site .kh-track-price {
+  font-family: var(--f-pixel);
+  font-size: 26px;
+}
+.kh-site .kh-faq summary {
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 21px;
+}
+.kh-site .kh-section {
+  padding: clamp(72px, 10vw, 128px) 0;
+}
+.kh-site .kh-footer {
+  font-family: var(--f-label);
+}
