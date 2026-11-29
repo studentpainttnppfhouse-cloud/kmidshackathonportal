@@ -92,9 +92,26 @@ async function CompetitionRegistrationPage({
 }) {
   const { form, workflow, definition, settings } = loaded;
   const state = availability(workflow);
-  // A draft has no working public link, whoever is asking. Staff preview it
-  // from inside the portal.
-  if (state === "draft") notFound();
+  // Before release (a draft, or published but not open yet) the permanent link
+  // and QR code already work: they show that the form is coming, and nothing
+  // else. No question is shown and nothing can be submitted until it opens;
+  // the submit actions check the same availability on the server.
+  if (state === "draft" || state === "not_yet_open") {
+    return (
+      <PublicShell>
+        <h1 className="text-2xl font-bold text-ink">{definition.title}</h1>
+        <div className="mt-6 rounded-2xl border border-line bg-tint/40 p-5">
+          <p className="text-lg font-bold text-ink">This form will be released soon.</p>
+          {workflow.opensAt && workflow.opensAt.getTime() > Date.now() ? (
+            <p className="mt-2 text-sm text-muted">Registration opens {bangkokTimestamp(workflow.opensAt)}.</p>
+          ) : null}
+          <p className="mt-2 text-sm text-muted">
+            Save this link. The same link and QR code will open the form once it is released.
+          </p>
+        </div>
+      </PublicShell>
+    );
+  }
 
   const payment =
     workflow.track === "external"
@@ -161,10 +178,6 @@ async function CompetitionRegistrationPage({
             payment={payment}
             info={info}
           />
-        ) : state === "not_yet_open" ? (
-          <p className="text-sm text-muted">
-            Registration opens {workflow.opensAt ? bangkokTimestamp(workflow.opensAt) : "soon"}.
-          </p>
         ) : (
           <p className="text-sm text-muted">Registration has closed.</p>
         )}
