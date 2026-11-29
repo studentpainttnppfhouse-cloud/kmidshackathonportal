@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { appOrigin } from "@/lib/request";
 import { DEFAULT_CONTENT, SITE_PATH, siteImageUrl } from "@/lib/site/content";
-import { getViewer } from "@/lib/session";
 import { loadPublished } from "@/lib/site/server";
 import { SiteView } from "@/components/site/site-view";
 
@@ -25,6 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicSitePage() {
-  const [content, viewer] = await Promise.all([loadPublished(), getViewer().catch(() => null)]);
-  return <SiteView content={content ?? DEFAULT_CONTENT} signedIn={Boolean(viewer)} />;
+  const content = await loadPublished();
+  return <SiteView content={content ?? DEFAULT_CONTENT} />;
 }

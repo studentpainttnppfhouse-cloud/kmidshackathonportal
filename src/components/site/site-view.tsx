@@ -16,6 +16,7 @@ import {
 } from "@/lib/site/content";
 import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
 import { Countdown } from "@/components/site/countdown";
+import { PrizePodium } from "@/components/site/prize-podium";
 import { Hero3D } from "@/components/site/hero-3d";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
 import { fontVars } from "@/components/site/hero-fonts";
@@ -232,21 +233,18 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
   );
 }
 
+/** Shown under the podium when the published content has no fourth item yet. */
+const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "2,000 THB", body: "One team from any tier." };
+
 function Prizes({ s }: { s: SectionOf<"prizes"> }) {
+  // The first three items are 1st, 2nd and 3rd. The next one is the Start-Up award.
+  const places = s.items.slice(0, 3);
+  const award = s.items[3] ?? DEFAULT_AWARD;
   return (
-    <section id={SECTION_ANCHOR.prizes} className="kh-section kh-pale">
+    <section id={SECTION_ANCHOR.prizes} className="kh-section kh-pale kh-prizes">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid kh-grid--3">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-card">
-              <Slot slot={item.image} label="prize" ratio={[3, 2]} />
-              <h3>{item.title}</h3>
-              {item.value ? <span className="kh-value">{item.value}</span> : null}
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+        <PrizePodium places={places} award={award} />
       </div>
     </section>
   );
@@ -361,7 +359,7 @@ function Contact({ s, externalCta }: { s: SectionOf<"contact">; externalCta: str
   );
 }
 
-function Footer({ rulesUrl, signedIn = false }: { rulesUrl: string | null; signedIn?: boolean }) {
+function Footer({ rulesUrl }: { rulesUrl: string | null }) {
   return (
     <footer className="kh-footer">
       <div className="kh-wrap kh-footer-inner">
@@ -384,9 +382,6 @@ function Footer({ rulesUrl, signedIn = false }: { rulesUrl: string | null; signe
         </ul>
         <p className="kh-footer-meta">
           &copy; 2027 KMIDS Hackathon
-          <a className="kh-footer-staff" href={signedIn ? "/dashboard" : "/login"}>
-            {signedIn ? "Staff dashboard" : "Staff"}
-          </a>
         </p>
       </div>
     </footer>
@@ -419,12 +414,9 @@ export function ComingSoon() {
 export function SiteView({
   content,
   preview = false,
-  signedIn = false,
 }: {
   content: SiteContent;
   preview?: boolean;
-  /** True when a staff member is signed in: the nav shows "Staff dashboard". */
-  signedIn?: boolean;
 }) {
   const sections = visibleSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
@@ -481,7 +473,7 @@ export function SiteView({
           <div key={section.id}>{render(section)}</div>
         ))}
       </main>
-      <Footer rulesUrl={rulesUrl} signedIn={signedIn} />
+      <Footer rulesUrl={rulesUrl} />
       {preview ? <p className="kh-ribbon">Draft preview</p> : null}
     </div>
   );

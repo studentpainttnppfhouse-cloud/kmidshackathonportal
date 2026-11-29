@@ -2,23 +2,30 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-const DATE_LINE = "11 December 2026, 09:09 (Bangkok time)";
+const TIME_LINE = "09:09 Bangkok time";
+
+/** "11 DEC 2026", always in Bangkok time so the server and the browser agree. */
+function dateText(targetIso: string) {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" })
+    .format(new Date(targetIso))
+    .toUpperCase();
+}
 
 function split(diff: number) {
+  const d = Math.max(0, diff);
   return [
-    ["Days", Math.floor(diff / 86_400_000)],
-    ["Hours", Math.floor((diff % 86_400_000) / 3_600_000)],
-    ["Minutes", Math.floor((diff % 3_600_000) / 60_000)],
-    ["Seconds", Math.floor((diff % 60_000) / 1000)],
+    ["Days", Math.floor(d / 86_400_000)],
+    ["Hours", Math.floor((d % 86_400_000) / 3_600_000)],
+    ["Mins", Math.floor((d % 3_600_000) / 60_000)],
   ] as const;
 }
 
 /**
  * Countdown to the moment registration opens. The target arrives as an ISO
  * string from the server component. The first render (server and client) shows
- * only the fixed date line; the ticking numbers start after mount, so the
- * markup always agrees and there is no hydration mismatch. Once the moment
- * passes, `openContent` (the register buttons) replaces the numbers.
+ * only the fixed date; the ticking numbers start after mount, so the markup
+ * always agrees and there is no hydration mismatch. Once the moment passes,
+ * `openContent` (the register buttons) replaces the numbers.
  */
 export function Countdown({ targetIso, openContent }: { targetIso: string; openContent?: ReactNode }) {
   const target = new Date(targetIso).getTime();
@@ -35,7 +42,7 @@ export function Countdown({ targetIso, openContent }: { targetIso: string; openC
   if (isOpen) {
     return (
       <div className="kh-countdown" data-open="true">
-        <p className="kh-countdown-label">Registration is open</p>
+        <p className="kh-cd-label">Registration is open</p>
         {openContent}
       </div>
     );
@@ -45,15 +52,18 @@ export function Countdown({ targetIso, openContent }: { targetIso: string; openC
 
   return (
     <div className="kh-countdown">
-      <p className="kh-countdown-label">Registration opens in</p>
-      <p className="kh-countdown-date">{DATE_LINE}</p>
+      <p className="kh-cd-label">Registration opens</p>
+      <p className="kh-cd-date">
+        <time dateTime={targetIso}>{dateText(targetIso)}</time>
+        <span className="kh-cd-time">{TIME_LINE}</span>
+      </p>
       {parts ? (
         <>
-          <ul className="kh-countdown-grid" aria-live="off">
+          <ul className="kh-cd-nums" aria-hidden="true">
             {parts.map(([label, value]) => (
               <li key={label}>
-                <span className="kh-countdown-num">{String(value).padStart(2, "0")}</span>
-                <span className="kh-countdown-unit">{label}</span>
+                <span className="kh-cd-num">{String(value).padStart(2, "0")}</span>
+                <span className="kh-cd-unit">{label}</span>
               </li>
             ))}
           </ul>
