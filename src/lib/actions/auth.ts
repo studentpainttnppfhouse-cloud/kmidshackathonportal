@@ -284,7 +284,8 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
 }
 
 // ---------------------------------------------------------------------------
-// Admin-issued password reset. No email service is involved anywhere.
+// Using a password reset link, whether an admin issued it or it was emailed
+// through Resend by the public Forgot password form.
 // ---------------------------------------------------------------------------
 
 export async function usePasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {

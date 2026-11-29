@@ -157,10 +157,11 @@ use it, it can never grant an admin account whoever made it, it stops at the
 number of uses you set, and revoking it kills every printed copy at once. Every
 account records which link it came through.
 
-The portal deliberately sends no email — that would mean adding SMTP
-credentials to the deployment, which the build plan rules out. Same for
-password resets: an owner generates a one-time link from Admin and hands it
-over.
+Password reset emails are sent through Resend when `RESEND_API_KEY` is set
+(`MAIL_FROM` is optional, `APP_URL` is recommended so links point at the right
+address). Without the key the Forgot password form says reset email is
+unavailable, and an owner or admin can still generate a one-time reset link
+from Admin and hand it over.
 
 ---
 

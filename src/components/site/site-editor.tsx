@@ -601,6 +601,9 @@ export function SiteEditor({
           <a className="hs-btn hs-btn-secondary" href={SITE_PATH} target="_blank" rel="noopener">
             View live page
           </a>
+          <a className="hs-btn hs-btn-secondary" href="/qr?download=1">
+            Download QR code
+          </a>
           {canPublish ? (
             <button
               type="button"

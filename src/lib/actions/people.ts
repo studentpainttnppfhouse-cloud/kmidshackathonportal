@@ -11,6 +11,7 @@ import { TIER_LABEL, TIER_ORDER } from "@/lib/constants";
 import { RULES, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { appOrigin, clientIp, looksAutomated } from "@/lib/request";
 import type { FormState } from "@/lib/actions/auth";
+import { deliverReset } from "@/lib/recovery";
 import { mailEnabled, resetEmail, sendMail } from "@/lib/mail";
 import type { Tier } from "@prisma/client";
 import type { Viewer } from "@/lib/policy";
@@ -158,30 +159,33 @@ async function emailResetLink(email: string): Promise<boolean> {
     return true;
   }
 
-  await db.passwordReset.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } });
   // The link carries the raw code; the database keeps only its hash.
   const rawCode = generateCode();
-  const reset = await db.passwordReset.create({
-    data: {
-      userId: user.id,
-      code: hashCode(rawCode),
-      issuedById: user.id,
-      expiresAt: new Date(Date.now() + EMAIL_RESET_MINUTES * 60 * 1000),
-    },
-  });
   const origin = await appOrigin();
   const mail = resetEmail(displayName(user), `${origin}/reset/${rawCode}`, origin, EMAIL_RESET_MINUTES);
-  const sent = await sendMail(user.email, mail.subject, mail.html, mail.text);
-  if (!sent) {
-    await db.passwordReset.update({ where: { id: reset.id }, data: { usedAt: new Date() } });
-    return false;
-  }
-  await audit(user.id, "password.reset.emailed", {
-    type: "user",
-    id: user.id,
-    detail: `A password reset link was emailed to ${user.email}.`,
+  return deliverReset(user.id, {
+    createCode: () =>
+      db.passwordReset.create({
+        data: {
+          userId: user.id,
+          code: hashCode(rawCode),
+          issuedById: user.id,
+          expiresAt: new Date(Date.now() + EMAIL_RESET_MINUTES * 60 * 1000),
+        },
+        select: { id: true },
+      }),
+    voidOtherCodes: async (keepId) => {
+      await db.passwordReset.updateMany({
+        where: { userId: user.id, usedAt: null, id: { not: keepId } },
+        data: { usedAt: new Date() },
+      });
+    },
+    deleteCode: async (id) => {
+      await db.passwordReset.delete({ where: { id } });
+    },
+    send: () => sendMail(user.email, mail.subject, mail.html, mail.text),
+    audit: (action, result, detail) => audit(user.id, action, { type: "user", id: user.id, result, detail }),
   });
-  return true;
 }
 
 export async function requestRecovery(_prev: FormState, formData: FormData): Promise<FormState> {
