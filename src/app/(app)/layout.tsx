@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { getViewer } from "@/lib/session";
 import { atLeast, canSeePage, isAdmin, isOwner } from "@/lib/authorize";
-import { canEmail, canSeeJudgingResults } from "@/lib/policy";
+import { canEmail, canSeeJudgingResults, canWebsite } from "@/lib/policy";
 import { countUnreadThreads } from "@/lib/email/queries";
 import { isJudge } from "@/lib/competition/judging-server";
 import { signOut } from "@/lib/actions/auth";
@@ -69,6 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .filter((item) => sees(item.key))
     .map(({ href, label, badge }) => ({ href, label, badge }));
 
+  if (canWebsite(viewer, "view")) items.push({ href: "/website", label: "Website" });
   if (canSeeJudgingResults(viewer) || (await isJudge(viewer.id))) items.push({ href: "/judging", label: "Judging" });
   if (canEmail(viewer, "view")) {
     const unread = await countUnreadThreads(viewer.id).catch(() => 0);

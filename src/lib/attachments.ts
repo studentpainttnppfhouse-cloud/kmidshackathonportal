@@ -87,6 +87,8 @@ export const PARENT_TYPES = [
   "competition_identity",
   // Email workspace: files on an incoming or outgoing message.
   "email_message",
+  // Pictures on the public event website. parentId is the page slug.
+  "site_image",
 ] as const;
 
 export type ParentType = (typeof PARENT_TYPES)[number];

@@ -1,7 +1,8 @@
 import "server-only";
 import { readDrive, canEditDrive } from "./workspace-access";
 import { db } from "@/lib/db";
-import { can, canCompetition, canEmail, canSeePage, type Viewer } from "@/lib/policy";
+import { can, canCompetition, canEmail, canSeePage, canWebsite, type Viewer } from "@/lib/policy";
+import { SITE_SLUG } from "@/lib/site/content";
 import {
   canRenderInline,
   isParentType,
@@ -239,6 +240,22 @@ export async function resolveParent(
         canWrite: mine && row.form.isOpen,
         path: `/forms/${row.form.id}`,
         label: "this response",
+      };
+    }
+
+    case "site_image": {
+      // Pictures on the public event website. The public route serves them to
+      // anybody; through the portal any signed-in person may read, and only
+      // someone who may edit the website may add or remove one.
+      if (parentId !== SITE_SLUG) return DENIED(parentType, parentId);
+      return {
+        parentType,
+        parentId,
+        departmentId: null,
+        canRead: true,
+        canWrite: canWebsite(viewer, "edit"),
+        path: "/website",
+        label: "the website",
       };
     }
 

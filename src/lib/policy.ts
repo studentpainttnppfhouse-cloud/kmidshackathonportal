@@ -445,3 +445,29 @@ export function canEmail(user: Viewer | null, op: EmailOp): boolean {
   if (op === "bulk" || op === "settings") return isAdmin(user);
   return atLeast(user, "T2_HEAD");
 }
+
+// ---------------------------------------------------------------------------
+// Public website editor
+// ---------------------------------------------------------------------------
+
+/**
+ * Who may use the Website section.
+ *
+ *   view, edit   T2 Head and above: open the editor, change the draft, upload
+ *                pictures, preview.
+ *   publish      T3 Admin and above: make the draft the live page.
+ *
+ * The page grid ("website") is applied first. NONE blocks everything and any
+ * write needs EDIT. Alumni and inactive accounts get nothing.
+ */
+export type WebsiteOp = "view" | "edit" | "publish";
+
+export function canWebsite(user: Viewer | null, op: WebsiteOp): boolean {
+  if (!user) return false;
+  if (!user.isActive || user.deletedAt || user.isAlumni) return false;
+  const level = pageLevel(user, "website");
+  if (level === "NONE") return false;
+  if (op !== "view" && level !== "EDIT") return false;
+  if (op === "publish") return isAdmin(user);
+  return atLeast(user, "T2_HEAD");
+}
