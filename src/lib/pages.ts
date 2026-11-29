@@ -45,6 +45,7 @@ export type PageKey =
   | "event"
   | "notifications"
   | "email"
+  | "website"
   | "admin"
   | "audit"
   | "search"
@@ -180,6 +181,13 @@ export const PORTAL_PAGES: readonly PortalPage[] = [
     blurb: "Help and support inboxes, replies to participants and bulk email. Heads and above.",
   },
   {
+    key: "website",
+    label: "Website",
+    href: "/website",
+    nav: true,
+    blurb: "The public event website: edit, preview and publish. Heads edit, admins publish.",
+  },
+  {
     key: "admin",
     label: "Admin",
     href: "/admin",
@@ -285,6 +293,7 @@ export function defaultAccess(key: PageKey, tier: Tier): PageAccessLevel {
       return rank >= TIER_ORDER.T4_OWNER ? "EDIT" : "NONE";
     case "notifications":
     case "email":
+    case "website":
       return rank >= TIER_ORDER.T2_HEAD ? "EDIT" : "NONE";
     default:
       return "EDIT";

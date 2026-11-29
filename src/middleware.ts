@@ -42,7 +42,7 @@ const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|txt|xml)$/i;
  * handler set, so a policy written only in the route would be quietly replaced
  * by the ordinary page policy.
  */
-const ATTACHMENT_PATH = /^\/api\/attachments\//;
+const ATTACHMENT_PATH = /^\/(?:api\/attachments|site-media)\//;
 const ATTACHMENT_CSP = "default-src 'none'; sandbox; frame-ancestors 'none'";
 
 function buildCsp(nonce: string, isProduction: boolean): string {
@@ -143,7 +143,8 @@ export function middleware(request: NextRequest): NextResponse {
 
   // Signed-in pages are per-person. A shared cache holding one is a data leak.
   const path = request.nextUrl.pathname;
-  const isAsset = path.startsWith("/_next/") || PUBLIC_FILE.test(path);
+  const isAsset =
+    path.startsWith("/_next/") || path.startsWith("/site-media/") || PUBLIC_FILE.test(path);
   if (!isAsset) {
     response.headers.set("cache-control", "no-store, must-revalidate");
   }
