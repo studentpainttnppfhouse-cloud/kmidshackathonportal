@@ -20,6 +20,8 @@ import { SettingsForm } from "@/components/competition-admin-forms";
 import { ConsentSettingsForm } from "@/components/consent-settings-form";
 import { consentSummary } from "@/lib/competition/consent";
 import { Banner, Card, SectionTitle } from "@/components/ui";
+import { QrCode } from "@/components/qr";
+import { CopyLink } from "@/components/copy-link";
 
 const PAYMENT_LABEL: Record<string, string> = {
   not_required: "Free",
@@ -45,7 +47,12 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
   const issues = unresolvedSettings(workflow.track, settings, workflow);
   const blocking = issues.filter((i) => i.blocksPublish);
   const state = availability(workflow);
-  const publicUrl = `${await appOrigin()}/f/${form.slug ?? form.id}`;
+  // The installed 2027 forms get the permanent /register/<track> link, which
+  // survives renames and duplicates. Any other copy uses its own form link.
+  const origin = await appOrigin();
+  const shareUrl = workflow.installKey
+    ? `${origin}/register/${workflow.track}`
+    : `${origin}/f/${form.slug ?? form.id}`;
 
   const teams = await db.competitionTeam.findMany({
     where: { workflowId: workflow.id },
@@ -128,13 +135,31 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
             <dd className="text-ink">{workflow.closesAt ? bangkokTimestamp(workflow.closesAt) : "Not set"}</dd>
           </div>
         </dl>
-        {workflow.status === "published" ? (
-          <p className="mt-4 break-all rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs text-ink">{publicUrl}</p>
-        ) : (
-          <p className="mt-4 text-xs text-faint">
-            Drafts have no working public link. Use Preview to check the form.
-          </p>
-        )}
+        <div className="mt-5 grid gap-4 rounded-2xl border border-line p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <QrCode value={shareUrl} size={148} title={`QR code for ${definition.title}`} />
+          <div className="min-w-0 space-y-2">
+            <p className="text-sm font-bold text-ink">Permanent link and QR code</p>
+            <CopyLink url={shareUrl} />
+            <p className="text-xs text-muted">
+              {state === "open"
+                ? "Open now: the link shows the form."
+                : state === "closed"
+                  ? "Closed: the link says registration has closed."
+                  : "Before release, the link says the form will be released soon. It opens the form by itself once it is published and the opening time passes."}{" "}
+              {workflow.installKey ? "This link never changes, so it is safe to print." : ""}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {workflow.installKey ? (
+                <a href={`/register/${workflow.track}/qr?download=1`} className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs">
+                  Download QR (SVG, prints sharp)
+                </a>
+              ) : null}
+              <a href={shareUrl} target="_blank" rel="noreferrer noopener" className="hs-btn hs-btn-ghost px-3 py-1.5 text-xs">
+                Open link ↗
+              </a>
+            </div>
+          </div>
+        </div>
 
         <div className="mt-5 flex flex-wrap gap-2 border-t border-line-soft pt-4">
           {mayPublish ? (
@@ -330,7 +355,7 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
 
       {workflow.status === "draft" && teams.length === 0 ? (
         <Banner tone="info">
-          This is a private draft. Participants cannot open it, even with the link, until it is published.
+          This is a private draft. The link only shows "This form will be released soon" until it is published and open.
         </Banner>
       ) : null}
     </div>
