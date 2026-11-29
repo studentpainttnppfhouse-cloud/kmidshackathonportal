@@ -17,11 +17,13 @@ import {
 } from "@/lib/workspace-policy";
 import { TIER_ORDER } from "@/lib/constants";
 import { removeEntry } from "@/lib/actions/workspace";
+import { guardPage } from "@/lib/page-guard";
 export default async function EventPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await guardPage();
   const v = await requirePageAccess("calendar");
   const { id } = await params;
   const e = await db.calendarEntry.findUnique({ where: { id } });

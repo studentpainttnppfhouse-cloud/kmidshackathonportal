@@ -36,7 +36,8 @@ services:
         sync: false
       - key: AUTH_SECRET
         # Render generates this once and keeps it across deploys. Sessions do
-        # not depend on it, so even a rotation would not sign anybody out.
+        # not depend on it, but encrypted fields (phone, LINE ID, Teams
+        # webhooks, the Gemini key) do: rotating it makes those unreadable.
         generateValue: true
       - key: TEAMS_DISPATCH_SECRET
         # Guards /api/teams/dispatch, which is what actually sends queued Teams
@@ -44,6 +45,12 @@ services:
         # endpoint on a schedule. Without it the dispatcher stays switched off
         # and messages queue forever. See docs/TEAMS.md.
         generateValue: true
+      - key: APP_URL
+        # The portal's public address, e.g. https://kmidshackportal.com. Links
+        # in emails and QR codes use it. Without it the portal only trusts
+        # kmidshackportal.com, www.kmidshackportal.com and the onrender.com
+        # name, never whatever Host header a request sends.
+        sync: false
       - key: NODE_VERSION
         value: "22"
       - key: NODE_ENV

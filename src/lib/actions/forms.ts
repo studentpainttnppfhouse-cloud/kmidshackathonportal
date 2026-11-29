@@ -8,7 +8,7 @@ import { audit } from "@/lib/audit";
 import { assertCan, can, requireViewer } from "@/lib/authorize";
 import { getViewer } from "@/lib/session";
 import { clientIp, looksAutomated } from "@/lib/request";
-import { RULES, rateLimit, retryMessage } from "@/lib/rate-limit";
+import { RULES, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { createHash } from "node:crypto";
 import {
   checkDefinition,
@@ -253,8 +253,10 @@ export async function submitFormResponse(_prev: FormState, formData: FormData): 
   const ip = await clientIp();
   const limit = viewer
     ? rateLimit(`form:${viewer.id}`, RULES.write)
-    : rateLimit(`form-public:${ip}`, PUBLIC_SUBMIT_RULE);
-  if (!limit.ok) return refuse(retryMessage(limit.retryAfter), `rate limited (${viewer ? "member" : ip})`);
+    : await rateLimitShared(`form-public:${ip}`, PUBLIC_SUBMIT_RULE);
+  // No audit row for a throttled request: writing one per refusal let a flood
+  // grow the database even while it was being refused.
+  if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   // Honeypot and fill-time: a script gets a polite "thanks" and nothing stored.
   if (looksAutomated(formData)) {

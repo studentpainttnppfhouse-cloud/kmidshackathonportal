@@ -441,7 +441,7 @@ test("CSV: BOM, Bangkok time, blank unused members, protected files and formulas
   assert.equal(at("Registered"), "2026-12-11 10:00:00 +07:00");
   assert.equal(at("Member 1: E-C1-01"), "ผู้เข้าแข่งขัน 1");
   assert.equal(at("Member 3: E-C3-01"), "");
-  assert.equal(at("Member 1: E-C1-06"), "id.pdf (restricted)");
+  assert.equal(at("Member 1: E-C1-06"), "uploaded (restricted)");
   assert.match(at("E-E06"), /slip\.jpg \(https:/);
   assert.ok(row.includes(`"'=HYPERLINK(""x"")"`));
   assert.ok(!csv.includes("continuation"));

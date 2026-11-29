@@ -9,6 +9,7 @@ import { ClipIcon, EmailTabs, MailboxChip, SectionLinks, StatusChip, ThreadStatu
 import { LiveStatusPill } from "@/components/email/live";
 import { DeleteDraftButton } from "@/components/email/thread-controls";
 import { requireEmail } from "./_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Email" };
 export const dynamic = "force-dynamic";
@@ -103,6 +104,7 @@ function MessageTable({ rows, drafts }: { rows: MessageRow[]; drafts: boolean })
 }
 
 export default async function EmailWorkspacePage({ searchParams }: { searchParams: SP }) {
+  await guardPage();
   const viewer = await requireEmail("view");
   const params = parseInboxParams(await searchParams);
   const admin = canEmail(viewer, "bulk");

@@ -1,5 +1,7 @@
 import "server-only";
-import { cookies, headers } from "next/headers";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { requestOrigin } from "@/lib/request";
 
 /**
  * Passkeys (WebAuthn) via @simplewebauthn/server.
@@ -16,18 +18,14 @@ export const RP_NAME = "Hackathon Studio";
 /**
  * The relying party must match the address the browser is on, or the browser
  * refuses with "The RP ID ... is invalid for this domain". So it is taken from
- * the request itself, not from APP_URL: that may name a different domain than
- * the one somebody opened (a Vercel preview URL, an alias, a custom domain).
+ * the request itself, not from APP_URL, but only when that host is trusted.
  *
  * WEBAUTHN_RP_ID is still honoured, but only when it is the request's host or
  * a parent domain of it, which is the only case a browser accepts.
  */
 export async function relyingParty(): Promise<{ rpID: string; origin: string }> {
-  const h = await headers();
-  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000").split(",")[0].trim();
-  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim();
-  const scheme = proto === "http" || host.startsWith("localhost") ? "http" : "https";
-  const origin = `${scheme}://${host}`;
+  // Only a host on the trusted list is believed; see src/lib/request.ts.
+  const origin = await requestOrigin();
   const hostname = new URL(origin).hostname;
 
   const configured = process.env.WEBAUTHN_RP_ID?.trim().toLowerCase();
@@ -38,9 +36,30 @@ export async function relyingParty(): Promise<{ rpID: string; origin: string }> 
   return { rpID, origin };
 }
 
+/**
+ * The challenge cookie is signed, so a browser cannot choose its own
+ * challenge. Without the signature an attacker who captured one passkey
+ * response could set the cookie to that response's challenge and replay it.
+ * The signing key comes from AUTH_SECRET; a per-process random key is used if
+ * it is missing, which still works on a single server.
+ */
+const FALLBACK_KEY = randomBytes(32);
+
+function challengeKey(): Buffer {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 16 || secret.startsWith("replace-me")) return FALLBACK_KEY;
+  return createHash("sha256").update(`hackathon-studio:webauthn:${secret}`).digest();
+}
+
+function sign(value: string): string {
+  return createHmac("sha256", challengeKey()).update(value).digest("base64url");
+}
+
 export async function storeChallenge(purpose: "register" | "login", challenge: string) {
   const jar = await cookies();
-  jar.set(CHALLENGE_COOKIE, `${purpose}:${challenge}`, {
+  const expires = Date.now() + CHALLENGE_TTL_S * 1000;
+  const body = `${purpose}.${challenge}.${expires}`;
+  jar.set(CHALLENGE_COOKIE, `${body}.${sign(body)}`, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
@@ -49,13 +68,19 @@ export async function storeChallenge(purpose: "register" | "login", challenge: s
   });
 }
 
-/** Reads and burns the challenge. */
+/** Reads and burns the challenge. Returns null if missing, forged or expired. */
 export async function takeChallenge(purpose: "register" | "login"): Promise<string | null> {
   const jar = await cookies();
   const raw = jar.get(CHALLENGE_COOKIE)?.value ?? "";
   jar.set(CHALLENGE_COOKIE, "", { path: "/api/passkeys", maxAge: 0 });
-  const [p, challenge] = raw.split(":");
-  if (p !== purpose || !challenge) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 4) return null;
+  const [p, challenge, expires, mac] = parts;
+  const body = `${p}.${challenge}.${expires}`;
+  const expected = Buffer.from(sign(body));
+  const given = Buffer.from(mac);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  if (p !== purpose || !challenge || !(Number(expires) > Date.now())) return null;
   return challenge;
 }
 

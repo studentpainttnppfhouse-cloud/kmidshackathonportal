@@ -6,6 +6,7 @@ import { requireTier } from "@/lib/authorize";
 import { Avatar, Card, EmptyState, PageHeader } from "@/components/ui";
 import { formatDateTime, timeAgo } from "@/lib/dates";
 import { LiveRefresh } from "./live-refresh";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Audit log" };
 export const dynamic = "force-dynamic";
@@ -76,6 +77,7 @@ function qs(sp: SP, patch: Partial<SP>): string {
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await guardPage();
   await requireTier("T3_ADMIN");
   const sp = await searchParams;
   const tab = sp.tab === "live" ? "live" : "log";

@@ -4,11 +4,13 @@ import { isAdmin, requireTier } from "@/lib/authorize";
 import { getGeminiConfig } from "@/lib/ai/config";
 import { AiChat } from "@/components/ai-chat";
 import { Banner, Card, PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Assistant" };
 export const dynamic = "force-dynamic";
 
 export default async function AssistantPage() {
+  await guardPage();
   const viewer = await requireTier("T2_HEAD");
   const config = await getGeminiConfig();
 

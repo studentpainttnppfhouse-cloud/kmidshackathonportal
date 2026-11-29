@@ -87,16 +87,78 @@ export function looksAutomated(formData: FormData): boolean {
 }
 
 /**
+ * Host names this deployment answers to.
+ *
+ * The Host header is chosen by whoever sends the request. Building a link from
+ * it unchecked means an attacker can ask for a password reset with
+ * `Host: evil.example` and the emailed link points at their server, carrying
+ * the reset code with it. So in production only these names are believed:
+ *
+ *   - the host of `APP_URL`,
+ *   - `RENDER_EXTERNAL_HOSTNAME` (Render sets it to the onrender.com name),
+ *   - anything listed in `TRUSTED_HOSTS` (comma separated),
+ *   - the event domain and its www name.
+ *
+ * Outside production any host is accepted, so localhost and test ports work.
+ */
+const DEFAULT_TRUSTED_HOSTS = ["kmidshackportal.com", "www.kmidshackportal.com"];
+
+export function trustedHosts(): string[] {
+  const hosts = new Set<string>(DEFAULT_TRUSTED_HOSTS);
+  const add = (value: string | undefined) => {
+    const v = value?.trim().toLowerCase();
+    if (v) hosts.add(v);
+  };
+  const app = process.env.APP_URL?.trim();
+  if (app) {
+    try {
+      add(new URL(app).host);
+    } catch {
+      // A malformed APP_URL is ignored here; appOrigin falls back below.
+    }
+  }
+  add(process.env.RENDER_EXTERNAL_HOSTNAME);
+  for (const h of (process.env.TRUSTED_HOSTS ?? "").split(",")) add(h);
+  return [...hosts];
+}
+
+export function isTrustedHost(host: string): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  const h = host.trim().toLowerCase();
+  // Exact matches only: a prefix test would let "localhost.evil.example" in.
+  if (/^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(h)) return true;
+  return trustedHosts().includes(h);
+}
+
+/** The canonical origin, used whenever the request's own host is not trusted. */
+function canonicalOrigin(): string {
+  const configured = process.env.APP_URL?.trim();
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // fall through
+    }
+  }
+  const render = process.env.RENDER_EXTERNAL_URL?.trim();
+  if (render) {
+    try {
+      return new URL(render).origin;
+    } catch {
+      // fall through
+    }
+  }
+  return `https://${DEFAULT_TRUSTED_HOSTS[0]}`;
+}
+
+/**
  * The public origin of this deployment, as a browser would type it.
  *
- * Needed wherever a link has to leave the portal and come back — a QR code on
- * a poster carries no referrer and no relative path to resolve against, so
- * "/join/abc" is useless printed on paper.
+ * Needed wherever a link has to leave the portal and come back: an emailed
+ * reset link, a QR code on a poster.
  *
- * `APP_URL` wins when it is set, because a deployment behind a custom domain
- * knows its own name and the request headers may not. Otherwise the forwarded
- * host is used: Render puts the name the browser actually asked for in `host`,
- * and `x-forwarded-proto` says whether that leg was encrypted.
+ * `APP_URL` wins when it is set. Otherwise the request's host is used, but only
+ * if it is on the trusted list above; anything else gets the canonical origin.
  */
 export async function appOrigin(): Promise<string> {
   const configured = process.env.APP_URL?.trim();
@@ -104,15 +166,23 @@ export async function appOrigin(): Promise<string> {
     try {
       return new URL(configured).origin;
     } catch {
-      // A malformed APP_URL falls through to the headers rather than throwing
-      // on a page that only wanted to draw a QR code.
+      // A malformed APP_URL falls through to the headers.
     }
   }
+  return requestOrigin();
+}
 
+/**
+ * The origin the browser is on, if it is one we trust; otherwise the canonical
+ * origin. Passkeys need the browser's own origin, which may differ from
+ * APP_URL (the onrender.com name versus the custom domain).
+ */
+export async function requestOrigin(): Promise<string> {
   const h = await headers();
-  const host = h.get("host") ?? "localhost:3000";
+  const host = (h.get("host") ?? "localhost:3000").split(",")[0].trim();
+  if (!isTrustedHost(host)) return canonicalOrigin();
   const proto = h.get("x-forwarded-proto")?.split(",")[0].trim();
-  const scheme = proto === "http" || host.startsWith("localhost") ? "http" : "https";
-
+  const local = /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(host.toLowerCase());
+  const scheme = proto === "http" || local ? "http" : "https";
   return `${scheme}://${host}`;
 }

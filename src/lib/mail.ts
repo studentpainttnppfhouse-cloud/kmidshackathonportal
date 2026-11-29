@@ -16,6 +16,18 @@ export function mailEnabled(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
+/**
+ * Removes secret link codes from the copy of an automated email that is kept
+ * in the Sent folder. Reset links, team links and invite links are bearer
+ * secrets: staff who can read Sent (heads and up) could otherwise copy one,
+ * or recover it character by character with the search box, and take over the
+ * owner's account or a team's submission. The recipient still gets the real
+ * link; only our stored copy is redacted.
+ */
+export function redactSecretLinks(text: string): string {
+  return text.replace(/\/(reset|invite|join|team)\/[A-Za-z0-9_-]{8,}/g, "/$1/[private link removed]");
+}
+
 export async function sendMail(to: string, subject: string, html: string, text: string): Promise<boolean> {
   if (!process.env.RESEND_API_KEY) return false;
   const id = newId();
@@ -45,7 +57,7 @@ export async function sendMail(to: string, subject: string, html: string, text: 
         fromName: parsed.name,
         toAddresses: [to.toLowerCase()],
         subject: subject.slice(0, 300),
-        bodyText: footed.text,
+        bodyText: redactSecretLinks(footed.text),
         messageIdHeader: messageIdHeader(id),
         providerId: result.ok ? result.id : null,
         idempotencyKey: `auto-${id}`,

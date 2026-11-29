@@ -24,6 +24,13 @@ export const EVENT_DAYS = ["2027-03-19", "2027-03-20", "2027-03-21"] as const;
  * restart, or a rotated AUTH_SECRET all leave the session untouched.
  */
 export const SESSION_TTL_DAYS = 180;
+/**
+ * A session unused for this long ends, even inside the 180 days. Stops a
+ * cookie left on a shared school computer from working forever.
+ */
+export const SESSION_IDLE_DAYS = 30;
+/** How recent a sign-in must be before adding a passkey. */
+export const RECENT_SIGN_IN_MINUTES = 15;
 export const SESSION_COOKIE = "hs_session";
 
 /** Login throttling. Five misses locks the account for fifteen minutes. */

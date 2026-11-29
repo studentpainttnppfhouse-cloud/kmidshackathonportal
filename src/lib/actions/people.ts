@@ -1,13 +1,14 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { requireViewer, isAdmin } from "@/lib/authorize";
-import { emailSchema, generateCode, normalizeEmail, usernameSchema } from "@/lib/auth";
+import { emailSchema, generateCode, hashCode, normalizeEmail, usernameSchema } from "@/lib/auth";
 import { TIER_LABEL, TIER_ORDER } from "@/lib/constants";
-import { RULES, rateLimit, retryMessage } from "@/lib/rate-limit";
+import { RULES, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { appOrigin, clientIp, looksAutomated } from "@/lib/request";
 import type { FormState } from "@/lib/actions/auth";
 import { mailEnabled, resetEmail, sendMail } from "@/lib/mail";
@@ -74,13 +75,17 @@ export async function addPerson(_prev: LinkState, formData: FormData): Promise<L
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
 
-  if (TIER_ORDER[d.tier] > TIER_ORDER[viewer.tier]) {
+  // Only the owner adds admins. An admin adding another admin for a mailbox
+  // they control would be a lasting back door, which is exactly what the
+  // owner-only rule on tiers and invites is there to stop.
+  const ceiling = viewer.tier === "T4_OWNER" ? TIER_ORDER.T4_OWNER : TIER_ORDER[viewer.tier] - 1;
+  if (TIER_ORDER[d.tier] > ceiling) {
     await audit(viewer.id, "user.add_denied", {
       result: "denied",
       type: "user",
-      detail: `Refused to add ${d.email} as ${TIER_LABEL[d.tier]}: above your own tier.`,
+      detail: `Refused to add ${d.email} as ${TIER_LABEL[d.tier]}: not below your own tier.`,
     });
-    return { error: "You cannot add somebody at a higher tier than your own." };
+    return { error: "Admins can add people up to Head. Ask the owner to add another admin." };
   }
 
   if (d.departmentId) {
@@ -138,7 +143,7 @@ const EMAIL_RESET_MINUTES = 30;
 
 /** Returns true when the request is handled (sent, or quietly skipped), false when email sending fails. */
 async function emailResetLink(email: string): Promise<boolean> {
-  const perEmail = rateLimit(`recovery-mail:${email}`, RULES.recovery);
+  const perEmail = await rateLimitShared(`recovery-mail:${email}`, RULES.recovery);
   if (!perEmail.ok) return true;
 
   const user = await db.user.findUnique({
@@ -154,16 +159,18 @@ async function emailResetLink(email: string): Promise<boolean> {
   }
 
   await db.passwordReset.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } });
+  // The link carries the raw code; the database keeps only its hash.
+  const rawCode = generateCode();
   const reset = await db.passwordReset.create({
     data: {
       userId: user.id,
-      code: generateCode(),
+      code: hashCode(rawCode),
       issuedById: user.id,
       expiresAt: new Date(Date.now() + EMAIL_RESET_MINUTES * 60 * 1000),
     },
   });
   const origin = await appOrigin();
-  const mail = resetEmail(displayName(user), `${origin}/reset/${reset.code}`, origin, EMAIL_RESET_MINUTES);
+  const mail = resetEmail(displayName(user), `${origin}/reset/${rawCode}`, origin, EMAIL_RESET_MINUTES);
   const sent = await sendMail(user.email, mail.subject, mail.html, mail.text);
   if (!sent) {
     await db.passwordReset.update({ where: { id: reset.id }, data: { usedAt: new Date() } });
@@ -180,13 +187,17 @@ async function emailResetLink(email: string): Promise<boolean> {
 export async function requestRecovery(_prev: FormState, formData: FormData): Promise<FormState> {
   const success = "If that email has an active account, we sent a password reset link. Check your inbox, Junk and Spam folders. The link expires in 30 minutes.";
   const ip = await clientIp();
-  const limit = rateLimit(`recovery:${ip}`, RULES.recovery);
+  const limit = await rateLimitShared(`recovery:${ip}`, RULES.recovery);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
   if (looksAutomated(formData)) return { ok: success };
   const parsed = emailSchema.safeParse(formData.get("email") ?? "");
   if (!parsed.success) return { error: "Enter the email address on your portal account." };
   if (!mailEnabled()) return { error: "Password reset email is temporarily unavailable. Please try again later." };
-  const sent = await emailResetLink(normalizeEmail(parsed.data));
-  if (!sent) return { error: "We could not send the reset email right now. Please try again shortly." };
+  // Sent after the answer, so the response time is the same whether or not
+  // the address has an account (no way to test which staff emails exist).
+  const email = normalizeEmail(parsed.data);
+  after(async () => {
+    await emailResetLink(email);
+  });
   return { ok: success };
 }

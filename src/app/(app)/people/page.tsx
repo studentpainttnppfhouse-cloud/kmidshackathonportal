@@ -7,6 +7,7 @@ import {
   PeopleTable,
   type PersonRow,
 } from "./people-widgets";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "People" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export default async function PeoplePage({
 }: {
   searchParams: Promise<{ tab?: string; add?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const admin = isAdmin(viewer);
   const { add } = await searchParams;

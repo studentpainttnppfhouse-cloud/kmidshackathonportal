@@ -8,6 +8,7 @@ import { isEventPanelVisible } from "@/lib/settings";
 import { CheckinButton, IncidentForm } from "@/components/event-widgets";
 import { StickerCross } from "@/components/stickers";
 import { Avatar, Banner, Card, EmptyState, SectionTitle, ZineHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Event Day" };
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function EventPage({
 }: {
   searchParams: Promise<{ day?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const sp = await searchParams;
 

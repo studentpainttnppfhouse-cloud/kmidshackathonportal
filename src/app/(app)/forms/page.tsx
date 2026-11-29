@@ -6,11 +6,13 @@ import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { formatDateLong } from "@/lib/dates";
 import { canCompetition } from "@/lib/policy";
 import { installCompetitionDrafts } from "@/lib/actions/competition-admin";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Forms" };
 export const dynamic = "force-dynamic";
 
 export default async function FormsPage() {
+  await guardPage();
   const viewer = await requireViewer();
 
   const [forms, departments, workflows] = await Promise.all([

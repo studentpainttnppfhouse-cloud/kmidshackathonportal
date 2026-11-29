@@ -5,11 +5,13 @@ import { EntryForm } from "@/components/workspace-forms";
 import { PageHeader } from "@/components/ui";
 import { canAssignPerson, bangkokDay } from "@/lib/workspace-policy";
 import { TIER_ORDER } from "@/lib/constants";
+import { guardPage } from "@/lib/page-guard";
 export default async function NewEvent({
   searchParams,
 }: {
   searchParams: Promise<{ date?: string; kind?: string }>;
 }) {
+  await guardPage();
   const v = await requirePageAccess("calendar", "edit");
   const sp = await searchParams;
   const meeting = sp.kind === "meeting";

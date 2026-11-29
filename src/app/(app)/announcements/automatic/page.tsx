@@ -14,6 +14,7 @@ import { RuleRow } from "@/components/notification-widgets";
 import Link from "next/link";
 import { Banner, Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import type { NotificationRule, Priority } from "@prisma/client";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Automatic messages" };
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export const dynamic = "force-dynamic";
  * it — a hidden section is a tidier page, not a permission.
  */
 export default async function AutomaticMessagesPage() {
+  await guardPage();
   const viewer = await requireViewer();
 
   const canBroadcast = can(viewer, "notify", { kind: "notification", departmentId: null });

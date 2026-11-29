@@ -9,11 +9,13 @@ import { parseDefinition } from "@/lib/forms-schema";
 import { loadWorkflow } from "@/lib/competition/server";
 import { canCompetition } from "@/lib/policy";
 import { DefinitionEditor } from "@/components/competition-admin-forms";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Edit form" };
 export const dynamic = "force-dynamic";
 
 export default async function EditFormPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   // A composer, not a page: a tier held at Read on forms never reaches it.
   const viewer = await requirePageAccess("forms", "edit");
   const { id } = await params;

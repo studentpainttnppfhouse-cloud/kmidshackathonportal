@@ -8,11 +8,13 @@ import { Banner, Card, PageHeader } from "@/components/ui";
 import { JUDGING_YEAR } from "@/lib/competition/judging";
 import { isJudge, loadEntry, loadJudging } from "@/lib/competition/judging-server";
 import { ScoreForm } from "./score-form";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Score an entry" };
 export const dynamic = "force-dynamic";
 
 export default async function ScorePage({ params }: { params: Promise<{ submissionId: string }> }) {
+  await guardPage();
   const { submissionId } = await params;
   const viewer = await requireViewer();
   const judge = await isJudge(viewer.id);

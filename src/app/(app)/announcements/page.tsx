@@ -5,11 +5,13 @@ import { requireViewer, can } from "@/lib/authorize";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { timeAgo } from "@/lib/dates";
 import { swatchStyle } from "@/lib/color";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Announcements" };
 export const dynamic = "force-dynamic";
 
 export default async function AnnouncementsPage() {
+  await guardPage();
   const viewer = await requireViewer();
 
   const [announcements, departments] = await Promise.all([

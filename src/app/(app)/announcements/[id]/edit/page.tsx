@@ -5,11 +5,13 @@ import { db } from "@/lib/db";
 import { requirePageAccess, can, isAdmin } from "@/lib/authorize";
 import { AnnouncementForm } from "@/components/content-forms";
 import { PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Edit announcement" };
 export const dynamic = "force-dynamic";
 
 export default async function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requirePageAccess("announcements", "edit");
   const { id } = await params;
   const n = await db.announcement.findUnique({ where: { id } });

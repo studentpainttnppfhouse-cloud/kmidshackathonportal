@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requirePageAccess, isAdmin, can } from "@/lib/authorize";
 import { AssignmentForm } from "@/components/assignment-form";
 import { PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "New task" };
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export default async function NewAssignmentPage({
 }: {
   searchParams: Promise<{ dept?: string }>;
 }) {
+  await guardPage();
   // A composer, not a page: a tier held at Read on assignments never reaches it.
   const viewer = await requirePageAccess("assignments", "edit");
   const { dept } = await searchParams;

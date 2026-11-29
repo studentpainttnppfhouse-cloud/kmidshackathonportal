@@ -3,11 +3,12 @@ import Link from "next/link";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { requireViewer } from "@/lib/authorize";
-import { TIER_BLURB, TIER_LABEL, MIN_PASSWORD_LENGTH, SESSION_TTL_DAYS } from "@/lib/constants";
+import { TIER_BLURB, TIER_LABEL, MIN_PASSWORD_LENGTH, SESSION_IDLE_DAYS, SESSION_TTL_DAYS } from "@/lib/constants";
 import { Faq } from "@/components/chrome";
 import { StickerHeartbeat } from "@/components/stickers";
 import { Card, LastUpdated, SectionTitle, ZineHeader } from "@/components/ui";
 import type { Tier } from "@prisma/client";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Help" };
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ async function lastUpdated(): Promise<Date | null> {
 }
 
 export default async function HelpPage() {
+  await guardPage();
   await requireViewer();
   const updated = await lastUpdated();
 
@@ -53,10 +55,10 @@ export default async function HelpPage() {
               q: "Do I have to sign in every time?",
               a: (
                 <>
-                  No. A sign-in lasts {SESSION_TTL_DAYS} days on that device and slides forward
-                  every time you use it, so in practice you sign in once per phone and once per
-                  laptop. Portal updates and redeploys do not sign you out — the session lives in
-                  the database, not in a cookie signature. Sign out only on a shared computer.
+                  No. A sign-in stays active as long as you use the portal at least once every{" "}
+                  {SESSION_IDLE_DAYS} days, up to {SESSION_TTL_DAYS} days in total. Portal updates
+                  and redeploys do not sign you out. Changing your password signs out your other
+                  devices. Sign out on a shared computer.
                 </>
               ),
             },

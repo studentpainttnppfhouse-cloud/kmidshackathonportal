@@ -4,6 +4,7 @@ import { requireViewer } from "@/lib/authorize";
 import { KIND_LABEL, searchPortal } from "@/lib/search";
 import { RULES, rateLimit } from "@/lib/rate-limit";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Search" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export default async function SearchPage({
 }: {
   searchParams: Promise<{ q?: string; kind?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { q, kind } = await searchParams;
   const query = (q ?? "").trim();

@@ -21,11 +21,13 @@ import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { joinLinkStatus } from "@/lib/join-links";
 import { Avatar, Banner, Card, EmptyState, PageHeader, SectionTitle, Stat } from "@/components/ui";
 import { formatDateLong, timeAgo } from "@/lib/dates";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await guardPage();
   const viewer = await requireTier("T3_ADMIN");
   const owner = isOwner(viewer);
 
@@ -149,7 +151,9 @@ export default async function AdminPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <CopyLink path={`/invite/${inv.code}`} label="Copy invite link" />
+                  {/* Owner only: an invite can carry T3 or T4, so an admin who
+                      could copy the link could accept it themselves first. */}
+                  {owner ? <CopyLink path={`/invite/${inv.code}`} label="Copy invite link" /> : null}
                   <form
                     action={async () => {
                       "use server";

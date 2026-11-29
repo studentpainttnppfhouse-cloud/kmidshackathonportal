@@ -10,6 +10,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { readDrive, canEditDrive, ids } from "@/lib/workspace-access";
 import { DriveOpenTracker, DriveShareButton } from "@/components/drive-sharing";
 import { renderMarkdown } from "@/lib/markdown";
+import { guardPage } from "@/lib/page-guard";
 export default async function DrivePage({
   params,
   searchParams,
@@ -17,6 +18,7 @@ export default async function DrivePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ edit?: string }>;
 }) {
+  await guardPage();
   const v = await requirePageAccess("documents");
   const { id } = await params;
   const sp = await searchParams;

@@ -6,11 +6,13 @@ import { FormBuilder } from "@/components/form-builder";
 import { PageHeader } from "@/components/ui";
 import { canCompetition } from "@/lib/policy";
 import { TemplatePicker } from "@/components/competition-manage";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "New form" };
 export const dynamic = "force-dynamic";
 
 export default async function NewFormPage() {
+  await guardPage();
   // A composer, not a page: a tier held at Read on forms never reaches it.
   const viewer = await requirePageAccess("forms", "edit");
 

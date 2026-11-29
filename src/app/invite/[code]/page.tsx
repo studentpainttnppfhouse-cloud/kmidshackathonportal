@@ -4,7 +4,11 @@ import { db } from "@/lib/db";
 import { AuthShell } from "@/components/brand";
 import { InviteForm } from "./invite-form";
 
-export const metadata: Metadata = { title: "Accept invite · Hackathon Studio" };
+export const metadata: Metadata = {
+  title: "Accept invite · Hackathon Studio",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
 
 export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;

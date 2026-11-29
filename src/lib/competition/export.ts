@@ -65,7 +65,9 @@ function questionColumns(
     if (fileId) {
       const ref = fileRef(fileId);
       if (!ref) return "uploaded";
-      return ref.url ? `${ref.name} (${ref.url})` : `${ref.name} (restricted)`;
+      // A restricted file's name is left out too: people often name an ID
+      // scan after the ID number or the student.
+      return ref.url ? `${ref.name} (${ref.url})` : "uploaded (restricted)";
     }
     return answersOf(team)[id] ?? "";
   };

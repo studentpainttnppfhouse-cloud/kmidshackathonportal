@@ -11,6 +11,7 @@ import { TIER_LABEL } from "@/lib/constants";
 import { joinLinkStatus, usesLabel } from "@/lib/join-links";
 import { appOrigin } from "@/lib/request";
 import { formatDateLong } from "@/lib/dates";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Invite people" };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export const dynamic = "force-dynamic";
  * of people, five minutes of their attention, and a projector.
  */
 export default async function InvitePeoplePage() {
+  await guardPage();
   const viewer = await requireTier("T3_ADMIN");
   const origin = await appOrigin();
 

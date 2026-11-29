@@ -8,11 +8,13 @@ import { Banner, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { FINALIST_ZONE, JUDGING_YEAR, inFinalistZone, type RankEntry } from "@/lib/competition/judging";
 import { countScores, loadJudging, loadResults } from "@/lib/competition/judging-server";
 import { JudgesPanel, OpenSwitch, RubricEditor } from "./manage-forms";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Manage judging" };
 export const dynamic = "force-dynamic";
 
 export default async function ManageJudgingPage() {
+  await guardPage();
   const viewer = await requireViewer();
   if (!canManageJudging(viewer)) redirect("/judging");
 

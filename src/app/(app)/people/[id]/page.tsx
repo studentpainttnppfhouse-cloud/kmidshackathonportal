@@ -15,6 +15,7 @@ import { listAttachments } from "@/lib/attachment-access";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { can } from "@/lib/policy";
 import { ProfileMenu, type ProfileSetting } from "./profile-menu";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ function Fact({ label, value, muted }: { label: string; value: ReactNode; muted?
 }
 
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
 
@@ -109,7 +111,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     canManage
       ? db.department.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } })
       : Promise.resolve([]),
-    listAttachments("user", person.id),
+    // Same rule as the file route: the person, or staff who can edit them.
+    viewer.id === person.id || can(viewer, "update", { kind: "user", userId: person.id })
+      ? listAttachments("user", person.id)
+      : Promise.resolve([]),
   ]);
 
   const showContact = isAdmin(viewer) || viewer.id === person.id;

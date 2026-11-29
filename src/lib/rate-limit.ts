@@ -117,3 +117,75 @@ export function retryMessage(retryAfter: number): string {
   if (minutes <= 1) return "Too many attempts. Wait a minute and try again.";
   return `Too many attempts from this connection. Try again in ${minutes} minutes.`;
 }
+
+// ---------------------------------------------------------------------------
+// Shared limits for the public endpoints
+// ---------------------------------------------------------------------------
+
+/**
+ * The same limit, but counted in the database so it holds across every server
+ * instance. On Vercel each request can land on a fresh instance with an empty
+ * memory map, which made the in-memory limit above close to useless for the
+ * endpoints an outsider can reach: sign-in, invite/reset/join codes, recovery,
+ * competition registration, public forms and consent.
+ *
+ * Counting uses fixed windows: one row per key per window, incremented with a
+ * single atomic `INSERT ... ON DUPLICATE KEY UPDATE`. Breaching the limit
+ * writes a block row. If the database is unreachable the in-memory result is
+ * used, so a database hiccup never locks everybody out.
+ *
+ * The in-memory check runs first and is kept as well: it is free, and it stops
+ * a burst against one instance before it costs a query.
+ */
+export async function rateLimitShared(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const local = rateLimit(key, rule);
+  if (!local.ok) return local;
+
+  try {
+    const { db } = await import("@/lib/db");
+    const now = Date.now();
+    const safeKey = key.slice(0, 150);
+    const blockKey = `b:${safeKey}`;
+
+    const block = await db.rateLimitHit.findUnique({ where: { key: blockKey } });
+    if (block && block.expiresAt.getTime() > now) {
+      return { ok: false, retryAfter: Math.ceil((block.expiresAt.getTime() - now) / 1000), remaining: 0 };
+    }
+
+    const bucket = Math.floor(now / rule.windowMs);
+    const windowKey = `w:${safeKey}:${bucket}`;
+    const windowEnds = new Date((bucket + 1) * rule.windowMs);
+    await db.$executeRaw`INSERT INTO rate_limits (\`key\`, hits, expiresAt) VALUES (${windowKey}, 1, ${windowEnds}) ON DUPLICATE KEY UPDATE hits = hits + 1`;
+    const row = await db.rateLimitHit.findUnique({ where: { key: windowKey }, select: { hits: true } });
+    const hits = row?.hits ?? 1;
+
+    if (hits > rule.limit) {
+      const until = new Date(now + rule.blockMs);
+      await db.$executeRaw`INSERT INTO rate_limits (\`key\`, hits, expiresAt) VALUES (${blockKey}, 1, ${until}) ON DUPLICATE KEY UPDATE expiresAt = ${until}`;
+      return { ok: false, retryAfter: Math.ceil(rule.blockMs / 1000), remaining: 0 };
+    }
+
+    // Now and then, clear out rows that have run out.
+    if (Math.random() < 0.02) {
+      await db.rateLimitHit.deleteMany({ where: { expiresAt: { lt: new Date(now) } } });
+    }
+
+    return { ok: true, retryAfter: 0, remaining: Math.max(0, rule.limit - hits) };
+  } catch {
+    return local;
+  }
+}
+
+/** Clears a key in both stores. */
+export async function clearRateLimitShared(key: string): Promise<void> {
+  clearRateLimit(key);
+  try {
+    const { db } = await import("@/lib/db");
+    const safeKey = key.slice(0, 150);
+    await db.rateLimitHit.deleteMany({
+      where: { OR: [{ key: `b:${safeKey}` }, { key: { startsWith: `w:${safeKey}:` } }] },
+    });
+  } catch {
+    // Nothing to clear if the table is unreachable.
+  }
+}

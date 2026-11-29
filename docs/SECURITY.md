@@ -29,8 +29,10 @@ in the path, which is why a redeploy or a rotated `AUTH_SECRET` cannot sign
 anybody out. Only expiry, an explicit sign-out, or an owner revoking it ends a
 session.
 
-The cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production, `Path=/`,
-and persistent for 180 days sliding. One definition of those options
+The cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production, `Path=/`.
+A session ends after 30 days without use, and after 180 days in total however
+much it is used. Signing in ends any older session in the same browser, and
+changing a password signs out every other device. One definition of those options
 (`sessionCookieOptions()`) is shared by creation, renewal and deletion, so the
 renewal path cannot drift and quietly drop a flag.
 
@@ -46,7 +48,8 @@ one-time link in the admin panel and hands it over directly.
 Invite and reset codes are 24 random bytes (`base64url`). Both are single-use
 and claimed with a conditional `updateMany`, so two browsers posting the same
 link cannot both succeed. Reset also revokes every other session on that
-account.
+account. Reset codes are stored as their SHA-256 hash. An invite only ever sets
+a first password: an account that already has one is refused.
 
 Sign-in is restricted to `@kmids.ac.th` (overridable per deployment), checked
 on the server on every attempt. The browser-side copy of that domain is a
@@ -66,10 +69,12 @@ Per-account lockout on its own is also a denial-of-service: anyone who knows a
 teammate's address could lock them out five requests later. Throttling the
 source is what makes that expensive.
 
-The rate limiter keeps state in process memory. The portal runs as one Render
-instance, so that is accurate today; scaled to several it becomes per-instance
-— still a bound, and the account lockout underneath does not depend on it. A
-Redis dependency for a six-person portal costs more than it protects.
+Endpoints an outsider can reach (sign-in, invite/reset/join codes, recovery,
+competition registration and recovery, public forms, consent) count in the
+database (`rateLimitShared`, table `rate_limits`), so the limit holds across
+every server instance, including on Vercel. Staff-only actions use the
+in-memory limiter. A successful sign-in does not clear the counter. Refused
+requests are not written to the audit log, so a flood cannot fill it.
 
 Neither bot check is a CAPTCHA and neither is claimed to be. They cost a
 determined attacker one line of code each, and they cost the people who work
@@ -247,6 +252,39 @@ checked in the browser, again against the bytes actually received, and again by
 the Server Action body limit. Over the cap, the attachment is recorded as a
 link instead.
 
+## Hardening pass, November 2026
+
+Four audits (sign-in, access control, public pages, data leaks) and the fixes:
+
+| Problem | Fix |
+| --- | --- |
+| A join link could set the password of an account an admin had pre-created, keeping its tier (up to T3) | Join links only create new accounts. Every link expires (90 days at most) |
+| An old invite link could replace an existing password | Invites refuse accounts that have a password; claim and write are one transaction |
+| An admin could copy and accept the owner's T4 invite | Invite links are shown to the owner only |
+| Admins could add other admins | Admins add people up to Head; only the owner adds admins |
+| A head could read reset and team links from the stored copy of automated emails | Secret links are removed from stored copies; old copies are cleared; automated mail is searched by subject only |
+| The full team record (health, guardian contacts) reached heads' browsers | The review form gets only the fields it shows |
+| The page grid was skipped on in-app navigation | Every page calls `guardPage()` itself |
+| Reset links took their host from the request | Only trusted hosts are believed (`APP_URL`, the Render name, `TRUSTED_HOSTS`, the event domain) |
+| Rate limits did not hold across server instances | Public endpoints count in the database |
+| Lockout message showed which accounts exist; an expired lockout re-locked on the next miss | One message for every failure; old failures stop counting when a lockout ends |
+| Password change kept other devices signed in; sessions slid forever | Other devices are signed out; 30-day idle and 180-day total limits |
+| A stolen session could add a passkey; passkeys did not need the device PIN | Adding a passkey needs a sign-in in the last 15 minutes; PIN or biometrics required; the challenge cookie is signed |
+| Recovery forms answered faster when nothing matched | The lookup and email happen after the answer is sent; team recovery is also limited per team |
+| Profile reference files were readable by all staff | The person and staff who can edit them only |
+| ID file names appeared in heads' CSV export | Shown as "uploaded (restricted)" |
+| Admins could delete a live competition form | Competition forms cannot be deleted from the forms list |
+| Editing an approved task recorded the editor as approver | The original approver is kept |
+| Inbound email read the whole body before checking the signature; sender-written Message-IDs flowed into replies | Signature header checked first, body read with a byte cap; ids must look like `<id@host>` |
+| Passwords over 72 bytes were silently cut by bcrypt | Refused with a message |
+| next 16.4.3 and react 19.0.0 had advisories | next 16.4.6, react and react-dom 19.0.9 |
+
+Still open, by decision rather than oversight: join links do not prove the
+person owns the address they type (the domain is checked, the mailbox is not);
+competition consent is signed by whoever holds the team link; inbound mail is
+not checked for SPF/DKIM; national ID scans are access-controlled but not
+encrypted at rest and have no automatic purge yet.
+
 ## Join links
 
 A join link is a bearer token that ends up on a poster, so it is bounded rather
@@ -255,8 +293,9 @@ than trusted: the KMIDS email domain still applies, no link may grant above
 re-checked at registration with the use claimed by a conditional `updateMany`,
 and revoking one kills every printed copy at once.
 
-An address that already has a password is refused outright — a join link
-registers new accounts and can never take over an existing one — and
+Any address that already has an account is refused, with or without a
+password. A join link registers new accounts only; pre-created accounts set
+their password through Forgot password, which proves the mailbox.
 `users.joinedViaLinkId` records which link each account came through.
 
 ## Secrets
@@ -280,7 +319,8 @@ nobody has touched. Dev-only advisories are reported but do not fail a release
 — they affect a laptop running `next dev`, not the deployed portal, and
 blocking on one means the next real finding gets ignored too.
 
-At the time of writing: **0 vulnerabilities** in runtime dependencies.
+At the time of writing (next 16.4.6, react 19.0.9): **0 vulnerabilities** in
+runtime dependencies.
 
 ## Auditing
 
@@ -293,15 +333,15 @@ their existence. An audit write can never take down the action it is recording.
 Stated plainly, because a security document that claims completeness is not
 one:
 
-1. **The rate limiter is per-instance.** Scaling past one Render instance
-   multiplies the effective limit by the instance count.
+1. **Staff-only rate limits are per-instance.** The public endpoints count in
+   the database; signed-in actions still count in memory.
 2. **No second factor.** For a portal with no financial or medical data,
    behind an invite-only door, TOTP would be enrolment friction that gets
    worked around. Reconsider if the tier list ever includes a real budget.
 3. **Field encryption does not defend a compromised app.** By construction.
-4. **Invite and reset codes are stored in plaintext**, so an admin can copy the
-   link out of the panel to hand over. They are 192 bits of entropy, single-use
-   and short-lived; hashing them would make the panel unable to show them.
+4. **Invite and join-link codes are stored in plaintext**, so the owner can copy
+   the link out of the panel. Only the owner sees invite links (an admin could
+   otherwise accept a T4 invite first). Reset codes are hashed.
 5. **No email means no notification of a password change** to its owner. An
    admin-issued reset is a deliberate, in-person act.
 6. **A Teams webhook URL cannot be un-leaked by the portal.** It is encrypted

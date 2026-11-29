@@ -17,11 +17,13 @@ import { canEditMediaCaptions } from "@/lib/media-handoff";
 import { safeHref } from "@/lib/url";
 import { renderMarkdown } from "@/lib/markdown";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Task" };
 export const dynamic = "force-dynamic";
 
 export default async function AssignmentPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
 

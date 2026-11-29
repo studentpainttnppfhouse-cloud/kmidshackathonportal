@@ -8,6 +8,7 @@ import { parseRecipientText } from "@/lib/email/view";
 import { SectionLinks } from "@/components/email/bits";
 import { Composer } from "@/components/email/composer";
 import { requireEmail } from "../_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "New message" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ draft?: string; to?: string; team?: string }> };
 
 export default async function ComposePage({ searchParams }: Props) {
+  await guardPage();
   const viewer = await requireEmail("send");
   const sp = await searchParams;
   const [teams, templates] = await Promise.all([loadTeamOptions(), loadTemplates()]);

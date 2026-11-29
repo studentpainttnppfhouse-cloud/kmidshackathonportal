@@ -4,21 +4,22 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import {
+  activeFailedLogins,
   emailSchema,
+  hashCode,
   hashPassword,
   isLockedOut,
   lockoutUntil,
-  minutesRemaining,
   normalizeEmail,
   passwordSchema,
   shouldLock,
   usernameSchema,
   verifyPassword,
 } from "@/lib/auth";
-import { createSession, destroyCurrentSession } from "@/lib/session";
+import { createSession, destroyCurrentSession, revokeAllSessions, revokeOtherSessions } from "@/lib/session";
 import { safeEqual } from "@/lib/crypto";
 import { MAX_FAILED_LOGINS } from "@/lib/constants";
-import { RULES, clearRateLimit, rateLimit, retryMessage } from "@/lib/rate-limit";
+import { RULES, clearRateLimit, clearRateLimitShared, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { clientIp, displayIp, looksAutomated, userAgent } from "@/lib/request";
 
 export type FormState = { error?: string; ok?: string };
@@ -57,15 +58,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   // Throttle the source before touching the database. Account lockout alone
   // cannot see a password spray across many accounts, and is itself a way to
   // lock a colleague out on purpose.
-  const limit = rateLimit(`login:${ip}`, RULES.login);
-  if (!limit.ok) {
-    await audit(null, "login.rate_limited", {
-      result: "denied",
-      type: "user",
-      detail: "Sign-in refused: too many attempts from one connection.",
-    });
-    return { error: retryMessage(limit.retryAfter) };
-  }
+  const limit = await rateLimitShared(`login:${ip}`, RULES.login);
+  // Not audited: one row per refused request would let a flood fill the log.
+  if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   if (looksAutomated(formData)) {
     // Answer exactly like a wrong password: a bot that learns it was detected
@@ -90,9 +85,10 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     user = parsed.success ? await db.user.findUnique({ where: { username: parsed.data } }) : null;
   }
 
-  // Same message whether the account is missing, has no password yet, or the
-  // password is wrong — an attacker learns nothing about who works here.
-  const generic = "That email or username and password do not match.";
+  // Same message whether the account is missing, has no password yet, is
+  // locked, or the password is wrong, so an attacker learns nothing about who
+  // works here. The lockout rule is stated in it so a real person still knows.
+  const generic = `That email or username and password do not match. After ${MAX_FAILED_LOGINS} wrong tries an account is locked for 15 minutes.`;
 
   if (!user || !user.passwordHash || user.deletedAt || !user.isActive) {
     await equalizeTiming(password);
@@ -101,7 +97,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
       type: "user",
       id: user?.id,
       detail: !user
-        ? `Sign-in failed: no account for "${identifier.slice(0, 120)}".`
+        ? // The typed text is not stored: people sometimes type their password
+          // into the username box, and the audit log is not a password store.
+          "Sign-in failed: no account matches what was typed."
         : !user.passwordHash
           ? "Sign-in failed: the account has no password set yet."
           : "Sign-in failed: the account is suspended or deleted.",
@@ -110,6 +108,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
 
   if (isLockedOut(user)) {
+    await equalizeTiming(password);
     await audit(user.id, "login.failed", {
       type: "user",
       id: user.id,
@@ -117,20 +116,19 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
       result: "denied",
       reason: "Account is temporarily locked after too many wrong passwords",
     });
-    return {
-      error: `Too many attempts. Try again in ${minutesRemaining(user.lockedUntil!)} minutes, or ask an admin to unlock the account.`,
-    };
+    return { error: generic };
   }
 
   const valid = await verifyPassword(password, user.passwordHash);
 
   if (!valid) {
-    const lock = shouldLock(user.failedLogins);
+    const counted = activeFailedLogins(user);
+    const lock = shouldLock(counted);
     await db.user.update({
       where: { id: user.id },
       data: {
-        failedLogins: { increment: 1 },
-        lockedUntil: lock ? lockoutUntil() : user.lockedUntil,
+        failedLogins: counted + 1,
+        lockedUntil: lock ? lockoutUntil() : counted === 0 ? null : user.lockedUntil,
       },
     });
     await audit(user.id, "login.failed", {
@@ -140,11 +138,6 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
       result: "failed",
       reason: lock ? "Wrong password — account now locked" : "Wrong password",
     });
-    if (lock) {
-      return {
-        error: `That is ${MAX_FAILED_LOGINS} failed attempts — the account is locked for 15 minutes.`,
-      };
-    }
     return { error: generic };
   }
 
@@ -153,7 +146,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() },
   });
 
-  clearRateLimit(`login:${ip}`);
+  // The per-connection limit is NOT cleared on success. Clearing it let an
+  // attacker with one working account reset the counter between guesses at
+  // other accounts.
 
   await createSession(user.id, await requestMeta());
   await audit(user.id, "login.success", { type: "user", id: user.id });
@@ -180,7 +175,7 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
   // Invite codes are 24 random bytes, so guessing one is not realistic — but
   // they are also the only door into the portal, and an unthrottled door is
   // worth throttling whatever the odds.
-  const limit = rateLimit(`code:${ip}`, RULES.code);
+  const limit = await rateLimitShared(`code:${ip}`, RULES.code);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   if (looksAutomated(formData)) {
@@ -214,26 +209,51 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
   const emailOk = emailSchema.safeParse(email);
   if (!emailOk.success) return { error: "This invite has an invalid email address on it." };
 
+  const existing = await db.user.findUnique({ where: { email } });
+  // An invite sets a FIRST password. It must never replace one: otherwise an
+  // old invite link that leaked (forwarded chat, screenshot) becomes a way to
+  // take over the account later. People with a password use Forgot password.
+  if (existing?.passwordHash) {
+    return { error: "That address already has an account. Sign in, or use Forgot password." };
+  }
+  if (existing && (existing.deletedAt || !existing.isActive)) {
+    return { error: "This account is suspended. Ask an admin." };
+  }
+
   const passwordHash = await hashPassword(password);
 
-  const existing = await db.user.findUnique({ where: { email } });
+  // Claim the invite first, inside the same transaction as the account write.
+  // Two browsers posting the same link at once both pass the checks above;
+  // the guarded updateMany lets the database pick one winner, and the loser's
+  // transaction writes nothing.
+  let user;
+  try {
+    user = await db.$transaction(async (tx) => {
+      const claimed = await tx.invite.updateMany({
+        where: { id: invite.id, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } },
+        data: { acceptedAt: new Date() },
+      });
+      if (claimed.count === 0) throw new Error("stale");
 
-  const user = existing
-    ? await db.user.update({
-        where: { id: existing.id },
-        data: {
-          passwordHash,
-          name: existing.name || name,
-          tier: invite.tier,
-          departmentId: invite.departmentId,
-          roleTitle: invite.roleTitle ?? existing.roleTitle,
-          isActive: true,
-          failedLogins: 0,
-          lockedUntil: null,
-          lastLoginAt: new Date(),
-        },
-      })
-    : await db.user.create({
+      if (existing) {
+        // Re-read inside the transaction: a password set a moment ago wins.
+        const updated = await tx.user.updateMany({
+          where: { id: existing.id, passwordHash: null },
+          data: {
+            passwordHash,
+            name: existing.name || name,
+            tier: invite.tier,
+            departmentId: invite.departmentId,
+            roleTitle: invite.roleTitle ?? existing.roleTitle,
+            failedLogins: 0,
+            lockedUntil: null,
+            lastLoginAt: new Date(),
+          },
+        });
+        if (updated.count === 0) throw new Error("stale");
+        return tx.user.findUniqueOrThrow({ where: { id: existing.id } });
+      }
+      return tx.user.create({
         data: {
           email,
           passwordHash,
@@ -244,18 +264,18 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
           lastLoginAt: new Date(),
         },
       });
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "stale") return { error: stale };
+    const code = (error as { code?: string }).code;
+    if (code === "P2002") return { error: "That address already has an account. Sign in, or use Forgot password." };
+    throw error;
+  }
 
-  // Claim the invite conditionally. Two browsers posting the same link at once
-  // would otherwise both pass the `acceptedAt` check above and both create a
-  // session; `updateMany` with the guard in the WHERE makes the database pick
-  // one winner.
-  const claimed = await db.invite.updateMany({
-    where: { id: invite.id, acceptedAt: null, revokedAt: null },
-    data: { acceptedAt: new Date() },
-  });
-  if (claimed.count === 0) return { error: stale };
+  // Any session that existed for a pre-created account belonged to nobody.
+  await revokeAllSessions(user.id);
 
-  clearRateLimit(`code:${ip}`);
+  await clearRateLimitShared(`code:${ip}`);
 
   await createSession(user.id, await requestMeta());
   await audit(user.id, "invite.accepted", { type: "user", id: user.id });
@@ -270,7 +290,7 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
 export async function usePasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
   const ip = await clientIp();
 
-  const limit = rateLimit(`code:${ip}`, RULES.code);
+  const limit = await rateLimitShared(`code:${ip}`, RULES.code);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   if (looksAutomated(formData)) {
@@ -287,7 +307,7 @@ export async function usePasswordReset(_prev: FormState, formData: FormData): Pr
   if (!pw.success) return { error: pw.error.issues[0].message };
 
   const stale = "This reset link is no longer valid. Ask an admin for a new one.";
-  const reset = await db.passwordReset.findUnique({ where: { code } });
+  const reset = code ? await db.passwordReset.findUnique({ where: { code: hashCode(code) } }) : null;
   if (!reset || reset.usedAt || reset.expiresAt.getTime() < Date.now()) {
     await audit(reset?.userId ?? null, "password.reset.failed", {
       result: "failed",
@@ -301,7 +321,14 @@ export async function usePasswordReset(_prev: FormState, formData: FormData): Pr
     });
     return { error: stale };
   }
-  if (!safeEqual(reset.code, code)) return { error: stale };
+  if (!safeEqual(reset.code, hashCode(code))) return { error: stale };
+
+  const target = await db.user.findUnique({
+    where: { id: reset.userId },
+    select: { isActive: true, deletedAt: true },
+  });
+  // A suspended account stays suspended: a reset link is not a way back in.
+  if (!target || target.deletedAt || !target.isActive) return { error: stale };
 
   // Burn the code before setting the password, and only proceed if this call
   // is the one that burned it. A reset link that two tabs can spend twice is a
@@ -321,12 +348,13 @@ export async function usePasswordReset(_prev: FormState, formData: FormData): Pr
 
   // A reset means the old password is untrusted; every existing session for
   // that account goes with it.
-  await db.session.updateMany({
-    where: { userId: reset.userId, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
+  await revokeAllSessions(reset.userId);
+  // Passkeys are kept: they are a separate credential the person registered
+  // on their own device, and a password reset does not mean they leaked. The
+  // email to the account says a reset happened, and passkeys can be removed
+  // from the profile page.
 
-  clearRateLimit(`code:${ip}`);
+  await clearRateLimitShared(`code:${ip}`);
 
   await createSession(reset.userId, await requestMeta());
   await audit(reset.userId, "password.reset.used", {
@@ -339,7 +367,7 @@ export async function usePasswordReset(_prev: FormState, formData: FormData): Pr
 }
 
 // ---------------------------------------------------------------------------
-// Change your own password (does not sign you out of this device).
+// Change your own password (keeps this device, signs out the others).
 // ---------------------------------------------------------------------------
 
 export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -381,7 +409,14 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
     data: { passwordHash: await hashPassword(next) },
   });
 
+  // Someone who knew the old password may have signed in elsewhere.
+  await revokeOtherSessions(viewer.id);
+
   clearRateLimit(`password:${viewer.id}`);
-  await audit(viewer.id, "password.changed", { type: "user", id: viewer.id });
-  return { ok: "Password changed." };
+  await audit(viewer.id, "password.changed", {
+    type: "user",
+    id: viewer.id,
+    detail: "Changed password; other devices were signed out.",
+  });
+  return { ok: "Password changed. Your other devices were signed out." };
 }

@@ -11,6 +11,7 @@ import { ALLOWED_EMAIL_DOMAIN, TIER_LABEL } from "@/lib/constants";
 import { joinLinkMessage, joinLinkStatus, usesLabel } from "@/lib/join-links";
 import { appOrigin } from "@/lib/request";
 import { formatDateLong } from "@/lib/dates";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Join link poster" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export const dynamic = "force-dynamic";
  * poster and not a screenshot of an admin panel.
  */
 export default async function JoinPosterPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   await requireTier("T3_ADMIN");
   const { id } = await params;
   const origin = await appOrigin();

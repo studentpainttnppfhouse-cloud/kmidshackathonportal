@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { assertCan, requireViewer, can, type Viewer } from "@/lib/authorize";
 import { urlSchema } from "@/lib/url";
+import { isCompetitionForm } from "@/lib/competition/server";
 import { RULES, rateLimit, retryMessage } from "@/lib/rate-limit";
 import {
   CHUNK_BYTES,
@@ -518,6 +519,9 @@ export async function deleteForm(id: string): Promise<void> {
     select: { departmentId: true, ownerId: true },
   });
   if (!f) return;
+  // A competition form is a live public registration. Deleting it took the
+  // registration page down with no way to restore it from the portal.
+  if (await isCompetitionForm(id)) return;
 
   assertCan(viewer, "delete", { kind: "form", ...f });
   await db.form.update({ where: { id }, data: { deletedAt: new Date() } });

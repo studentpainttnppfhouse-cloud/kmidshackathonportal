@@ -12,12 +12,14 @@ import { Avatar, EmptyState, PageHeader } from "@/components/ui";
 import { formatDateTime } from "@/lib/dates";
 import { redirect } from "next/navigation";
 import { isCompetitionForm } from "@/lib/competition/server";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Form responses" };
 export const dynamic = "force-dynamic";
 
 /** One table per form, Airtable style: a row per response, a column per field. */
 export default async function FormResponsesPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
   // Competition registrations are listed, with their statuses, on the form page.

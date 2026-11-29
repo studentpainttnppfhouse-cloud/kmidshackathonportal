@@ -5,11 +5,13 @@ import { canWebsite } from "@/lib/policy";
 import { listSiteImages, loadSiteState } from "@/lib/site/server";
 import { PageHeader } from "@/components/ui";
 import { SiteEditor } from "@/components/site/site-editor";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Website" };
 export const dynamic = "force-dynamic";
 
 export default async function WebsitePage() {
+  await guardPage();
   const viewer = await requireViewer();
   if (!canWebsite(viewer, "view")) notFound();
 

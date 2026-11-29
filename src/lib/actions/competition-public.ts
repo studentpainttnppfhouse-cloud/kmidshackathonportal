@@ -1,11 +1,12 @@
 "use server";
 
+import { after } from "next/server";
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { clientIp, looksAutomated, appOrigin } from "@/lib/request";
-import { rateLimit, retryMessage, RULES } from "@/lib/rate-limit";
+import { RULES, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { mailEnabled, sendMail } from "@/lib/mail";
 import {
@@ -106,7 +107,7 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
   const formId = String(formData.get("formId") ?? "");
   const ip = await clientIp();
 
-  const limit = rateLimit(`competition-register:${ip}`, PUBLIC_RULE);
+  const limit = await rateLimitShared(`competition-register:${ip}`, PUBLIC_RULE);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   if (looksAutomated(formData)) {
@@ -229,14 +230,25 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
         });
         return { error: fullMessage(cap) };
       }
-      if (!isUniqueClash(error)) throw error;
+      if (!isUniqueClash(error)) {
+        // Files stored for a team that was never created are deleted, not
+        // left in the database.
+        await discardTeamFiles(teamId);
+        throw error;
+      }
       // Either a double-click landed first (same idempotency key), or two
       // brand-new counters raced to be created. Look, then retry.
       const winner = await db.competitionTeam.findUnique({ where: { idempotencyKey } });
-      if (winner) return finishRegistration(winner, form.id, definition.receipt, false);
+      if (winner) {
+        await discardTeamFiles(teamId);
+        return finishRegistration(winner, form.id, definition.receipt, false);
+      }
     }
   }
-  if (!created) return { error: "We could not save that just now. Please try again in a moment." };
+  if (!created) {
+    await discardTeamFiles(teamId);
+    return { error: "We could not save that just now. Please try again in a moment." };
+  }
 
   await audit(null, "competition.registered", {
     type: "form",
@@ -311,7 +323,7 @@ export async function recoverTeamLink(
 ): Promise<{ ok?: string; error?: string }> {
   const formId = String(formData.get("formId") ?? "");
   const ip = await clientIp();
-  const limit = rateLimit(`competition-recover:${ip}`, RULES.recovery);
+  const limit = await rateLimitShared(`competition-recover:${ip}`, RULES.recovery);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
   if (looksAutomated(formData)) return { ok: SAME_ANSWER };
 
@@ -326,23 +338,33 @@ export async function recoverTeamLink(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!/^(internal|external)\d{2,6}$/.test(code) || email.length > 254) return { ok: SAME_ANSWER };
 
-  const team = await db.competitionTeam.findFirst({
-    where: { workflowId: loaded.workflow.id, teamCode: code },
-  });
-  if (team && team.representativeEmail === email) {
+  // Per team, as well as per connection: each match replaces the team's link,
+  // so this stops someone who knows a team code and email from cutting the
+  // team off over and over.
+  const perTeam = await rateLimitShared(`competition-recover-team:${loaded.workflow.id}:${code}`, RULES.recovery);
+  if (!perTeam.ok) return { ok: SAME_ANSWER };
+
+  const origin = await appOrigin();
+  const formIdForLink = loaded.form.id;
+  const workflowId = loaded.workflow.id;
+  // The lookup, the new link and the email all happen after the answer is
+  // sent, so the response takes the same time whether or not anything matched.
+  after(async () => {
+    const team = await db.competitionTeam.findFirst({ where: { workflowId, teamCode: code } });
+    if (!team || team.representativeEmail !== email) return;
     const token = newContinuationToken();
     await db.competitionTeam.update({
       where: { id: team.id },
       data: { continuationHash: hashToken(token), continuationIssuedAt: new Date() },
     });
-    const url = `${await appOrigin()}${continuationPath(loaded.form.id, token)}`;
+    const url = `${origin}${continuationPath(formIdForLink, token)}`;
     await emailLink(team.representativeEmail, team.teamCode, team.teamName, url);
     await audit(null, "competition.link.reissued", {
       type: "form",
-      id: loaded.form.id,
+      id: formIdForLink,
       detail: `New team link emailed for ${team.teamCode} (the old one no longer works)`,
     });
-  }
+  });
   return { ok: SAME_ANSWER };
 }
 
@@ -363,7 +385,7 @@ export async function submitFinalistConfirmation(_prev: StageState, formData: Fo
 
 async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageState> {
   const ip = await clientIp();
-  const limit = rateLimit(`competition-stage:${ip}`, PUBLIC_RULE);
+  const limit = await rateLimitShared(`competition-stage:${ip}`, PUBLIC_RULE);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
   if (looksAutomated(formData)) return { error: "That did not go through. Please reload the page and try again." };
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getViewer } from "@/lib/session";
+import { canSeePage } from "@/lib/policy";
 import { audit } from "@/lib/audit";
 import { PdfBuilder } from "@/lib/export/pdf";
 import { RULES, rateLimit } from "@/lib/rate-limit";
@@ -23,6 +24,9 @@ export const runtime = "nodejs";
 export async function GET(): Promise<NextResponse> {
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  // Route handlers do not pass through the page guard, so the page grid is
+  // checked here too.
+  if (!canSeePage(viewer, "brand")) return NextResponse.json({ error: "Not available." }, { status: 404 });
 
   const limit = rateLimit(`export:${viewer.id}`, RULES.search);
   if (!limit.ok) {

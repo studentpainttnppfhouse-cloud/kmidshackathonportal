@@ -1,6 +1,6 @@
 import "server-only";
 import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
   ALLOWED_EMAIL_DOMAIN,
@@ -39,7 +39,11 @@ export const usernameSchema = z
 export const passwordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`)
-  .max(200, "That password is too long.");
+  .max(200, "That password is too long.")
+  // bcrypt only reads the first 72 bytes. A longer password would silently
+  // match anything that shares those 72 bytes, so it is refused instead.
+  // Thai letters take 3 bytes each, so this is about 24 Thai characters.
+  .refine((value) => Buffer.byteLength(value, "utf8") <= 72, "That password is too long. Use 72 bytes or fewer (about 70 English or 24 Thai characters).");
 
 /**
  * bcrypt at cost 12 rather than argon2id.
@@ -61,6 +65,26 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
 /** URL-safe one-time code for invites and password resets. */
 export function generateCode(): string {
   return randomBytes(24).toString("base64url");
+}
+
+/**
+ * Codes that act like passwords (reset links) are stored as their SHA-256
+ * hash, the same way session tokens are. A database leak then does not hand
+ * out working reset links.
+ */
+export function hashCode(code: string): string {
+  return createHash("sha256").update(code).digest("hex");
+}
+
+/**
+ * Failed attempts that still count. Once a lockout has run out the counter
+ * starts again; without this, one more miss after the lock ends locks the
+ * account again straight away, so an attacker could keep the owner out
+ * forever with one guess every 15 minutes.
+ */
+export function activeFailedLogins(user: { failedLogins: number; lockedUntil: Date | null }): number {
+  if (user.lockedUntil !== null && user.lockedUntil.getTime() <= Date.now()) return 0;
+  return user.failedLogins;
 }
 
 export function lockoutUntil(): Date {

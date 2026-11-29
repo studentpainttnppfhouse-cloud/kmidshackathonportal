@@ -6,6 +6,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { AssetsSection } from "./assets";
 import { FontsSection, LogosSection, PaletteSection } from "./kit";
 import { LastUpdated, PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Brand kit" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function BrandPage({
 }: {
   searchParams: Promise<{ q?: string; dept?: string; tag?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { q, dept, tag } = await searchParams;
 

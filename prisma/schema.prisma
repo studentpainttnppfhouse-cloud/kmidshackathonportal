@@ -1486,3 +1486,15 @@ model SitePage {
 
   @@map("site_pages")
 }
+
+/// Shared rate-limit counters for the public endpoints (sign-in, codes,
+/// recovery, registration). Kept in the database so the limit holds across
+/// every server instance, not per process. Rows expire on their own.
+model RateLimitHit {
+  key       String   @id @db.VarChar(191)
+  hits      Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}

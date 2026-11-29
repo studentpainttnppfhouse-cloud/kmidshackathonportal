@@ -34,7 +34,9 @@ export function PasskeyManager() {
     setBusy(true);
     setMessage(null);
     try {
-      const options = await (await fetch("/api/passkeys/register", { cache: "no-store" })).json();
+      const optionsRes = await fetch("/api/passkeys/register", { cache: "no-store" });
+      const options = await optionsRes.json();
+      if (!optionsRes.ok) throw new Error((options as { error?: string }).error ?? "That passkey could not be saved.");
       const attestation = await startRegistration({ optionsJSON: options });
       const res = await fetch("/api/passkeys/register", {
         method: "POST",
