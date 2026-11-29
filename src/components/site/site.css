@@ -2,24 +2,62 @@
  * The public event website. Everything lives under .kh-site so nothing here
  * can leak into the staff portal, and nothing in the portal can reach in.
  *
- * Format: clean pink and white medical. White and blush sections only, one
- * geometric sans (Poppins) with heavy display weights, thin dividers, 8 to 16px
- * corners, no heavy shadows and no dark gradients.
+ * Format: the event poster palette. Navy and cream sections alternate below
+ * the hero (navy first), with a faint blueprint grid on the navy sections.
+ * Cards separate from their background by colour value only (no shadows).
+ * One geometric sans (Poppins), 600 to 700 weights, pill buttons and tags.
+ *
+ * Tones: the root tokens are the navy tone (used by the nav, the hero, the
+ * footer and every even section). Odd sections after the hero switch to the
+ * cream tone by overriding the same semantic tokens on their wrapper.
  */
 
 .kh-site {
-  --kh-pink: #ec4899;
-  --kh-pink-strong: #ec4899;
-  --kh-pink-deep: #db2777; /* button fill: white text reaches 4.6:1 */
-  --kh-link: #be185d;
-  --kh-pale: #fdf2f8;
-  --kh-pale-2: #fce7f3;
-  --kh-mint: #2dd4bf;
-  --kh-ink: #1f2937;
-  --kh-black: #1f2937;
-  --kh-muted: #4b5563;
-  --kh-slate: #94a3b8; /* dividers and decoration only, too light for text */
-  --kh-line: #f3d5e4;
+  /* raw palette */
+  --kh-navy: #1f2a4f; /* main dark canvas */
+  --kh-navy-2: #18213f; /* alternate dark, footer */
+  --kh-grid: rgba(255, 255, 255, 0.06); /* blueprint grid line */
+  --kh-pink: #e0457b; /* accent, large text and decoration */
+  --kh-pink-floor: #e8568f;
+  --kh-pink-soft: #f7c6d6;
+  --kh-pink-btn: #c2346a; /* button fill: white text 5.3:1 */
+  --kh-pink-btn-hover: #a82a58; /* white text 6.7:1 */
+  --kh-cream: #efe6d2;
+  --kh-cream-2: #f6f0e2;
+  --kh-ink-dark: #1b2340;
+  --kh-white: #ffffff;
+  --kh-muted-navy: #c8cde0; /* body text on navy, 8.8:1 */
+  --kh-muted-cream: #4a5068; /* body text on cream, 6.4:1 */
+  --kh-teal: #1aa39a; /* small accents only */
+  --kh-gold: #c9a64a; /* small accents only */
+
+  /* semantic tokens, navy tone */
+  --kh-bg: var(--kh-navy);
+  --kh-surface: var(--kh-navy-2);
+  --kh-text: var(--kh-white);
+  --kh-heading: var(--kh-white);
+  --kh-muted: var(--kh-muted-navy);
+  --kh-link: var(--kh-pink-soft); /* 9.3:1 on navy */
+  --kh-line: rgba(255, 255, 255, 0.16);
+  --kh-focus: var(--kh-pink-soft);
+  --kh-code-bg: rgba(255, 255, 255, 0.1);
+  --kh-card: var(--kh-cream); /* cards on navy sections are cream */
+  --kh-card-text: var(--kh-ink-dark);
+  --kh-card-muted: var(--kh-muted-cream);
+  --kh-card-link: #b02a5e; /* 5.1:1 on cream */
+  --kh-pill: var(--kh-pink-btn);
+  --kh-pill-hover: var(--kh-pink-btn-hover);
+  --kh-ghost: var(--kh-white);
+  --kh-ghost-hover: rgba(255, 255, 255, 0.12);
+
+  /* legacy aliases, kept so the hero and countdown keep resolving */
+  --kh-ink: var(--kh-white);
+  --kh-pale: var(--kh-navy-2);
+  --kh-pale-2: #2b3762;
+  --kh-pink-strong: var(--kh-pink);
+  --kh-pink-deep: var(--kh-pink-btn);
+  --kh-mint: var(--kh-teal);
+
   --kh-display: Poppins, Inter, ui-sans-serif, system-ui, sans-serif;
   --kh-ui: Poppins, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -28,11 +66,11 @@
   max-width: 100vw;
   overflow-x: clip;
   margin-bottom: -4.5rem;
-  background: #fff;
-  color: var(--kh-ink);
+  background: var(--kh-bg);
+  color: var(--kh-text);
   font-family: var(--kh-ui);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   text-align: left;
@@ -56,7 +94,7 @@
 }
 
 .kh-site :focus-visible {
-  outline: 2px solid var(--kh-pink-strong);
+  outline: 2px solid var(--kh-focus);
   outline-offset: 3px;
 }
 
@@ -65,15 +103,59 @@
   left: 16px;
   top: -64px;
   z-index: 100;
-  background: #fff;
-  color: var(--kh-link);
-  border: 1px solid var(--kh-line);
-  padding: 8px 16px;
-  border-radius: 8px;
+  background: var(--kh-cream);
+  color: var(--kh-ink-dark);
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 40px;
   font-size: 14px;
+  font-weight: 600;
 }
 .kh-site .kh-skip:focus {
   top: 16px;
+}
+
+/* ------------------------------------------------------------ section tone */
+
+/* Every wrapper after the hero is navy with a blueprint grid by default. */
+.kh-site main > div:not(:first-child) {
+  background-color: var(--kh-bg);
+  background-image:
+    repeating-linear-gradient(0deg, var(--kh-grid) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, var(--kh-grid) 0 1px, transparent 1px 48px);
+}
+.kh-site main > div:not(:first-child) > section {
+  background: transparent;
+  color: var(--kh-text);
+}
+
+/* The hero is the first wrapper in main. After it, the 2nd, 4th, 6th... are
+   navy and the 3rd, 5th, 7th... are cream, so the page runs navy, cream,
+   navy, cream from the stats band down. */
+.kh-site main > div:nth-child(odd):not(:first-child) {
+  --kh-bg: var(--kh-cream);
+  --kh-surface: var(--kh-cream-2);
+  --kh-text: var(--kh-ink-dark);
+  --kh-heading: var(--kh-ink-dark);
+  --kh-muted: var(--kh-muted-cream);
+  --kh-link: #b02a5e; /* 5.1:1 on cream */
+  --kh-line: rgba(27, 35, 64, 0.18);
+  --kh-focus: #b02a5e;
+  --kh-code-bg: rgba(27, 35, 64, 0.08);
+  --kh-card: var(--kh-navy);
+  --kh-card-text: var(--kh-white);
+  --kh-card-muted: var(--kh-muted-navy);
+  --kh-card-link: var(--kh-pink-soft);
+  --kh-pill: var(--kh-pink-btn);
+  --kh-pill-hover: var(--kh-pink-btn-hover);
+  --kh-ghost: var(--kh-ink-dark);
+  --kh-ghost-hover: rgba(27, 35, 64, 0.08);
+  --kh-ink: var(--kh-ink-dark);
+  --kh-pale: var(--kh-cream-2);
+  --kh-pale-2: var(--kh-cream);
+
+  background-color: var(--kh-bg);
+  background-image: none;
 }
 
 /* ------------------------------------------------------------------ layout */
@@ -91,40 +173,23 @@
 
 .kh-section {
   position: relative;
-  padding: 64px 0;
-  scroll-margin-top: 0;
+  padding: 72px 0;
+  scroll-margin-top: 64px;
 }
 @media (min-width: 768px) {
-  .kh-section {
-    padding: 112px 0;
-  }
   .kh-wrap {
     padding-left: 24px;
     padding-right: 24px;
   }
-}
-@media (min-width: 1200px) {
-  .kh-section {
-    padding: 144px 0;
-  }
-}
-
-.kh-light {
-  background: #fff;
-  color: var(--kh-ink);
-}
-.kh-pale {
-  background: var(--kh-pale);
-  color: var(--kh-ink);
 }
 
 /* -------------------------------------------------------------------- type */
 
 .kh-display {
   font-family: var(--kh-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
   margin: 0;
   overflow-wrap: anywhere;
   word-break: normal;
@@ -132,15 +197,15 @@
 
 .kh-h2 {
   font-size: clamp(32px, 6vw, 56px);
-  color: var(--kh-link);
+  color: var(--kh-heading);
 }
 
 .kh-eyebrow {
   display: inline-block;
   margin: 0 0 24px;
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--kh-link);
 }
@@ -160,7 +225,7 @@
 .kh-prose {
   max-width: 62ch;
   font-size: 16px;
-  color: var(--kh-ink);
+  color: var(--kh-text);
 }
 @media (min-width: 768px) {
   .kh-prose {
@@ -178,8 +243,9 @@
 .kh-prose h3 {
   font-family: var(--kh-display);
   font-weight: 700;
-  color: var(--kh-link);
-  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--kh-heading);
+  line-height: 1.2;
   margin: 24px 0 12px;
 }
 .kh-prose a {
@@ -188,12 +254,12 @@
   text-underline-offset: 3px;
 }
 .kh-prose blockquote {
-  border-left: 3px solid var(--kh-pink-strong);
+  border-left: 3px solid var(--kh-pink);
   padding-left: 16px;
   color: var(--kh-muted);
 }
 .kh-prose code {
-  background: var(--kh-pale-2);
+  background: var(--kh-code-bg);
   border-radius: 6px;
   padding: 1px 6px;
   font-size: 0.9em;
@@ -209,31 +275,33 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
-  border: 1px solid var(--kh-pink-deep);
-  border-radius: 10px;
-  background: var(--kh-pink-deep);
-  color: #fff;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid var(--kh-pill);
+  border-radius: 40px;
+  background: var(--kh-pill);
+  color: var(--kh-white);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .kh-site .kh-pill:hover {
-  background: var(--kh-link);
-  border-color: var(--kh-link);
+  background: var(--kh-pill-hover);
+  border-color: var(--kh-pill-hover);
 }
 .kh-site .kh-pill--ghost {
-  background: #fff;
-  color: var(--kh-link);
-  border-color: var(--kh-pink-deep);
+  background: transparent;
+  color: var(--kh-ghost);
+  border-color: var(--kh-ghost);
 }
 .kh-site .kh-pill--ghost:hover {
-  background: var(--kh-pale-2);
-  color: var(--kh-link);
+  background: var(--kh-ghost-hover);
+  border-color: var(--kh-ghost);
+  color: var(--kh-ghost);
 }
 
 .kh-actions {
@@ -245,17 +313,17 @@
 
 .kh-tag {
   display: inline-block;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--kh-pale-2);
-  color: var(--kh-link);
+  padding: 4px 12px;
+  border-radius: 40px;
+  background: var(--kh-gold);
+  color: var(--kh-ink-dark);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 }
 .kh-tag--mint {
-  background: rgba(45, 212, 191, 0.16);
-  color: #0f766e;
+  background: var(--kh-teal);
+  color: var(--kh-ink-dark);
 }
 
 /* --------------------------------------------------------------------- nav */
@@ -266,13 +334,18 @@
   z-index: 50;
   background: transparent;
   border-bottom: 1px solid transparent;
-  color: var(--kh-ink);
+  color: var(--kh-white);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .kh-nav[data-solid="true"],
 .kh-nav[data-open="true"] {
-  background: #fff;
-  border-bottom-color: var(--kh-line);
+  background: rgba(31, 42, 79, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.kh-nav .kh-wrap {
+  max-width: 1200px;
 }
 .kh-nav-bar {
   display: flex;
@@ -282,12 +355,12 @@
   min-height: 64px;
 }
 .kh-wordmark {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   line-height: 1;
-  color: var(--kh-link);
+  color: var(--kh-white);
 }
 .kh-nav-links {
   display: none;
@@ -301,10 +374,10 @@
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  color: var(--kh-ink);
+  color: var(--kh-white);
 }
 .kh-nav-links a:hover {
-  color: var(--kh-link);
+  color: var(--kh-pink-soft);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -313,22 +386,26 @@
   align-items: center;
   gap: 8px;
 }
+.kh-nav .kh-pill {
+  padding: 10px 18px;
+}
 .kh-staff {
   display: none;
   align-items: center;
-  padding: 9px 16px;
-  border: 1px solid var(--kh-pink-deep);
-  border-radius: 10px;
-  background: #fff;
-  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--kh-white);
+  border-radius: 40px;
+  background: transparent;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  color: var(--kh-link);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--kh-white);
+  transition: background-color 0.15s ease;
 }
 .kh-staff:hover {
-  background: var(--kh-pale-2);
+  background: var(--kh-ghost-hover);
 }
 @media (min-width: 640px) {
   .kh-staff {
@@ -341,10 +418,10 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--kh-line);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--kh-link);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 40px;
+  background: transparent;
+  color: var(--kh-white);
   cursor: pointer;
 }
 .kh-mobile-menu {
@@ -362,10 +439,10 @@
 .kh-mobile-menu a {
   display: block;
   padding: 12px 0;
-  border-top: 1px solid var(--kh-line);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 16px;
   text-decoration: none;
-  color: var(--kh-ink);
+  color: var(--kh-white);
 }
 @media (min-width: 960px) {
   .kh-nav-links {
@@ -430,8 +507,8 @@
 .kh-fact dt {
   margin: 0 0 4px;
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--kh-link);
 }
@@ -468,12 +545,12 @@
   justify-content: center;
   width: 100%;
   padding: 16px;
-  border: 2px dashed rgba(190, 24, 93, 0.4);
-  border-radius: 14px;
+  border: 2px dashed rgba(224, 69, 123, 0.55);
+  border-radius: 12px;
   background: var(--kh-pale);
   color: var(--kh-link);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -481,7 +558,7 @@
 /* ------------------------------------------------------------------- stats */
 
 .kh-stats-band {
-  padding: 48px 0;
+  padding: 72px 0;
   border-top: 1px solid var(--kh-line);
   border-bottom: 1px solid var(--kh-line);
 }
@@ -497,18 +574,15 @@
   .kh-stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .kh-stats-band {
-    padding: 72px 0;
-  }
 }
 .kh-stat-value {
   display: block;
   font-family: var(--kh-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(32px, 5vw, 56px);
   line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--kh-link);
+  letter-spacing: 0.01em;
+  color: var(--kh-heading);
   overflow-wrap: anywhere;
 }
 .kh-stat-label {
@@ -535,9 +609,11 @@
 .kh-rules-link {
   display: inline-block;
   margin-top: 24px;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--kh-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ------------------------------------------------------------------- cards */
@@ -563,37 +639,40 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  padding: 32px;
   border-radius: 12px;
-  background: #fff;
-  border: 1px solid var(--kh-line);
+  background: var(--kh-card);
+  color: var(--kh-card-text);
   min-width: 0;
-}
-.kh-pale .kh-card {
-  background: #fff;
-}
-.kh-light .kh-card {
-  background: var(--kh-pale);
 }
 .kh-card h3 {
   margin: 0;
   font-family: var(--kh-display);
   font-weight: 700;
   font-size: 20px;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--kh-link);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--kh-card-text);
   overflow-wrap: anywhere;
 }
 .kh-card p {
   margin: 0;
-  font-size: 14px;
-  color: var(--kh-muted);
+  font-size: 16px;
+  color: var(--kh-card-muted);
 }
 .kh-value {
   font-size: 14px;
   font-weight: 600;
-  color: var(--kh-link);
+  color: var(--kh-card-link);
+}
+/* Small gold and teal top borders on the card grids. */
+.kh-grid > li.kh-card,
+.kh-steps > li.kh-card {
+  border-top: 4px solid var(--kh-gold);
+}
+.kh-grid > li.kh-card:nth-child(3n + 2),
+.kh-steps > li.kh-card:nth-child(2n) {
+  border-top-color: var(--kh-teal);
 }
 
 /* ------------------------------------------------------------------ tracks */
@@ -609,20 +688,19 @@
   }
 }
 .kh-track {
-  padding: 24px;
   gap: 16px;
 }
 .kh-track h3 {
   font-size: clamp(28px, 4vw, 40px);
-  font-weight: 800;
-  line-height: 1.1;
+  font-weight: 700;
+  line-height: 1.15;
 }
 .kh-track-price {
   font-family: var(--kh-display);
   font-weight: 700;
   font-size: 22px;
-  line-height: 1.2;
-  color: var(--kh-link);
+  line-height: 1.25;
+  color: var(--kh-card-link);
 }
 .kh-points {
   margin: 0;
@@ -634,8 +712,8 @@
 .kh-points li {
   position: relative;
   padding-left: 20px;
-  font-size: 14px;
-  color: var(--kh-ink);
+  font-size: 16px;
+  color: var(--kh-card-text);
 }
 .kh-points li::before {
   content: "";
@@ -645,7 +723,7 @@
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: var(--kh-pink-strong);
+  background: var(--kh-pink);
 }
 .kh-track .kh-actions {
   margin-top: auto;
@@ -661,10 +739,21 @@
   border-top: 1px solid var(--kh-line);
 }
 .kh-t-item {
+  position: relative;
   display: grid;
   gap: 8px;
-  padding: 24px 0;
+  padding: 32px 0 32px 32px;
   border-bottom: 1px solid var(--kh-line);
+}
+.kh-t-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--kh-gold);
 }
 @media (min-width: 800px) {
   .kh-t-item {
@@ -677,19 +766,19 @@
   font-weight: 700;
   font-size: clamp(20px, 3vw, 28px);
   line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--kh-link);
+  letter-spacing: 0.01em;
+  color: var(--kh-heading);
   overflow-wrap: anywhere;
 }
 .kh-t-title {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 600;
-  color: var(--kh-ink);
+  color: var(--kh-text);
 }
 .kh-t-body {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--kh-muted);
 }
 
@@ -711,18 +800,18 @@
 .kh-step {
   counter-increment: kh-step;
   position: relative;
-  padding-top: 64px;
+  padding-top: 96px;
 }
 .kh-step::before {
   content: counter(kh-step, decimal-leading-zero);
   position: absolute;
-  top: 20px;
-  left: 20px;
+  top: 28px;
+  left: 32px;
   font-family: var(--kh-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 32px;
   line-height: 1;
-  color: var(--kh-pink-deep);
+  color: var(--kh-card-link);
 }
 
 /* --------------------------------------------------------------------- FAQ */
@@ -741,8 +830,8 @@
   gap: 16px;
   padding: 20px 0;
   font-size: 18px;
-  font-weight: 500;
-  color: var(--kh-ink);
+  font-weight: 600;
+  color: var(--kh-text);
   cursor: pointer;
   list-style: none;
 }
@@ -755,11 +844,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
-  background: var(--kh-pale-2);
-  color: var(--kh-link);
+  background: var(--kh-pill);
+  color: var(--kh-white);
   font-size: 20px;
   line-height: 1;
 }
@@ -786,11 +875,20 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.kh-logos > li {
+  min-width: 0;
+  padding: 32px 16px;
+  border-radius: 12px;
+  background: var(--kh-card);
+  color: var(--kh-card-text);
+  text-align: center;
+}
 .kh-logo-name {
   display: block;
   margin-top: 8px;
-  font-size: 12px;
-  color: var(--kh-muted);
+  font-size: 14px;
+  color: var(--kh-card-muted);
+  overflow-wrap: anywhere;
 }
 
 /* ----------------------------------------------------------------- contact */
@@ -804,12 +902,15 @@
 }
 .kh-mail-list a {
   color: var(--kh-link);
+  font-size: 18px;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 .kh-mail-list span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--kh-muted);
 }
 .kh-contact-media {
@@ -820,7 +921,7 @@
 
 .kh-footer {
   padding: 48px 0 calc(48px + 4.5rem);
-  background: var(--kh-pale);
+  background: var(--kh-surface);
   border-top: 1px solid var(--kh-line);
   color: var(--kh-muted);
   font-size: 14px;
@@ -842,7 +943,7 @@
 .kh-footer a {
   text-decoration: none;
   color: var(--kh-link);
-  font-weight: 500;
+  font-weight: 600;
 }
 .kh-footer a:hover {
   text-decoration: underline;
@@ -851,27 +952,28 @@
 
 /* --------------------------------------------------------- countdown, ECG */
 
+/* The countdown is a cream card, so its text uses fixed cream-safe colours. */
 .kh-countdown {
   max-width: 640px;
   margin: 32px 0 0;
   padding: 20px;
-  border: 1px solid var(--kh-line);
+  border: 0;
   border-radius: 16px;
-  background: #fff;
+  background: var(--kh-cream);
 }
 .kh-countdown-label {
   margin: 0;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--kh-link);
+  color: #b02a5e;
 }
 .kh-countdown-date {
   margin: 4px 0 0;
   font-size: 16px;
   font-weight: 500;
-  color: var(--kh-ink);
+  color: var(--kh-ink-dark);
 }
 .kh-countdown-grid {
   display: grid;
@@ -885,16 +987,16 @@
 .kh-countdown-grid li {
   padding: 12px 4px;
   border-radius: 12px;
-  background: var(--kh-pale);
+  background: var(--kh-cream-2);
   min-width: 0;
 }
 .kh-countdown-num {
   display: block;
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(24px, 6vw, 40px);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: var(--kh-link);
+  color: #b02a5e;
 }
 .kh-countdown-unit {
   display: block;
@@ -903,7 +1005,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--kh-muted);
+  color: var(--kh-muted-cream);
 }
 .kh-countdown[data-open="true"] .kh-actions {
   margin-top: 16px;
@@ -913,8 +1015,8 @@
   width: 100%;
   height: 24px;
   margin: 40px 0 0;
-  color: var(--kh-pink-strong);
-  opacity: 0.7;
+  color: var(--kh-pink);
+  opacity: 0.8;
 }
 
 /* ------------------------------------------------------------ coming soon */
@@ -931,10 +1033,10 @@
   left: 16px;
   bottom: 16px;
   z-index: 60;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--kh-mint);
-  color: var(--kh-ink);
+  padding: 4px 12px;
+  border-radius: 40px;
+  background: var(--kh-teal);
+  color: var(--kh-ink-dark);
   font-size: 12px;
   font-weight: 600;
 }
