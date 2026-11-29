@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
+  Box3,
   BoxGeometry,
+  ExtrudeGeometry,
+  Shape,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -262,7 +265,7 @@ class Screen {
     } else {
       paintContent(this.sctx, w, h, c, t, f, img);
       const seed = Math.floor(t * 24);
-      const dx = (6 + 30 * glitch) * (hash(seed) - 0.5) * 2;
+      const dx = (3 + 15 * glitch) * (hash(seed) - 0.5) * 2;
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(this.scratch, 0, 0);
@@ -281,7 +284,7 @@ class Screen {
       for (let i = 0; i < bands; i++) {
         const y = hash(seed * 7 + i) * h;
         const bh = h * (0.02 + hash(seed * 3 + i) * 0.08);
-        const off = (hash(seed * 11 + i) - 0.5) * w * 0.25 * glitch;
+        const off = (hash(seed * 11 + i) - 0.5) * w * 0.12 * glitch;
         ctx.drawImage(this.scratch, 0, y, w, bh, off, y, w, bh);
       }
       ctx.fillStyle = `rgba(255,255,255,${0.12 * glitch})`;
@@ -823,6 +826,14 @@ function buildFloaters(count: number, glowTex: Texture, ecgTex: Texture) {
   const tones = ["#34457f", "#4a3f78", "#2c5079", "#563f70"];
   const capMats = tones.map((c) => new MeshStandardMaterial({ color: c, roughness: 0.5, emissive: new Color(c), emissiveIntensity: 0.15 }));
   const plusMats = ["#33467e", "#2d4f78", "#4c3f74"].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.6, emissive: new Color(c), emissiveIntensity: 0.18 }));
+  const hs = new Shape();
+  hs.moveTo(0, -0.12);
+  hs.bezierCurveTo(-0.2, 0.0, -0.14, 0.16, 0, 0.07);
+  hs.bezierCurveTo(0.14, 0.16, 0.2, 0.0, 0, -0.12);
+  const heartGeo = new ExtrudeGeometry(hs, { depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 });
+  heartGeo.center();
+  heartGeo.scale(1.3, 1.3, 1.3);
+  const heartMat = new MeshStandardMaterial({ color: "#6a3f78", roughness: 0.5, emissive: new Color("#6a3f78"), emissiveIntensity: 0.15 });
   const ecgMat = new MeshBasicMaterial({ map: ecgTex, transparent: true, opacity: 0.22, depthWrite: false, color: new Color("#9fc8ff") });
 
   const place = (i: number) => {
@@ -833,7 +844,7 @@ function buildFloaters(count: number, glowTex: Texture, ecgTex: Texture) {
     return new Vector3(x, y, z);
   };
   for (let i = 0; i < count; i++) {
-    const kind = i % 5;
+    const kind = i % 7;
     let obj: Object3D;
     if (kind <= 1) {
       // Two-tone capsule.
@@ -852,9 +863,28 @@ function buildFloaters(count: number, glowTex: Texture, ecgTex: Texture) {
       h2.rotation.z = Math.PI / 2;
       plus.add(h1, h2);
       obj = plus;
-    } else {
+    } else if (kind === 4) {
       const line = new Mesh(new PlaneGeometry(1.4, 0.35), ecgMat);
       obj = line;
+    } else if (kind === 5) {
+      // Heart with an ECG trace across it.
+      const heart = new Group();
+      heart.add(new Mesh(heartGeo, heartMat));
+      const trace = new Mesh(new PlaneGeometry(0.7, 0.18), ecgMat);
+      trace.position.z = 0.06;
+      heart.add(trace);
+      obj = heart;
+    } else {
+      // Simple stethoscope: ear tube arc, hose and chest piece.
+      const st = new Group();
+      const arc = new Mesh(new TorusGeometry(0.16, 0.014, 8, 24, Math.PI), plusMats[1]);
+      arc.rotation.z = Math.PI;
+      const hose = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.16, 0), new Vector3(0.05, -0.32, 0), new Vector3(0.2, -0.38, 0), new Vector3(0.26, -0.26, 0)]), 20, 0.014, 6), plusMats[1]);
+      const bell = new Mesh(new CylinderGeometry(0.06, 0.06, 0.03, 16), capMats[0]);
+      bell.rotation.x = Math.PI / 2;
+      bell.position.set(0.26, -0.24, 0);
+      st.add(arc, hose, bell);
+      obj = st;
     }
     const base = place(i);
     obj.position.copy(base);
@@ -975,14 +1005,17 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     floor.receiveShadow = true;
     scene.add(floor);
 
+    // Everything on the floor sits in one rig, turned for a three-quarter view like the poster.
+    const rig = new Group();
+    scene.add(rig);
     const cabinet = buildCabinet(m, S, fonts, glow, leds, redraws, lite);
     cabinet.position.set(-1.05, 0, 0);
-    scene.add(cabinet);
+    rig.add(cabinet);
     const desk = buildDesk(m, S, glow, leds, lite);
     desk.position.set(1.42, 0, 0.75);
-    desk.rotation.y = -0.18;
+    desk.rotation.y = 0.05;
     desk.scale.setScalar(0.88);
-    scene.add(desk);
+    rig.add(desk);
 
     // Cable from the right module down to the floor and into the desk, with connectors.
     const curve = new CatmullRomCurve3([
@@ -996,7 +1029,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     ]);
     const cable = new Mesh(new TubeGeometry(curve, 80, 0.026, 12, false), m.pinkDeep);
     cable.castShadow = true;
-    scene.add(cable);
+    rig.add(cable);
     for (const [u, flip] of [
       [0, -1],
       [1, 1],
@@ -1007,7 +1040,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
       c.position.copy(p).addScaledVector(tng, 0.03);
       c.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), tng.normalize());
       c.castShadow = true;
-      scene.add(c);
+      rig.add(c);
     }
 
     // Soft contact shadows under each machine.
@@ -1020,7 +1053,17 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     blobB.rotation.x = -Math.PI / 2;
     blobB.scale.set(1.6, 1.2, 1);
     blobB.position.set(1.42, 0.004, 0.75);
-    scene.add(blobA, blobB);
+    rig.add(blobA, blobB);
+    const RIG_YAW = 0.48;
+    rig.rotation.y = RIG_YAW;
+    rig.updateMatrixWorld(true);
+    // Centre the rotated group on the world origin.
+    const rigBox = new Box3().setFromObject(cabinet).union(new Box3().setFromObject(desk));
+    const rigCentre = rigBox.getCenter(new Vector3());
+    rig.position.x -= rigCentre.x;
+    rig.position.z -= rigCentre.z;
+    rig.updateMatrixWorld(true);
+    key.shadow.camera.updateProjectionMatrix();
 
     const floaters = buildFloaters(lite ? 18 : 34, glow.blue, ecgTexture());
     scene.add(floaters.group);
@@ -1032,7 +1075,10 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     let aspect = 1;
     let wide = true;
     const shots: Shot[] = [];
-    const MID_SCREEN = new Vector3(-1.05, 1.76, 0.52);
+    const MID_SCREEN = rig.localToWorld(new Vector3(-1.05, 1.76, 0.52));
+    const SCREENS_ROW = rig.localToWorld(new Vector3(-1.05, 1.72, 0.5));
+    const NORMAL = new Vector3(Math.sin(RIG_YAW), 0, Math.cos(RIG_YAW));
+    const CENTRE = new Vector3(0, 1.25, 0);
 
     const fit = (w: number, h: number, fov: number) => {
       const t = Math.tan((fov / 2) * (Math.PI / 180));
@@ -1047,18 +1093,21 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     const computeShots = () => {
       wide = aspect >= 0.9;
       shots.length = 0;
+      // The opening shot looks straight down the room (no yaw, no roll) at the group centre, so the
+      // floor edge stays level; the three-quarter view comes from the turned rig.
+      const towardScreens = NORMAL.clone().multiplyScalar(0.75).add(new Vector3(0, 0.12, 0.25));
       if (wide) {
-        // 0: the poster composition, 3/4 view from the left and above. The title takes the top third,
-        // so the frame is taller than the machines and the look point is raised.
-        shots.push(shot(new Vector3(-0.2, 1.35, 0.3), new Vector3(-0.34, 0.28, 1), 7.0, 6.0, 28, 0.95));
+        // 0: the poster composition. The title takes the top third, so the look point is raised.
+        shots.push(shot(CENTRE, new Vector3(0, 0.38, 1), 6.6, 6.0, 28, 1.2));
         // 1: the three screens, all readable.
-        shots.push(shot(new Vector3(-0.95, 1.7, 0.5), new Vector3(-0.2, 0.1, 1), 4.0, 1.9, 26));
+        shots.push(shot(SCREENS_ROW, towardScreens, 3.9, 1.9, 26));
         // 2: right up to the middle screen.
-        shots.push(shot(MID_SCREEN, new Vector3(0, 0, 1), 1.3, 0.98, 22));
+        shots.push(shot(MID_SCREEN, NORMAL, 1.3, 0.98, 22));
       } else {
-        shots.push(shot(new Vector3(-0.5, 1.25, 0.3), new Vector3(-0.28, 0.3, 1), 4.9, 6.6, 34, 0.7));
-        shots.push(shot(new Vector3(-1.05, 1.62, 0.5), new Vector3(-0.15, 0.12, 1), 1.25, 2.2, 32));
-        shots.push(shot(MID_SCREEN, new Vector3(0, 0, 1), 0.96, 0.9, 28));
+        shots.push(shot(new Vector3(0, 1.15, 0), new Vector3(0, 0.38, 1), 5.4, 5.6, 34, 1.3));
+        // On phones the info stage is one screen, centred: the middle one.
+        shots.push(shot(MID_SCREEN, NORMAL.clone().add(new Vector3(0, 0.06, 0)), 1.02, 1.3, 32));
+        shots.push(shot(MID_SCREEN, NORMAL, 0.94, 0.9, 28));
       }
     };
 
@@ -1123,6 +1172,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     const look = new Vector3();
     const tmpA = new Vector3();
     const tmpB = new Vector3();
+    const UP = new Vector3(0, 1, 0);
 
     function render(p: number, t: number) {
       lastP = p;
@@ -1144,6 +1194,15 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
       tmpB.lerpVectors(b.look, c.look, k2);
       look.copy(k2 > 0 ? tmpB : tmpA);
       camera.fov = k2 > 0 ? lerp(b.fov, c.fov, k2) : lerp(a.fov, b.fov, k1);
+      // During the info beats the camera keeps moving: a slow orbit from -6 to +6 degrees and an 8% push-in.
+      const beat = smooth(0.16, 0.6, p);
+      const weight = smooth(0.12, 0.2, p) * (1 - k2);
+      if (weight > 0) {
+        const ang = ((-6 + 12 * beat) * Math.PI) / 180 * weight;
+        tmpA.copy(camera.position).sub(look);
+        tmpA.applyAxisAngle(UP, ang).multiplyScalar(1 - 0.08 * beat * weight);
+        camera.position.copy(look).add(tmpA);
+      }
       // Gentle handheld sway that settles as the camera arrives.
       const sway = (1 - k2) * 0.6;
       camera.position.x += Math.sin(t * 0.33) * 0.05 * sway;

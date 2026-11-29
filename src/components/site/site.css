@@ -1196,3 +1196,96 @@ html:has(.kh-site) {
 .kh-site .kh-footer {
   font-family: var(--f-label);
 }
+
+/* ------------------------------------------------------ review fixes */
+
+/* Empty image slots only show in the staff preview, never publicly. */
+.kh-site:not([data-preview="true"]) .kh-placeholder {
+  display: none;
+}
+.kh-site:not([data-preview="true"]) .kh-split:not(:has(.kh-media)) {
+  grid-template-columns: 1fr;
+}
+.kh-site:not([data-preview="true"]) .kh-contact-media:not(:has(.kh-media)) {
+  display: none;
+}
+.kh-site .kh-section {
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+.kh-site .kh-card > h3:first-child {
+  margin-top: 4px;
+}
+
+/* Judging: even rows, last row centred. */
+.kh-site .kh-grid--even {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.kh-site .kh-grid--even > li {
+  flex: 1 1 100%;
+}
+@media (min-width: 700px) {
+  .kh-site .kh-grid--even > li {
+    flex: 0 1 calc(50% - 8px);
+  }
+}
+@media (min-width: 1000px) {
+  .kh-site .kh-grid--even > li {
+    flex: 0 1 calc(33.333% - 11px);
+  }
+}
+
+/* Nav: navy blur bar everywhere, 16px semibold, pink underline. */
+.kh-site .kh-nav,
+.kh-site[data-hero="3d"] .kh-nav,
+.kh-site[data-hero="3d"] .kh-nav[data-solid="false"]:not([data-open="true"]) {
+  background: rgba(18, 26, 54, 0.92);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.kh-site .kh-nav-links {
+  gap: 32px;
+}
+.kh-site .kh-nav-links a {
+  position: relative;
+  padding: 6px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+.kh-site .kh-nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #ff7aab;
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+.kh-site .kh-nav-links a:hover,
+.kh-site .kh-nav-links a[aria-current="true"] {
+  color: #fff;
+  text-decoration: none;
+}
+.kh-site .kh-nav-links a:hover::after,
+.kh-site .kh-nav-links a[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+/* FAQ */
+.kh-site .kh-faq summary {
+  font-size: 18px;
+}
+.kh-site .kh-faq summary::after {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  font-weight: 700;
+}

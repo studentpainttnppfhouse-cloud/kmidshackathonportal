@@ -20,6 +20,32 @@ export function SiteNav({
 }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+
+  // Underline the link whose section is in the middle of the screen.
+  const hrefs = links.map((l) => l.href).join(" ");
+  useEffect(() => {
+    const targets = hrefs
+      .split(" ")
+      .map((h) => document.getElementById(h.replace(/^#/, "")))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (targets.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    const onTop = () => {
+      if (window.scrollY < window.innerHeight) setActive("");
+    };
+    window.addEventListener("scroll", onTop, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onTop);
+    };
+  }, [hrefs]);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -40,7 +66,9 @@ export function SiteNav({
             <ul className="kh-nav-links">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
+                  <a href={link.href} aria-current={active === link.href ? "true" : undefined}>
+                    {link.label}
+                  </a>
                 </li>
               ))}
             </ul>

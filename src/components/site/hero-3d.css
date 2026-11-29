@@ -76,7 +76,7 @@
   inset: 0;
   pointer-events: none;
   background-size: 200px 200px;
-  opacity: 0.09;
+  opacity: 0.14;
   mix-blend-mode: overlay;
 }
 
@@ -137,8 +137,8 @@
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  margin: 0.06em 0 0.02em 0.04em;
-  padding: 0.12em 0.05em;
+  margin: 0.075em 0 0.005em 0.04em;
+  padding: 0.1em 0.05em;
   border-radius: 999px;
   background: var(--h3d-pink);
   border: 0.012em solid #ffd2e2;
@@ -153,14 +153,14 @@
 
 /* Theme line: clean display sans with a soft shine, no box. */
 .h3d .h3d-theme {
-  margin: clamp(10px, 1.6vh, 18px) 0 0;
+  margin: clamp(12px, 1.8vh, 20px) 0 0;
   font-family: var(--f-sans);
-  font-weight: 700;
-  font-size: clamp(20px, 2.5vw, 38px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: clamp(24px, 3vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   text-align: center;
-  background: linear-gradient(100deg, #ffffff 0%, #ffe3ee 38%, #ffffff 52%, #bfeee8 100%);
+  background: linear-gradient(100deg, #ff9cc3 0%, #ffd6e5 30%, #fff6e8 55%, #ffffff 62%, #f6e7cf 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -239,9 +239,8 @@
   align-items: center;
   justify-content: center;
   padding: 84px 20px 32px;
-  background:
-    radial-gradient(90% 70% at 50% 40%, rgba(31, 42, 79, 0.93), rgba(12, 17, 38, 0.98)),
-    rgba(12, 17, 38, 0.7);
+  /* fully solid navy before any text shows */
+  background: radial-gradient(90% 70% at 50% 40%, #1c2550, #141a3a 70%);
   opacity: var(--end-o);
   visibility: hidden;
   overflow-y: auto;
@@ -250,6 +249,8 @@
   visibility: visible;
 }
 .h3d-end-inner {
+  opacity: var(--end-t, 1);
+  transform: translate3d(0, calc((1 - var(--end-t, 1)) * 24px), 0);
   width: 100%;
   max-width: 980px;
   text-align: center;
@@ -393,7 +394,7 @@
     font-size: clamp(96px, 30vw, 150px);
   }
   .h3d .h3d-theme {
-    font-size: 21px;
+    font-size: 24px;
   }
   .h3d-end {
     padding: 76px 16px 24px;
@@ -533,4 +534,14 @@
 .h3d[data-fallback="true"] .h3d-theme {
   transform: none !important;
   opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h3d .h3d-end-inner {
+    opacity: 1;
+    transform: none;
+  }
+}
+.h3d[data-fallback="true"] .h3d-end-inner {
+  opacity: 1;
+  transform: none;
 }

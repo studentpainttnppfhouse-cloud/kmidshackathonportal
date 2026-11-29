@@ -275,7 +275,7 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid">
+        <ul className="kh-grid kh-grid--even">
           {s.items.map((item, i) => (
             <li key={i} className="kh-card">
               <h3>{item.title}</h3>
@@ -307,6 +307,8 @@ function Faq({ s }: { s: SectionOf<"faq"> }) {
 }
 
 function Partners({ s }: { s: SectionOf<"partners"> }) {
+  // Nothing to show publicly until a partner has a logo or a name.
+  if (!s.items.some((item) => item.image.imageId || item.name)) return null;
   return (
     <section id={SECTION_ANCHOR.partners} className="kh-section kh-pale">
       <div className="kh-wrap">
@@ -465,7 +467,7 @@ export function SiteView({
   };
 
   return (
-    <div className="kh-site" id="top" style={fontVars as CSSProperties} data-hero={sections[0]?.type === "hero" ? "3d" : undefined}>
+    <div className="kh-site" id="top" style={fontVars as CSSProperties} data-preview={preview ? "true" : undefined} data-hero={sections[0]?.type === "hero" ? "3d" : undefined}>
       <a className="kh-skip" href="#kh-main">
         Skip to content
       </a>

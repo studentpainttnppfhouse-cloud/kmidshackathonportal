@@ -115,8 +115,9 @@ export function Hero3D({
       const p = smoothed;
 
       const title = smooth(0.03, 0.2, p);
-      const theme = smooth(0.0, 0.12, p);
+      const theme = smooth(0.0, 0.08, p);
       const end = smooth(0.8, 0.88, p);
+      const endText = smooth(0.88, 0.96, p);
       const s = root.style;
       s.setProperty("--title-o", String(1 - title));
       s.setProperty("--title-y", `${(-title * 18).toFixed(2)}vh`);
@@ -124,6 +125,7 @@ export function Hero3D({
       s.setProperty("--theme-o", String(1 - theme));
       s.setProperty("--theme-y", `${(-theme * 40).toFixed(1)}px`);
       s.setProperty("--end-o", String(end));
+      s.setProperty("--end-t", String(endText));
       s.setProperty("--hint-o", String(1 - smooth(0, 0.04, p)));
       root.dataset.end = end > 0.02 ? "true" : "false";
 
