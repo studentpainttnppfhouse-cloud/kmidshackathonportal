@@ -19,3 +19,6 @@ npm-debug.log*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local test output from scripts/mock-resend.mjs
+mock-resend-sent.jsonl
