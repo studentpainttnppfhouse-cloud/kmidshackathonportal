@@ -236,7 +236,7 @@ export function CookieNotice() {
         This portal keeps <strong>one</strong> cookie — the sign-in that keeps you logged in on
         this device. No analytics, no tracking, nothing shared with anyone else.
       </p>
-      <button type="button" onClick={dismiss} className="hs-btn hs-btn-primary px-4 py-1.5 text-sm">
+      <button type="button" onClick={dismiss} className="hs-cookie-accept">
         Got it
       </button>
     </div>

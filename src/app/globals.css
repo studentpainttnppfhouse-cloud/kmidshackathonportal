@@ -298,12 +298,12 @@ body {
    covers whatever is at the bottom of the page — which, on a form, is the
    button the person is trying to press. */
 body[data-cookie-notice="1"] {
-  padding-bottom: 11rem;
+  padding-bottom: 6rem;
 }
 
 @media (min-width: 640px) {
   body[data-cookie-notice="1"] {
-    padding-bottom: 8rem;
+    padding-bottom: 5rem;
   }
 }
 
@@ -1005,28 +1005,72 @@ body[data-cookie-notice="1"] {
 
 .hs-cookie {
   position: fixed;
-  left: 1rem;
-  right: 1rem;
-  bottom: 1rem;
+  left: 16px;
+  bottom: 16px;
+  right: auto;
   z-index: 50;
-  margin-inline: auto;
-  max-width: 46rem;
+  width: calc(100% - 32px);
+  max-width: 360px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.9rem 1.1rem;
-  border-radius: var(--radius-card);
-  background: var(--hs-surface);
-  border: 1px solid var(--hs-line);
-  box-shadow: var(--hs-shadow-lift);
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  background: #1b2340;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(10, 14, 32, 0.35);
+  color: #e8ebf5;
   animation: hs-enter 0.3s ease-out both;
 }
 .hs-cookie p {
-  flex: 1 1 18rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--hs-muted);
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: Inter, Poppins, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e8ebf5;
+}
+.hs-cookie p strong {
+  color: #fff;
+  font-weight: 600;
+}
+.hs-cookie .hs-cookie-accept {
+  flex: none;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #c2346a;
+  color: #fff;
+  font-family: Inter, Poppins, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.hs-cookie .hs-cookie-accept:hover {
+  background: #a82a5a;
+}
+.hs-cookie .hs-cookie-accept:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .hs-cookie {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+    max-height: 90px;
+    padding: 8px 10px 8px 12px;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .hs-cookie p {
+    font-size: 12px;
+    line-height: 1.3;
+  }
 }
 
 /* --- Password field ------------------------------------------------------ */
