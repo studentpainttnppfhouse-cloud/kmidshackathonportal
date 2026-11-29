@@ -950,66 +950,8 @@
   text-underline-offset: 3px;
 }
 
-/* --------------------------------------------------------- countdown, ECG */
+/* ------------------------------------------------------------------- ECG */
 
-/* The countdown is a cream card, so its text uses fixed cream-safe colours. */
-.kh-countdown {
-  max-width: 640px;
-  margin: 32px 0 0;
-  padding: 20px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--kh-cream);
-}
-.kh-countdown-label {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #b02a5e;
-}
-.kh-countdown-date {
-  margin: 4px 0 0;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--kh-ink-dark);
-}
-.kh-countdown-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-}
-.kh-countdown-grid li {
-  padding: 12px 4px;
-  border-radius: 12px;
-  background: var(--kh-cream-2);
-  min-width: 0;
-}
-.kh-countdown-num {
-  display: block;
-  font-weight: 700;
-  font-size: clamp(24px, 6vw, 40px);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: #b02a5e;
-}
-.kh-countdown-unit {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--kh-muted-cream);
-}
-.kh-countdown[data-open="true"] .kh-actions {
-  margin-top: 16px;
-}
 .kh-ecg {
   display: block;
   width: 100%;
@@ -1090,15 +1032,6 @@ html:has(.kh-site) {
   align-items: center;
   gap: 18px;
   margin: 0;
-}
-.kh-site .kh-footer-staff {
-  font-size: 13px;
-  opacity: 0.75;
-  text-decoration: none;
-}
-.kh-site .kh-footer-staff:hover {
-  opacity: 1;
-  text-decoration: underline;
 }
 
 /* ------------------------------------------------ poster type, below hero */
@@ -1288,4 +1221,484 @@ html:has(.kh-site) {
   height: 28px;
   font-size: 14px;
   font-weight: 700;
+}
+
+
+/* =====================================================================
+   Readability, compact layout, countdown and prize podium.
+   Floors: body 16px, labels 14px or more. MN Charcoal has a small x-height,
+   so its sizes are set roughly twice what a normal sans would need.
+   ===================================================================== */
+
+/* Tighter rhythm: less dead space between and inside sections. */
+.kh-site .kh-section {
+  padding: clamp(40px, 5vw, 72px) 0;
+}
+.kh-site .kh-grid,
+.kh-site .kh-tracks,
+.kh-site .kh-steps,
+.kh-site .kh-timeline,
+.kh-site .kh-faq,
+.kh-site .kh-logos {
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.kh-site .kh-split {
+  margin-top: clamp(24px, 3vw, 36px);
+  gap: clamp(24px, 4vw, 48px);
+}
+.kh-site .kh-contact-media {
+  margin-top: 28px;
+}
+.kh-site .kh-lead {
+  margin-top: 14px;
+}
+.kh-site .kh-h2 {
+  font-size: clamp(56px, 8vw, 104px);
+}
+.kh-site .kh-stats-band {
+  padding: clamp(32px, 4vw, 48px) 0;
+  border: 0;
+}
+.kh-site .kh-stats {
+  gap: 24px 16px;
+}
+.kh-site .kh-stat-value {
+  font-size: clamp(56px, 7vw, 92px);
+}
+.kh-site .kh-stat-label {
+  margin-top: 6px;
+  font-size: 22px;
+  letter-spacing: 0.1em;
+}
+
+/* Charcoal labels, about twice as large as before. */
+.kh-site .kh-eyebrow {
+  margin-bottom: 14px;
+  font-size: 22px;
+}
+.kh-site .kh-tag {
+  padding: 4px 14px;
+  font-size: 20px;
+  letter-spacing: 0.1em;
+}
+.kh-site .kh-value {
+  font-size: 22px;
+}
+.kh-site .kh-card h3 {
+  font-size: 32px;
+}
+.kh-site .kh-t-title {
+  font-size: 30px;
+  line-height: 1.15;
+}
+.kh-site .kh-track h3 {
+  font-size: clamp(40px, 5vw, 56px);
+}
+.kh-site .kh-track-price {
+  font-size: 34px;
+}
+.kh-site .kh-faq summary,
+.kh-site .kh-faq summary {
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+}
+.kh-site .kh-footer {
+  font-size: 20px;
+}
+.kh-site .kh-footer a {
+  font-size: 22px;
+}
+.kh-site .kh-footer-meta {
+  font-size: 18px;
+}
+.kh-site .kh-logo-name,
+.kh-site .kh-mail-list span {
+  font-size: 18px;
+}
+.kh-site .kh-ribbon,
+.kh-site .kh-skip {
+  font-size: 16px;
+}
+.kh-site .kh-placeholder {
+  font-size: 14px;
+}
+.kh-site .kh-fact dt {
+  font-size: 18px;
+}
+.kh-site .kh-nav-links a {
+  font-size: 17px;
+}
+
+/* Cards: fill only. No coloured top borders, no tabs. */
+.kh-site .kh-card {
+  padding: clamp(20px, 2.4vw, 28px);
+  border-radius: 20px;
+}
+.kh-site .kh-card::after {
+  display: none;
+}
+.kh-site .kh-grid > li.kh-card,
+.kh-site .kh-steps > li.kh-card {
+  border-top: 0;
+}
+.kh-site .kh-grid,
+.kh-site .kh-steps,
+.kh-site .kh-tracks {
+  gap: 12px;
+}
+.kh-site .kh-step {
+  padding-top: 72px;
+}
+.kh-site .kh-step::before {
+  top: 20px;
+  left: clamp(20px, 2.4vw, 28px);
+  font-family: var(--f-pixel);
+  font-size: 40px;
+  color: var(--kh-pink);
+}
+.kh-site .kh-points li {
+  font-size: 17px;
+}
+
+/* Timeline: big pink dates, one hairline between rows, no dots. */
+.kh-site .kh-timeline {
+  border-top: 0;
+}
+.kh-site .kh-t-item {
+  gap: 4px 32px;
+  padding: clamp(14px, 2vw, 22px) 0;
+  border-bottom: 1px solid var(--kh-line);
+}
+.kh-site .kh-t-item:last-child {
+  border-bottom: 0;
+}
+.kh-site .kh-t-item::before {
+  display: none;
+}
+.kh-site .kh-t-date {
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: clamp(44px, 6vw, 72px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: var(--kh-pink);
+}
+.kh-site .kh-faq {
+  border-top: 0;
+}
+.kh-site .kh-faq summary {
+  padding: 16px 0;
+}
+
+/* Footer: no staff links here. */
+.kh-site .kh-footer {
+  padding-top: 32px;
+}
+
+/* ------------------------------------------------------------ countdown */
+
+.kh-site .kh-countdown {
+  max-width: none;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kh-text);
+}
+.kh-site .kh-cd-label {
+  margin: 0;
+  font-family: var(--f-label);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--kh-pink-soft);
+}
+.kh-site .kh-cd-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 2px 0 0;
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: clamp(76px, min(12vw, 17vh), 148px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.kh-site .kh-cd-time {
+  margin-top: 8px;
+  font-family: var(--f-label);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--h3d-gold, var(--kh-gold));
+}
+.kh-site .kh-cd-nums {
+  display: flex;
+  justify-content: flex-start;
+  gap: clamp(16px, 3vw, 36px);
+  margin: clamp(10px, 1.6vw, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kh-site .kh-cd-nums li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.kh-site .kh-cd-nums li + li::before {
+  content: ":";
+  position: absolute;
+  left: calc(clamp(16px, 3vw, 36px) / -2);
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--f-pixel);
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: 1;
+  color: var(--kh-pink);
+}
+.kh-site .kh-cd-num {
+  font-family: var(--f-pixel);
+  font-size: clamp(52px, min(8.4vw, 11vh), 112px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.kh-site .kh-cd-unit {
+  margin-top: 4px;
+  font-family: var(--f-label);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kh-muted-navy);
+}
+.kh-site .kh-countdown[data-open="true"] .kh-actions {
+  margin-top: 16px;
+}
+.kh-site .kh-soon .kh-countdown {
+  margin-top: 32px;
+}
+
+/* ------------------------------------------------------- prize podium */
+
+.kh-podium {
+  --track: clamp(170px, 24vw, 260px);
+  --pod-grey: #5d6585;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.kh-podium-places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(8px, 2vw, 24px);
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.kh-pod {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.kh-pod-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 8px;
+  text-align: center;
+  line-height: 1;
+  transition: opacity 0.5s ease, color 0.8s ease;
+}
+.kh-pod-amount {
+  font-family: var(--f-pixel);
+  font-size: clamp(30px, 5.4vw, 64px);
+  color: var(--kh-heading);
+  transition: color 0.8s ease, text-shadow 0.8s ease;
+}
+.kh-pod-cur {
+  margin-top: 6px;
+  font-family: var(--f-label);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--kh-link);
+  transition: color 0.8s ease;
+}
+.kh-pod-bar {
+  --ratio: 0.55;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  height: calc(var(--track) * var(--ratio));
+  padding-top: clamp(8px, 1.6vw, 16px);
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: var(--kh-pink);
+  color: #fff;
+  transition:
+    height 1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.9s ease,
+    filter 0.9s ease;
+}
+.kh-pod[data-rank="1"] .kh-pod-bar {
+  --ratio: 1;
+  transition-delay: 0.5s, 0s, 0s;
+}
+.kh-pod[data-rank="2"] .kh-pod-bar {
+  --ratio: 0.76;
+  transition-delay: 0.25s, 0s, 0s;
+}
+.kh-pod[data-rank="3"] .kh-pod-bar {
+  --ratio: 0.56;
+  transition-delay: 0s, 0s, 0s;
+}
+.kh-pod-rank {
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: clamp(52px, 9vw, 112px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+.kh-pod-name {
+  font-family: var(--f-label);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kh-pod-body {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--kh-muted);
+}
+
+/* Idle: bars flat, amounts hidden. */
+.kh-podium[data-stage="idle"] .kh-pod-bar {
+  height: 0;
+  padding-top: 0;
+  transition: none;
+}
+.kh-podium[data-stage="idle"] .kh-pod-value {
+  opacity: 0;
+}
+.kh-podium[data-stage="idle"] .kh-pod-body {
+  opacity: 0;
+}
+.kh-pod-body {
+  transition: opacity 0.6s ease 1.2s;
+}
+
+/* Dim: 2nd and 3rd fade to grey. */
+.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) .kh-pod-bar {
+  background: var(--pod-grey);
+  transition-delay: 0s;
+}
+.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) :is(.kh-pod-amount, .kh-pod-cur) {
+  color: var(--pod-grey);
+}
+
+/* Lit: 1st place in gold. */
+.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-bar {
+  background: linear-gradient(to bottom, #f6dc8c, #d9b65a);
+  color: var(--kh-ink-dark);
+  filter: drop-shadow(0 0 22px rgba(246, 220, 140, 0.65));
+  transition-delay: 0s;
+}
+.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-amount {
+  color: #d9a32a;
+  text-shadow: 0 0 24px rgba(246, 220, 140, 0.55);
+}
+.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-cur {
+  color: var(--kh-heading);
+}
+
+/* Start-Up award: a plain band, last to appear. */
+.kh-award {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 880px;
+  margin: clamp(20px, 3vw, 32px) auto 0;
+  padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 28px);
+  border-radius: 18px;
+  background: var(--kh-card);
+  color: var(--kh-card-text);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.kh-award-star {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--kh-gold);
+  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
+}
+.kh-award-text {
+  flex: 1;
+  min-width: 0;
+}
+.kh-site .kh-award-text h3 {
+  margin: 0;
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.1;
+  color: var(--kh-card-text);
+}
+.kh-site .kh-award-text p {
+  margin: 2px 0 0;
+  font-size: 16px;
+  color: var(--kh-card-muted);
+}
+.kh-award-value {
+  flex: none;
+  margin: 0;
+  font-family: var(--f-pixel);
+  font-size: clamp(28px, 4.4vw, 48px);
+  line-height: 1;
+  color: var(--kh-gold);
+}
+.kh-podium:is([data-stage="idle"], [data-stage="rise"], [data-stage="dim"], [data-stage="lit"]) .kh-award {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.kh-pod-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+@media (max-width: 699px) {
+  .kh-pod-body {
+    display: none;
+  }
+  .kh-pod-cur {
+    font-size: 16px;
+  }
+  .kh-award {
+    flex-wrap: wrap;
+  }
+  .kh-award-text {
+    flex: 1 1 60%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-pod-bar,
+  .kh-pod-value,
+  .kh-pod-amount,
+  .kh-award {
+    transition: none !important;
+  }
 }

@@ -182,7 +182,7 @@
   gap: 8px;
   margin: 0;
   font-family: var(--f-label);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -236,9 +236,9 @@
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
-  padding: 84px 20px 32px;
+  padding: 76px 20px 20px;
   /* fully solid navy before any text shows */
   background: radial-gradient(90% 70% at 50% 40%, #1c2550, #141a3a 70%);
   opacity: var(--end-o);
@@ -256,19 +256,19 @@
   text-align: center;
 }
 .h3d .h3d-kicker {
-  margin: 0 0 10px;
+  margin: 0 0 4px;
   font-family: var(--f-label);
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.3em;
+  font-size: 24px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--h3d-teal);
 }
 .h3d .h3d-end-title {
-  margin: 0 0 22px;
+  margin: 0 0 12px;
   font-family: var(--f-title);
   font-weight: 600;
-  font-size: clamp(76px, 10vw, 150px);
+  font-size: clamp(56px, min(9vw, 12vh), 120px);
   line-height: 0.82;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -280,62 +280,23 @@
 }
 .h3d .h3d-end .kh-countdown {
   margin: 0 auto;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: #fff;
   text-align: center;
 }
-.h3d .h3d-end .kh-countdown-label {
-  font-family: var(--f-label);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #ffd2e2;
+.h3d .h3d-end .kh-cd-date {
+  align-items: center;
 }
-.h3d .h3d-end .kh-countdown-date {
-  font-family: var(--f-label);
-  font-size: 18px;
-  color: #d7dcef;
-}
-.h3d .h3d-end .kh-countdown-grid {
-  display: flex;
+.h3d .h3d-end .kh-cd-nums {
   justify-content: center;
-  gap: clamp(10px, 2vw, 22px);
-  margin: 14px 0 0;
-  padding: 0;
 }
-.h3d .h3d-end .kh-countdown-grid li {
-  min-width: clamp(76px, 12vw, 150px);
-  padding: 14px 8px 12px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.h3d .h3d-end .kh-countdown-num {
-  display: block;
-  font-family: var(--f-pixel);
-  font-size: clamp(40px, 6.4vw, 92px);
-  line-height: 1;
-  color: #fff;
-}
-.h3d .h3d-end .kh-countdown-unit {
-  display: block;
-  margin-top: 8px;
-  font-family: var(--f-label);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #d7dcef;
+.h3d .h3d-end .kh-cd-label {
+  color: #ffd2e2;
 }
 .h3d .h3d-cta {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin: 28px 0 0;
-  padding: 20px 40px;
+  margin: 22px 0 0;
+  padding: 18px 36px;
   border-radius: 999px;
   background: var(--h3d-pink-btn);
   color: #fff;
@@ -361,15 +322,15 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 36px;
-  margin: 30px 0 0;
+  gap: 6px 36px;
+  margin: 22px 0 0;
 }
 .h3d .h3d-facts div {
   text-align: center;
 }
 .h3d .h3d-facts dt {
   font-family: var(--f-label);
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -378,15 +339,15 @@
 .h3d .h3d-facts dd {
   margin: 2px 0 0;
   font-family: var(--f-label);
-  font-size: 19px;
+  font-size: 28px;
   color: #fff;
 }
 .h3d .h3d-sub {
   max-width: 640px;
-  margin: 20px auto 0;
+  margin: 14px auto 0;
   font-family: var(--f-sans);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 18px;
+  line-height: 1.5;
   color: #d7dcef;
 }
 @media (max-width: 700px) {
@@ -402,26 +363,6 @@
   .h3d .h3d-end-title {
     font-size: clamp(64px, 20vw, 96px);
   }
-  .h3d .h3d-end .kh-countdown-grid {
-    gap: 8px;
-  }
-  .h3d .h3d-end .kh-countdown-grid li {
-    min-width: 0;
-    flex: 1;
-    padding: 12px 4px 10px;
-    border-radius: 14px;
-  }
-  .h3d .h3d-end .kh-countdown-num {
-    font-size: 36px;
-  }
-  .h3d .h3d-end .kh-countdown-unit {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-  }
-  .h3d .h3d-end .kh-countdown-label,
-  .h3d .h3d-end .kh-countdown-date {
-    font-size: 15px;
-  }
   .h3d .h3d-cta {
     width: 100%;
     justify-content: center;
@@ -432,7 +373,10 @@
     gap: 10px 20px;
   }
   .h3d .h3d-facts dd {
-    font-size: 16px;
+    font-size: 22px;
+  }
+  .h3d .h3d-kicker {
+    font-size: 20px;
   }
   .h3d .h3d-sub {
     display: none;
@@ -544,4 +488,18 @@
 .h3d[data-fallback="true"] .h3d-end-inner {
   opacity: 1;
   transform: none;
+}
+
+/* Short desktop windows: drop the long blurb so the panel fits one screen. */
+@media (max-height: 800px) {
+  .h3d .h3d-sub {
+    display: none;
+  }
+  .h3d .h3d-facts {
+    margin-top: 14px;
+  }
+  .h3d .h3d-cta {
+    margin-top: 14px;
+    padding: 14px 32px;
+  }
 }

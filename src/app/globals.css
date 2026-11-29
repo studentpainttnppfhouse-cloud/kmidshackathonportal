@@ -350,7 +350,7 @@ body[data-cookie-notice="1"] {
   background: var(--hs-brand-solid);
   color: var(--hs-on-brand);
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: 1rem;
   padding: 0.6rem 1.1rem;
   border-radius: 0 0 12px 12px;
   transition: top 0.18s ease;
@@ -1010,7 +1010,7 @@ body[data-cookie-notice="1"] {
   right: auto;
   z-index: 50;
   width: calc(100% - 32px);
-  max-width: 360px;
+  max-width: 440px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1026,7 +1026,7 @@ body[data-cookie-notice="1"] {
   flex: 1 1 auto;
   margin: 0;
   font-family: Inter, Poppins, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.35;
   color: #e8ebf5;
 }
@@ -1043,7 +1043,7 @@ body[data-cookie-notice="1"] {
   background: #c2346a;
   color: #fff;
   font-family: Inter, Poppins, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -1062,13 +1062,13 @@ body[data-cookie-notice="1"] {
     bottom: 12px;
     width: auto;
     max-width: none;
-    max-height: 90px;
+    max-height: 150px;
     padding: 8px 10px 8px 12px;
     gap: 10px;
-    font-size: 12px;
+    font-size: 16px;
   }
   .hs-cookie p {
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.3;
   }
 }
