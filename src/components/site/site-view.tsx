@@ -16,6 +16,10 @@ import {
   type SiteContent,
 } from "@/lib/site/content";
 import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
+import { Countdown } from "@/components/site/countdown";
+import { AGREED_OPENS_AT } from "@/lib/competition/install";
+
+const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
 
 /**
  * The public page. One component renders both the live page and the staff
@@ -33,16 +37,6 @@ const NAV_LABEL: Partial<Record<Section["type"], string>> = {
   contact: "Contact",
 };
 const NAV_ORDER: Section["type"][] = ["about", "tracks", "timeline", "prizes", "how", "faq", "contact"];
-
-function Fonts() {
-  return (
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
-      precedence="default"
-    />
-  );
-}
 
 /** A picture, or a dashed placeholder that shows where one will go. */
 function Slot({
@@ -99,6 +93,18 @@ function RegisterButtons({ internal, external }: { internal: string; external: s
   );
 }
 
+function Ecg() {
+  return (
+    <svg className="kh-ecg" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 12h130l8-9 10 18 10-14 8 5h226" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Opens({ internal, external }: { internal: string; external: string }) {
+  return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons internal={internal} external={external} />} />;
+}
+
 function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
   return (
     <>
@@ -111,7 +117,7 @@ function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: str
 
 function Hero({ s }: { s: SectionOf<"hero"> }) {
   return (
-    <section className="kh-section kh-dark kh-hero" aria-label="Introduction">
+    <section className="kh-section kh-pale kh-hero" aria-label="Introduction">
       <div className="kh-wrap kh-wrap--wide">
         {s.eyebrow ? <p className="kh-eyebrow">{s.eyebrow}</p> : null}
         <h1 className="kh-display kh-hero-title">
@@ -130,7 +136,8 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
             ))}
           </dl>
         ) : null}
-        <RegisterButtons internal={s.internalCta} external={s.externalCta} />
+        <Opens internal={s.internalCta} external={s.externalCta} />
+        <Ecg />
         <div className="kh-hero-media">
           <Slot slot={s.image} label="hero" ratio={[16, 9]} eager />
         </div>
@@ -141,7 +148,7 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
 
 function Stats({ s }: { s: SectionOf<"stats"> }) {
   return (
-    <section id={SECTION_ANCHOR.stats} className="kh-stats-band kh-dark-2" aria-label="Key numbers">
+    <section id={SECTION_ANCHOR.stats} className="kh-stats-band kh-light" aria-label="Key numbers">
       <div className="kh-wrap">
         <ul className="kh-stats">
           {s.items.map((item, i) => (
@@ -202,7 +209,7 @@ function Tracks({ s, internalCta, externalCta }: { s: SectionOf<"tracks">; inter
     { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
   ];
   return (
-    <section id={SECTION_ANCHOR.tracks} className="kh-section kh-dark">
+    <section id={SECTION_ANCHOR.tracks} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
         <div className="kh-tracks">
@@ -299,9 +306,6 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
         <ul className="kh-grid">
           {s.items.map((item, i) => (
             <li key={i} className="kh-card">
-              <span>
-                <span className="kh-tag kh-tag--mint">Provisional</span>
-              </span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
             </li>
@@ -360,7 +364,7 @@ function Partners({ s }: { s: SectionOf<"partners"> }) {
 
 function Contact({ s, internalCta, externalCta }: { s: SectionOf<"contact">; internalCta: string; externalCta: string }) {
   return (
-    <section id={SECTION_ANCHOR.contact} className="kh-section kh-dark">
+    <section id={SECTION_ANCHOR.contact} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading>{s.heading}</Heading>
         {s.body ? <p className="kh-lead">{s.body}</p> : null}
@@ -415,8 +419,7 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
 export function ComingSoon() {
   return (
     <div className="kh-site" id="top-of-page">
-      <Fonts />
-      <section className="kh-section kh-dark kh-hero kh-soon" aria-label="Coming soon">
+      <section className="kh-section kh-pale kh-hero kh-soon" aria-label="Coming soon">
         <div className="kh-wrap kh-wrap--wide">
           <p className="kh-eyebrow">KMIDS Hackathon 2027</p>
           <h1 className="kh-display kh-hero-title">
@@ -427,7 +430,7 @@ export function ComingSoon() {
           <p className="kh-hero-sub">
             Coming soon. The full event page is on its way. You can register now.
           </p>
-          <RegisterButtons internal="Register: KMIDS students" external="Register: other schools" />
+          <Opens internal="Register: KMIDS students" external="Register: other schools" />
         </div>
       </section>
       <Footer rulesUrl={null} />
@@ -489,7 +492,6 @@ export function SiteView({
 
   return (
     <div className="kh-site" id="top">
-      <Fonts />
       <a className="kh-skip" href="#kh-main">
         Skip to content
       </a>

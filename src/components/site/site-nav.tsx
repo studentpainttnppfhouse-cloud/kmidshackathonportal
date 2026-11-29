@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export type SiteNavLink = { href: string; label: string };
 
 /**
- * The top bar. It floats over the hero and turns solid once the page scrolls.
+ * The top bar. It floats over the hero and turns solid white once the page scrolls.
  * On a phone the links fold into a simple menu.
  */
 export function SiteNav({
@@ -20,7 +20,7 @@ export function SiteNav({
   /** Where the staff link goes: /login, or /dashboard when already signed in. */
   staffHref: string;
   staffLabel: string;
-  /** True when the dark hero is first, so the bar can sit clear over it. */
+  /** True when the light hero is first, so the bar can sit clear over it. */
   floating?: boolean;
 }) {
   const [solid, setSolid] = useState(false);

@@ -3,7 +3,7 @@ import { appOrigin } from "@/lib/request";
 import { DEFAULT_CONTENT, SITE_PATH, siteImageUrl } from "@/lib/site/content";
 import { getViewer } from "@/lib/session";
 import { loadPublished } from "@/lib/site/server";
-import { ComingSoon, SiteView } from "@/components/site/site-view";
+import { SiteView } from "@/components/site/site-view";
 
 export const dynamic = "force-dynamic";
 
@@ -26,5 +26,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PublicSitePage() {
   const [content, viewer] = await Promise.all([loadPublished(), getViewer()]);
-  return content ? <SiteView content={content} signedIn={Boolean(viewer)} /> : <ComingSoon />;
+  return <SiteView content={content ?? DEFAULT_CONTENT} signedIn={Boolean(viewer)} />;
 }
