@@ -25,6 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicSitePage() {
-  const [content, viewer] = await Promise.all([loadPublished(), getViewer()]);
+  const [content, viewer] = await Promise.all([loadPublished(), getViewer().catch(() => null)]);
   return <SiteView content={content ?? DEFAULT_CONTENT} signedIn={Boolean(viewer)} />;
 }
