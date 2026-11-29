@@ -13,8 +13,10 @@ import { z } from "zod";
  * every anchor link on the page keeps working.
  */
 
+/** Database key for the page row and its images. Not a URL: keep it stable. */
 export const SITE_SLUG = "medtech-and-digitalhealth";
-export const SITE_PATH = `/${SITE_SLUG}`;
+/** Public URL of the site: the homepage. */
+export const SITE_PATH = "/";
 export const SUPPORT_EMAIL = "support@kmidshackportal.com";
 export const HELP_EMAIL = "help@kmidshackportal.com";
 export const REGISTER_INTERNAL = "/register/internal";

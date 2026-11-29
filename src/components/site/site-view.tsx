@@ -435,7 +435,16 @@ export function ComingSoon() {
   );
 }
 
-export function SiteView({ content, preview = false }: { content: SiteContent; preview?: boolean }) {
+export function SiteView({
+  content,
+  preview = false,
+  signedIn = false,
+}: {
+  content: SiteContent;
+  preview?: boolean;
+  /** True when a staff member is signed in: the nav shows "Staff dashboard". */
+  signedIn?: boolean;
+}) {
   const sections = visibleSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const internalCta = hero?.internalCta || "Register: KMIDS students";
@@ -484,7 +493,12 @@ export function SiteView({ content, preview = false }: { content: SiteContent; p
       <a className="kh-skip" href="#kh-main">
         Skip to content
       </a>
-      <SiteNav links={links} registerHref={registerHref} floating={sections[0]?.type === "hero"} />
+      <SiteNav
+        links={links}
+        registerHref={registerHref}
+        staffHref={signedIn ? "/dashboard" : "/login"}
+        staffLabel={signedIn ? "Staff dashboard" : "Staff login"}
+        floating={sections[0]?.type === "hero"} />
       <main id="kh-main">
         {sections.map((section) => (
           <div key={section.id}>{render(section)}</div>

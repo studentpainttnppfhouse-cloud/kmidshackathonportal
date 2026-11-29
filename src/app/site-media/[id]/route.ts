@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { CHUNK_BYTES } from "@/lib/attachments";
+import { getViewer } from "@/lib/session";
+import { canWebsite } from "@/lib/policy";
+import { loadPublished } from "@/lib/site/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,6 +42,15 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
+  // A picture the live page does not use is still a draft. Only website staff
+  // may see it, and nobody may cache it publicly.
+  const published = await loadPublished();
+  const isLive = published != null && JSON.stringify(published).includes(`"imageId":${JSON.stringify(id)}`);
+  if (!isLive) {
+    const viewer = await getViewer();
+    if (!viewer || !canWebsite(viewer, "view")) return new NextResponse("Not found", { status: 404 });
+  }
+
   const lastChunk = attachment.size === 0 ? -1 : Math.floor((attachment.size - 1) / CHUNK_BYTES);
   let idx = 0;
 
@@ -69,7 +81,7 @@ export async function GET(
       "content-length": String(attachment.size),
       "x-content-type-options": "nosniff",
       "content-security-policy": "default-src 'none'; sandbox",
-      "cache-control": "public, max-age=31536000, immutable",
+      "cache-control": isLive ? "public, max-age=31536000, immutable" : "private, no-store",
     },
   });
 }
