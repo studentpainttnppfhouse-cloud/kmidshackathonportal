@@ -5,7 +5,6 @@ import { safeHref } from "@/lib/url";
 import {
   HELP_EMAIL,
   REGISTER_EXTERNAL,
-  REGISTER_INTERNAL,
   SECTION_ANCHOR,
   SUPPORT_EMAIL,
   siteImageUrl,
@@ -19,6 +18,8 @@ import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
 import { Countdown } from "@/components/site/countdown";
 import { Hero3D } from "@/components/site/hero-3d";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
+import { fontVars } from "@/components/site/hero-fonts";
+import type { CSSProperties } from "react";
 
 const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
 
@@ -28,16 +29,12 @@ const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
  * component: the only client code is the top bar.
  */
 
-const NAV_LABEL: Partial<Record<Section["type"], string>> = {
-  about: "About",
-  tracks: "Tracks",
-  timeline: "Timeline",
-  prizes: "Prizes",
-  how: "How it works",
-  faq: "FAQ",
-  contact: "Contact",
-};
-const NAV_ORDER: Section["type"][] = ["about", "tracks", "timeline", "prizes", "how", "faq", "contact"];
+/** Three nav groups. Each links to the first of its sections that is on the page. */
+const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
+  { label: "About", types: ["about", "themes", "tracks", "prizes"] },
+  { label: "Timeline", types: ["timeline", "how"] },
+  { label: "FAQ", types: ["faq", "contact"] },
+];
 
 /** A picture, or a dashed placeholder that shows where one will go. */
 function Slot({
@@ -81,21 +78,19 @@ function Markdown({ source, className = "kh-prose" }: { source: string; classNam
   return <div className={className} dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }} />;
 }
 
-function RegisterButtons({ internal, external }: { internal: string; external: string }) {
+/** The public page promotes the external track only. */
+function RegisterButtons({ external }: { external: string }) {
   return (
     <div className="kh-actions">
-      <a className="kh-pill" href={REGISTER_INTERNAL}>
-        {internal}
-      </a>
-      <a className="kh-pill kh-pill--ghost" href={REGISTER_EXTERNAL}>
+      <a className="kh-pill" href={REGISTER_EXTERNAL}>
         {external}
       </a>
     </div>
   );
 }
 
-function Opens({ internal, external }: { internal: string; external: string }) {
-  return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons internal={internal} external={external} />} />;
+function Opens({ external }: { external: string }) {
+  return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons external={external} />} />;
 }
 
 function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
@@ -114,7 +109,8 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
       eyebrow={s.eyebrow}
       subtitle={s.subtitle}
       facts={s.facts}
-      countdown={<Opens internal={s.internalCta} external={s.externalCta} />}
+      countdown={<Countdown targetIso={OPENS_AT_ISO} />}
+      registerHref={REGISTER_EXTERNAL}
     />
   );
 }
@@ -176,9 +172,10 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
   );
 }
 
-function Tracks({ s, internalCta, externalCta }: { s: SectionOf<"tracks">; internalCta: string; externalCta: string }) {
+function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
+  // Only the external track is promoted here; KMIDS students register through school.
   const cards = [
-    { card: s.internal, href: REGISTER_INTERNAL, cta: internalCta, key: "internal" },
+    { card: s.internal, href: null, cta: "", key: "internal" },
     { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
   ];
   return (
@@ -199,11 +196,13 @@ function Tracks({ s, internalCta, externalCta }: { s: SectionOf<"tracks">; inter
                   <li key={i}>{point}</li>
                 ))}
               </ul>
-              <div className="kh-actions">
-                <a className="kh-pill" href={href}>
-                  {cta}
-                </a>
-              </div>
+              {href ? (
+                <div className="kh-actions">
+                  <a className="kh-pill" href={href}>
+                    {cta}
+                  </a>
+                </div>
+              ) : null}
             </article>
           ))}
         </div>
@@ -276,7 +275,7 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid">
+        <ul className="kh-grid kh-grid--even">
           {s.items.map((item, i) => (
             <li key={i} className="kh-card">
               <h3>{item.title}</h3>
@@ -308,6 +307,8 @@ function Faq({ s }: { s: SectionOf<"faq"> }) {
 }
 
 function Partners({ s }: { s: SectionOf<"partners"> }) {
+  // Nothing to show publicly until a partner has a logo or a name.
+  if (!s.items.some((item) => item.image.imageId || item.name)) return null;
   return (
     <section id={SECTION_ANCHOR.partners} className="kh-section kh-pale">
       <div className="kh-wrap">
@@ -335,7 +336,7 @@ function Partners({ s }: { s: SectionOf<"partners"> }) {
   );
 }
 
-function Contact({ s, internalCta, externalCta }: { s: SectionOf<"contact">; internalCta: string; externalCta: string }) {
+function Contact({ s, externalCta }: { s: SectionOf<"contact">; externalCta: string }) {
   return (
     <section id={SECTION_ANCHOR.contact} className="kh-section kh-pale">
       <div className="kh-wrap">
@@ -351,7 +352,7 @@ function Contact({ s, internalCta, externalCta }: { s: SectionOf<"contact">; int
             <a href={`mailto:${HELP_EMAIL}`}>{HELP_EMAIL}</a>
           </li>
         </ul>
-        <RegisterButtons internal={internalCta} external={externalCta} />
+        <RegisterButtons external={externalCta} />
         <div className="kh-contact-media">
           <Slot slot={s.image} label="contact" ratio={[16, 9]} />
         </div>
@@ -360,16 +361,15 @@ function Contact({ s, internalCta, externalCta }: { s: SectionOf<"contact">; int
   );
 }
 
-function Footer({ rulesUrl }: { rulesUrl: string | null }) {
+function Footer({ rulesUrl, signedIn = false }: { rulesUrl: string | null; signedIn?: boolean }) {
   return (
     <footer className="kh-footer">
       <div className="kh-wrap kh-footer-inner">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="kh-footer-logo" src="/brand/hack-logo-white.png" alt="KMIDS HACK" width={477} height={200} loading="lazy" />
         <ul>
           <li>
-            <a href={REGISTER_INTERNAL}>Register: KMIDS students</a>
-          </li>
-          <li>
-            <a href={REGISTER_EXTERNAL}>Register: other schools</a>
+            <a href={REGISTER_EXTERNAL}>Register your team</a>
           </li>
           {rulesUrl ? (
             <li>
@@ -382,7 +382,12 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
             <a href={`mailto:${SUPPORT_EMAIL}`}>Contact</a>
           </li>
         </ul>
-        <p style={{ margin: 0 }}>&copy; 2027 KMIDS Hackathon</p>
+        <p className="kh-footer-meta">
+          &copy; 2027 KMIDS Hackathon
+          <a className="kh-footer-staff" href={signedIn ? "/dashboard" : "/login"}>
+            {signedIn ? "Staff dashboard" : "Staff"}
+          </a>
+        </p>
       </div>
     </footer>
   );
@@ -391,7 +396,7 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
 /** Shown until the first publish. Branded, with the register buttons. */
 export function ComingSoon() {
   return (
-    <div className="kh-site" id="top-of-page">
+    <div className="kh-site" id="top-of-page" style={fontVars as CSSProperties}>
       <section className="kh-section kh-pale kh-hero kh-soon" aria-label="Coming soon">
         <div className="kh-wrap kh-wrap--wide">
           <p className="kh-eyebrow">KMIDS Hackathon 2027</p>
@@ -403,7 +408,7 @@ export function ComingSoon() {
           <p className="kh-hero-sub">
             Coming soon. The full event page is on its way. You can register now.
           </p>
-          <Opens internal="Register: KMIDS students" external="Register: other schools" />
+          <Opens external="Register your team" />
         </div>
       </section>
       <Footer rulesUrl={null} />
@@ -423,16 +428,14 @@ export function SiteView({
 }) {
   const sections = visibleSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
-  const internalCta = hero?.internalCta || "Register: KMIDS students";
   const externalCta = hero?.externalCta || "Register: other schools";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? null) : null;
-  const hasTracks = sections.some((s) => s.type === "tracks");
 
-  const links: SiteNavLink[] = NAV_ORDER.filter((type) => sections.some((s) => s.type === type)).map((type) => ({
-    href: `#${SECTION_ANCHOR[type]}`,
-    label: NAV_LABEL[type] ?? type,
-  }));
-  const registerHref = hasTracks ? `#${SECTION_ANCHOR.tracks}` : REGISTER_INTERNAL;
+  const links: SiteNavLink[] = NAV_GROUPS.flatMap(({ label, types }) => {
+    const type = types.find((t) => sections.some((s) => s.type === t));
+    return type ? [{ href: `#${SECTION_ANCHOR[type]}`, label }] : [];
+  });
+  const registerHref = REGISTER_EXTERNAL;
 
   const render = (s: Section): ReactNode => {
     switch (s.type) {
@@ -445,7 +448,7 @@ export function SiteView({
       case "themes":
         return <Themes s={s} />;
       case "tracks":
-        return <Tracks s={s} internalCta={internalCta} externalCta={externalCta} />;
+        return <Tracks s={s} externalCta={externalCta} />;
       case "timeline":
         return <Timeline s={s} />;
       case "prizes":
@@ -459,27 +462,26 @@ export function SiteView({
       case "partners":
         return <Partners s={s} />;
       case "contact":
-        return <Contact s={s} internalCta={internalCta} externalCta={externalCta} />;
+        return <Contact s={s} externalCta={externalCta} />;
     }
   };
 
   return (
-    <div className="kh-site" id="top" data-hero={sections[0]?.type === "hero" ? "3d" : undefined}>
+    <div className="kh-site" id="top" style={fontVars as CSSProperties} data-preview={preview ? "true" : undefined} data-hero={sections[0]?.type === "hero" ? "3d" : undefined}>
       <a className="kh-skip" href="#kh-main">
         Skip to content
       </a>
       <SiteNav
         links={links}
         registerHref={registerHref}
-        staffHref={signedIn ? "/dashboard" : "/login"}
-        staffLabel={signedIn ? "Staff dashboard" : "Staff login"}
-        floating={sections[0]?.type === "hero"} />
+        floating={sections[0]?.type === "hero"}
+      />
       <main id="kh-main">
         {sections.map((section) => (
           <div key={section.id}>{render(section)}</div>
         ))}
       </main>
-      <Footer rulesUrl={rulesUrl} />
+      <Footer rulesUrl={rulesUrl} signedIn={signedIn} />
       {preview ? <p className="kh-ribbon">Draft preview</p> : null}
     </div>
   );

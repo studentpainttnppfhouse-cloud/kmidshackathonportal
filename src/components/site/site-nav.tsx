@@ -11,20 +11,41 @@ export type SiteNavLink = { href: string; label: string };
 export function SiteNav({
   links,
   registerHref,
-  staffHref,
-  staffLabel,
   floating = true,
 }: {
   links: SiteNavLink[];
   registerHref: string;
-  /** Where the staff link goes: /login, or /dashboard when already signed in. */
-  staffHref: string;
-  staffLabel: string;
   /** True when the light hero is first, so the bar can sit clear over it. */
   floating?: boolean;
 }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+
+  // Underline the link whose section is in the middle of the screen.
+  const hrefs = links.map((l) => l.href).join(" ");
+  useEffect(() => {
+    const targets = hrefs
+      .split(" ")
+      .map((h) => document.getElementById(h.replace(/^#/, "")))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (targets.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    const onTop = () => {
+      if (window.scrollY < window.innerHeight) setActive("");
+    };
+    window.addEventListener("scroll", onTop, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onTop);
+    };
+  }, [hrefs]);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -37,23 +58,22 @@ export function SiteNav({
     <header className="kh-nav" data-solid={solid || !floating} data-open={open}>
       <div className="kh-wrap kh-wrap--wide">
         <div className="kh-nav-bar">
-          <a className="kh-wordmark" href="#top" onClick={() => setOpen(false)}>
-            KMIDS HACK 2027
+          <a className="kh-wordmark kh-wordmark--logo" href="#top" onClick={() => setOpen(false)} aria-label="KMIDS HACK 2027, back to top">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/hack-logo-white.png" alt="" width={477} height={200} />
           </a>
           <nav aria-label="Page sections">
             <ul className="kh-nav-links">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
+                  <a href={link.href} aria-current={active === link.href ? "true" : undefined}>
+                    {link.label}
+                  </a>
                 </li>
               ))}
             </ul>
           </nav>
           <div className="kh-nav-end">
-            {/* Future: a "Participant login" link can sit beside this one. */}
-            <a className="kh-staff" href={staffHref}>
-              {staffLabel}
-            </a>
             <a className="kh-pill" href={registerHref} onClick={() => setOpen(false)}>
               Register
             </a>
@@ -82,11 +102,6 @@ export function SiteNav({
                 </a>
               </li>
             ))}
-            <li>
-              <a href={staffHref} onClick={() => setOpen(false)}>
-                {staffLabel}
-              </a>
-            </li>
           </ul>
         </nav>
       </div>

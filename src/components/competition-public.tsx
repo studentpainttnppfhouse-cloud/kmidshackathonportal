@@ -1,14 +1,31 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import "./competition-public.css";
+import { fontVars } from "@/components/site/hero-fonts";
 import { renderMarkdown } from "@/lib/markdown";
 import type { CompetitionSettings, Track } from "@/lib/competition/schema";
 import type { InfoDocs } from "@/components/competition-info";
 
-/** The white card every public competition page sits in. */
+/**
+ * The branded frame every public competition page sits in: navy poster
+ * backdrop with grain, the HACK logo header, and a cream card. It only
+ * re-themes the shared tokens, so form fields and behaviour are untouched.
+ */
 export function PublicShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="min-h-screen bg-brand-wash px-4 py-8 sm:py-12">
-      <div className="hs-card mx-auto max-w-2xl p-5 sm:p-8">{children}</div>
-      <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-faint">
+    <main className="cp-shell" style={fontVars as CSSProperties}>
+      <div className="cp-grain" aria-hidden="true" />
+      <header className="cp-head">
+        <a href="/" className="cp-logo" aria-label="KMIDS HACK 2027 home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/hack-logo-white.png" alt="" width={477} height={200} />
+        </a>
+        <p className="cp-title" aria-hidden="true">
+          <span>KMIDS</span> <span className="cp-pink">HACK</span> <span className="cp-year">2027</span>
+        </p>
+        <p className="cp-theme">MedTech &amp; Digital Health</p>
+      </header>
+      <div className="cp-card hs-card mx-auto max-w-2xl p-5 sm:p-8">{children}</div>
+      <p className="cp-foot">
         {footer}
         KMIDS Hackathon 2027
       </p>
