@@ -17,6 +17,7 @@ import {
 } from "@/lib/site/content";
 import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
 import { Countdown } from "@/components/site/countdown";
+import { Hero3D } from "@/components/site/hero-3d";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
 
 const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
@@ -93,14 +94,6 @@ function RegisterButtons({ internal, external }: { internal: string; external: s
   );
 }
 
-function Ecg() {
-  return (
-    <svg className="kh-ecg" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 12h130l8-9 10 18 10-14 8 5h226" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
 function Opens({ internal, external }: { internal: string; external: string }) {
   return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons internal={internal} external={external} />} />;
 }
@@ -117,32 +110,12 @@ function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: str
 
 function Hero({ s }: { s: SectionOf<"hero"> }) {
   return (
-    <section className="kh-section kh-pale kh-hero" aria-label="Introduction">
-      <div className="kh-wrap kh-wrap--wide">
-        {s.eyebrow ? <p className="kh-eyebrow">{s.eyebrow}</p> : null}
-        <h1 className="kh-display kh-hero-title">
-          {s.lines.map((line, i) => (
-            <span key={i}>{line}</span>
-          ))}
-        </h1>
-        {s.subtitle ? <p className="kh-hero-sub">{s.subtitle}</p> : null}
-        {s.facts.length > 0 ? (
-          <dl className="kh-facts">
-            {s.facts.map((fact, i) => (
-              <div className="kh-fact" key={i}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-        <Opens internal={s.internalCta} external={s.externalCta} />
-        <Ecg />
-        <div className="kh-hero-media">
-          <Slot slot={s.image} label="hero" ratio={[16, 9]} eager />
-        </div>
-      </div>
-    </section>
+    <Hero3D
+      eyebrow={s.eyebrow}
+      subtitle={s.subtitle}
+      facts={s.facts}
+      countdown={<Opens internal={s.internalCta} external={s.externalCta} />}
+    />
   );
 }
 
@@ -491,7 +464,7 @@ export function SiteView({
   };
 
   return (
-    <div className="kh-site" id="top">
+    <div className="kh-site" id="top" data-hero={sections[0]?.type === "hero" ? "3d" : undefined}>
       <a className="kh-skip" href="#kh-main">
         Skip to content
       </a>
