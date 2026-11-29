@@ -11,10 +11,15 @@ export type SiteNavLink = { href: string; label: string };
 export function SiteNav({
   links,
   registerHref,
+  staffHref,
+  staffLabel,
   floating = true,
 }: {
   links: SiteNavLink[];
   registerHref: string;
+  /** Where the staff link goes: /login, or /dashboard when already signed in. */
+  staffHref: string;
+  staffLabel: string;
   /** True when the dark hero is first, so the bar can sit clear over it. */
   floating?: boolean;
 }) {
@@ -45,6 +50,10 @@ export function SiteNav({
             </ul>
           </nav>
           <div className="kh-nav-end">
+            {/* Future: a "Participant login" link can sit beside this one. */}
+            <a className="kh-staff" href={staffHref}>
+              {staffLabel}
+            </a>
             <a className="kh-pill" href={registerHref} onClick={() => setOpen(false)}>
               Register
             </a>
@@ -73,6 +82,11 @@ export function SiteNav({
                 </a>
               </li>
             ))}
+            <li>
+              <a href={staffHref} onClick={() => setOpen(false)}>
+                {staffLabel}
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
