@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireViewer } from "@/lib/authorize";
 import { Avatar, ProgressBar, PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Teams & departments" };
 export const dynamic = "force-dynamic";
 
 export default async function DepartmentsPage() {
+  await guardPage();
   const viewer = await requireViewer();
 
   const departments = await db.department.findMany({

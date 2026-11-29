@@ -8,11 +8,13 @@ import { Banner, Card, EmptyState, PageHeader } from "@/components/ui";
 import { JUDGING_YEAR, maxTotal } from "@/lib/competition/judging";
 import { isJudge, loadEntries, loadJudging } from "@/lib/competition/judging-server";
 import { EntryList } from "./entry-list";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Judging" };
 export const dynamic = "force-dynamic";
 
 export default async function JudgingPage() {
+  await guardPage();
   const viewer = await requireViewer();
   const judge = await isJudge(viewer.id);
   const staff = canSeeJudgingResults(viewer);

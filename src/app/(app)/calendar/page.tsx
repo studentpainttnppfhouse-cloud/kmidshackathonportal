@@ -10,12 +10,14 @@ import {
 import { db } from "@/lib/db";
 import { loadTasks } from "../assignments/query";
 import { bangkokDay, canReadEntry, ids } from "@/lib/workspace-policy";
+import { guardPage } from "@/lib/page-guard";
 export const dynamic = "force-dynamic";
 export default async function CalendarPage({
   searchParams,
 }: {
   searchParams: Promise<{ event?: string }>;
 }) {
+  await guardPage();
   const sp = await searchParams;
   if (sp.event) redirect(`/calendar/${encodeURIComponent(sp.event)}`);
   const v = await requirePageAccess("calendar");

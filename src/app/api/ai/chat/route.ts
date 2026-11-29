@@ -1,6 +1,7 @@
 import { atLeast } from "@/lib/policy";
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/session";
+import { rateLimit, retryMessage } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 import { getGeminiConfig } from "@/lib/ai/config";
 import { runTurn, type Content } from "@/lib/ai/gemini";
@@ -26,6 +27,25 @@ export async function POST(request: Request) {
   if (!atLeast(viewer, "T2_HEAD")) {
     return NextResponse.json({ error: "The assistant is for department heads, admins and the owner." }, { status: 403 });
   }
+
+  // This route acts as the signed-in person (it can create announcements and
+  // edit tasks), so a request from another site is refused, like a Server
+  // Action would be.
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  let sameOrigin = false;
+  try {
+    sameOrigin = !!origin && !!host && new URL(origin).host === host;
+  } catch {
+    sameOrigin = false;
+  }
+  if (!sameOrigin) {
+    return NextResponse.json({ error: "That request was not understood." }, { status: 403 });
+  }
+
+  // Each turn spends the Gemini key; 30 a minute is plenty for a person.
+  const limit = rateLimit(`ai:${viewer.id}`, { limit: 30, windowMs: 60_000, blockMs: 60_000 });
+  if (!limit.ok) return NextResponse.json({ error: retryMessage(limit.retryAfter) }, { status: 429 });
 
   const config = await getGeminiConfig();
   if (!config.apiKey) {

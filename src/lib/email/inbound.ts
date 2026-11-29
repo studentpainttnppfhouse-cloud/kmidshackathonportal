@@ -159,7 +159,10 @@ export async function processInbound(payload: InboundPayload): Promise<InboundRe
     text: payload.text,
   });
   const eventId = `inbound:${key}`;
-  const messageIdHeader = payload.messageId?.trim() || null;
+  // The sender writes these headers. Only a plain <id@host> shape is kept, so
+  // nothing odd (line breaks, extra headers) can flow into a reply's headers.
+  const rawMessageId = payload.messageId?.trim() ?? "";
+  const messageIdHeader = /^<[^<>\s]{1,250}>$/.test(rawMessageId) ? rawMessageId : null;
 
   const existingEvent = await db.emailEvent.findUnique({ where: { id: eventId }, select: { id: true } });
   if (existingEvent) return { threadId: await threadOfKey(messageIdHeader), messageId: null, created: false, duplicate: true };
@@ -261,8 +264,8 @@ export async function processInbound(payload: InboundPayload): Promise<InboundRe
       bodyText: payload.text ?? null,
       bodyHtml: payload.html ?? null,
       messageIdHeader,
-      inReplyTo: payload.inReplyTo?.slice(0, 300) ?? null,
-      references: payload.references ?? null,
+      inReplyTo: messageIdsFromHeaders(payload.inReplyTo, null)[0] ?? null,
+      references: messageIdsFromHeaders(null, payload.references).slice(-20).join(" ") || null,
       sentAt: payload.date && !Number.isNaN(Date.parse(payload.date)) ? new Date(payload.date) : now,
     },
     select: { id: true },

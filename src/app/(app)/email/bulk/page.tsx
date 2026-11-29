@@ -7,6 +7,7 @@ import { LiveStatusPill } from "@/components/email/live";
 import { BulkBuilder } from "@/components/email/bulk-builder";
 import { CancelCampaignButton } from "@/components/email/thread-controls";
 import { requireEmail } from "../_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Bulk email" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 const STATUS: Record<string, string> = { draft: "Draft", queued: "Queued", sending: "Sending", done: "Done", cancelled: "Cancelled" };
 
 export default async function BulkEmailPage() {
+  await guardPage();
   await requireEmail("bulk");
   const [workflows, templates, campaigns] = await Promise.all([loadWorkflowOptions(), loadTemplates(), loadCampaigns()]);
 

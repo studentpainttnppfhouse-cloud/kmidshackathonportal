@@ -30,7 +30,16 @@ export function publicOrigin(): string {
       /* fall through */
     }
   }
-  return "http://localhost:3000";
+  // Render sets this to the service's public onrender.com address.
+  const render = process.env.RENDER_EXTERNAL_URL?.trim();
+  if (render) {
+    try {
+      return new URL(render).origin;
+    } catch {
+      /* fall through */
+    }
+  }
+  return process.env.NODE_ENV === "production" ? "https://kmidshackportal.com" : "http://localhost:3000";
 }
 
 function unsubscribeSecret(): string {

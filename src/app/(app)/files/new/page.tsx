@@ -5,11 +5,13 @@ import { requirePageAccess, can } from "@/lib/authorize";
 import { FileForm } from "@/components/content-forms";
 import { Banner, PageHeader } from "@/components/ui";
 import { MAX_UPLOAD_BYTES, formatBytes } from "@/lib/attachments";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Add an asset" };
 export const dynamic = "force-dynamic";
 
 export default async function NewFilePage() {
+  await guardPage();
   // A composer, not a page: a tier held at Read on files never reaches it.
   const viewer = await requirePageAccess("files", "edit");
 

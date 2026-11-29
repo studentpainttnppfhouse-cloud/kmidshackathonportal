@@ -1,2 +1,4 @@
 import {redirect} from "next/navigation";
-export default async function Legacy({params}:{params:Promise<{id:string}>}){const {id}=await params;redirect(`/drive/${id}`);}
+import { guardPage } from "@/lib/page-guard";
+export default async function Legacy({params}:{params:Promise<{id:string}>}){
+  await guardPage();const {id}=await params;redirect(`/drive/${id}`);}

@@ -37,7 +37,6 @@ export function JoinLinkForm({ departments }: { departments: JoinDept[] }) {
   const [role, setRole] = useState("");
   const [tier, setTier] = useState<Tier>("T1_MEMBER");
   const [limited, setLimited] = useState(true);
-  const [expires, setExpires] = useState(true);
 
   const slug = departments.find((d) => d.id === deptId)?.slug ?? "";
   // Only the roles a join link may actually grant. A link that offers
@@ -165,33 +164,19 @@ export function JoinLinkForm({ departments }: { departments: JoinDept[] }) {
         </div>
 
         <div className="rounded-xl border border-line p-3">
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <p className="text-sm font-semibold text-ink">Expires after</p>
+          <div className="mt-2 flex items-center gap-2">
             <input
-              type="checkbox"
-              checked={expires}
-              onChange={(e) => setExpires(e.target.checked)}
-              className="accent-pink-500"
+              name="days"
+              type="number"
+              min={1}
+              max={90}
+              defaultValue={JOIN_LINK_TTL_DAYS}
+              aria-label="Days before this link expires"
+              className="hs-input py-1.5 text-sm"
             />
-            Expire it after a while
-          </label>
-          {expires ? (
-            <div className="mt-2 flex items-center gap-2">
-              <input
-                name="days"
-                type="number"
-                min={1}
-                max={365}
-                defaultValue={JOIN_LINK_TTL_DAYS}
-                aria-label="Days before this link expires"
-                className="hs-input py-1.5 text-sm"
-              />
-              <span className="shrink-0 text-xs text-muted">days</span>
-            </div>
-          ) : (
-            <p className="mt-2 text-xs text-faint">
-              The link stays live until somebody switches it off.
-            </p>
-          )}
+            <span className="shrink-0 text-xs text-muted">days (90 at most)</span>
+          </div>
         </div>
       </div>
 

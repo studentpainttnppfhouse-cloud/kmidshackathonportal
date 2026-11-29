@@ -8,6 +8,7 @@ import { AssignmentFilters } from "@/components/assignment-filters";
 import { BoardView, ListView } from "./views";
 import { loadTasks } from "./query";
 import { TimingView } from "./timing-view";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Assignments board" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function AssignmentsPage({
 }: {
   searchParams: Promise<{ view?: string; dept?: string; status?: string; month?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const sp = await searchParams;
 

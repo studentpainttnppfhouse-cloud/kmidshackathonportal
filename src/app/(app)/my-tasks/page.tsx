@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { AssignmentFilters } from "@/components/assignment-filters";
 import { ListView } from "../assignments/views";
 import { loadTasks } from "../assignments/query";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "My assignments" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function MyTasksPage({
 }: {
   searchParams: Promise<{ dept?: string; status?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const sp = await searchParams;
   const { tasks, departments, creatable } = await loadTasks(viewer, { ...sp, mine: true });

@@ -7,6 +7,7 @@ import { SectionLinks } from "@/components/email/bits";
 import { LiveStatusPill } from "@/components/email/live";
 import { TestEmailForm } from "@/components/email/template-editor";
 import { requireEmail } from "../_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Email settings" };
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ function When({ at }: { at: Date | null }) {
 }
 
 export default async function EmailSettingsPage() {
+  await guardPage();
   await requireEmail("settings");
   const s = await loadSettingsStatus();
   const ready = s.env.resendKey && s.env.webhookSecret && s.env.inboundSecret;

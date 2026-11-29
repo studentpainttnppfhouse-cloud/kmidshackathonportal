@@ -17,11 +17,13 @@ import {
 } from "@/components/ui";
 import { timeAgo } from "@/lib/dates";
 import { assetLinks } from "@/lib/attachment-access";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Department" };
 export const dynamic = "force-dynamic";
 
 export default async function DepartmentPage({ params }: { params: Promise<{ slug: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { slug } = await params;
 

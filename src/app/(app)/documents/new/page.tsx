@@ -1,2 +1,4 @@
 import {redirect} from "next/navigation";
-export default function NewDocument(){redirect("/drive/new");}
+import { guardPage } from "@/lib/page-guard";
+export default async function NewDocument(){
+  await guardPage();redirect("/drive/new");}

@@ -88,7 +88,8 @@ export function messageWhere(p: InboxParams, viewerId: string): Prisma.EmailMess
     and.push({
       OR: [
         { subject: { contains: p.q } },
-        { bodyText: { contains: p.q } },
+        // Automated mail (no sender) is searched by subject only.
+        { bodyText: { contains: p.q }, sentById: { not: null } },
         { bodyMarkdown: { contains: p.q } },
         { thread: { is: { participantEmail: { contains: p.q } } } },
       ],

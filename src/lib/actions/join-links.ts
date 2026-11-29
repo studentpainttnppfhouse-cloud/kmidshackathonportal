@@ -7,8 +7,8 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { assertCan, requireViewer } from "@/lib/authorize";
 import { emailSchema, generateCode, hashPassword, normalizeEmail, passwordSchema } from "@/lib/auth";
-import { JOIN_LINK_MAX_TIER, JOIN_LINK_MAX_USES, TIER_ORDER } from "@/lib/constants";
-import { RULES, clearRateLimit, rateLimit, retryMessage } from "@/lib/rate-limit";
+import { JOIN_LINK_MAX_TIER, JOIN_LINK_MAX_USES, JOIN_LINK_TTL_DAYS, TIER_ORDER } from "@/lib/constants";
+import { RULES, clearRateLimitShared, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { clientIp, displayIp, looksAutomated, userAgent } from "@/lib/request";
 import { createSession } from "@/lib/session";
 import { JOIN_LINK_MESSAGE, joinLinkMessage, joinLinkStatus } from "@/lib/join-links";
@@ -60,8 +60,7 @@ const createSchema = z.object({
     .number()
     .int()
     .min(1, "Give the link at least a day.")
-    .max(365, "A year is the longest a join link may live.")
-    .optional(),
+    .max(90, "90 days is the longest a join link may live."),
 });
 
 export type JoinLinkState = FormState & { code?: string };
@@ -76,7 +75,7 @@ export async function createJoinLink(
   const limit = rateLimit(`write:${viewer.id}`, RULES.write);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
-  // "Unlimited" and "never expires" are real choices, so the two fields are
+  // "Unlimited uses" is a real choice, so that field is
   // read as optional rather than defaulted — an empty box means no ceiling.
   const usesRaw = String(formData.get("maxUses") ?? "").trim();
   const daysRaw = String(formData.get("days") ?? "").trim();
@@ -87,7 +86,9 @@ export async function createJoinLink(
     departmentId: formData.get("departmentId") ?? "",
     roleTitle: formData.get("roleTitle") ?? "",
     maxUses: usesRaw === "" ? undefined : usesRaw,
-    days: daysRaw === "" ? undefined : daysRaw,
+    // Every join link expires. A link that lives forever is a link that ends
+    // up in an old group chat years later and still works.
+    days: daysRaw === "" ? JOIN_LINK_TTL_DAYS : daysRaw,
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
@@ -118,7 +119,7 @@ export async function createJoinLink(
       roleTitle: d.roleTitle || null,
       createdById: viewer.id,
       maxUses: d.maxUses ?? null,
-      expiresAt: d.days ? new Date(Date.now() + d.days * 24 * 60 * 60 * 1000) : null,
+      expiresAt: new Date(Date.now() + d.days * 24 * 60 * 60 * 1000),
     },
   });
 
@@ -169,7 +170,7 @@ export async function revokeJoinLink(id: string): Promise<void> {
 export async function useJoinLink(_prev: FormState, formData: FormData): Promise<FormState> {
   const ip = await clientIp();
 
-  const limit = rateLimit(`code:${ip}`, RULES.code);
+  const limit = await rateLimitShared(`code:${ip}`, RULES.code);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
 
   if (looksAutomated(formData)) {
@@ -203,10 +204,16 @@ export async function useJoinLink(_prev: FormState, formData: FormData): Promise
     return { error: JOIN_LINK_MESSAGE.revoked };
   }
 
-  const existing = await db.user.findUnique({ where: { email } });
-  if (existing?.passwordHash) {
+  // A join link only ever creates a NEW account. It used to fill in the
+  // password of an account an admin had pre-created (a CSV import, Add person),
+  // keeping that account's tier. Since a join link does not prove the person
+  // owns the address they typed, that let anyone with the poster claim a
+  // colleague's pre-made T3 account. Pre-created accounts set their password
+  // through Forgot password, which does prove ownership by email.
+  const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
+  if (existing) {
     return {
-      error: "That address already has an account. Sign in instead, or ask an admin for a reset.",
+      error: "That address already has an account. Sign in, or use Forgot password to set your password.",
     };
   }
 
@@ -226,40 +233,30 @@ export async function useJoinLink(_prev: FormState, formData: FormData): Promise
 
   const passwordHash = await hashPassword(password);
 
-  const user = existing
-    ? await db.user.update({
-        where: { id: existing.id },
-        data: {
-          passwordHash,
-          name: existing.name || name,
-          // The higher of the two wins. A CSV import may already have put
-          // somebody at T3; joining through a member link must not demote
-          // them, and the link's own tier is capped above, so this cannot
-          // promote anybody either.
-          tier: TIER_ORDER[existing.tier] > TIER_ORDER[link.tier] ? existing.tier : link.tier,
-          departmentId: existing.departmentId ?? link.departmentId,
-          roleTitle: existing.roleTitle ?? link.roleTitle,
-          joinedViaLinkId: link.id,
-          isActive: true,
-          failedLogins: 0,
-          lockedUntil: null,
-          lastLoginAt: new Date(),
-        },
-      })
-    : await db.user.create({
-        data: {
-          email,
-          passwordHash,
-          name,
-          tier: link.tier,
-          departmentId: link.departmentId,
-          roleTitle: link.roleTitle,
-          joinedViaLinkId: link.id,
-          lastLoginAt: new Date(),
-        },
-      });
+  let user;
+  try {
+    user = await db.user.create({
+      data: {
+        email,
+        passwordHash,
+        name,
+        tier: link.tier,
+        departmentId: link.departmentId,
+        roleTitle: link.roleTitle,
+        joinedViaLinkId: link.id,
+        lastLoginAt: new Date(),
+      },
+    });
+  } catch (error) {
+    // Two sign-ups for the same address at once: give the use back.
+    await db.inviteLink.update({ where: { id: link.id }, data: { useCount: { decrement: 1 } } });
+    if ((error as { code?: string }).code === "P2002") {
+      return { error: "That address already has an account. Sign in, or use Forgot password to set your password." };
+    }
+    throw error;
+  }
 
-  clearRateLimit(`code:${ip}`);
+  await clearRateLimitShared(`code:${ip}`);
 
   await createSession(user.id, { userAgent: await userAgent(), ip: await displayIp() });
   await audit(user.id, "join_link.used", {

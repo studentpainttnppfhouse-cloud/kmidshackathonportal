@@ -7,6 +7,7 @@ import { endOfWeek, timeAgo } from "@/lib/dates";
 import { Countdown } from "@/components/countdown";
 import { AssignmentRow, type AssignmentSummary } from "@/components/assignment-row";
 import { Avatar, Banner, Card, EmptyState, SectionTitle, PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ denied?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { denied } = await searchParams;
   const deptId = viewer.departmentId;

@@ -3,8 +3,10 @@ import { requirePageAccess, atLeast, canEditPage } from "@/lib/authorize";
 import { db } from "@/lib/db";
 import { canReadEntry } from "@/lib/workspace-policy";
 import { PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 export const dynamic = "force-dynamic";
 export default async function Meetings() {
+  await guardPage();
   const v = await requirePageAccess("calendar");
   const rows = await db.calendarEntry.findMany({
     where: { kind: "meeting", deletedAt: null },

@@ -325,9 +325,13 @@ export async function resolveParent(
         parentType,
         parentId,
         departmentId: row.departmentId,
-        // Profile photos are shown on every task, comment and people card, so
-        // reading one is reading the portal.
-        canRead: can(viewer, "read", { kind: "user", userId: parentId }),
+        // Profile reference files can be personal (an admin attaching a
+        // document to someone's profile), so only the person and staff who
+        // may edit that profile can read them. Profile photos are stored
+        // separately (avatar_images) and are not affected.
+        canRead:
+          parentId === viewer.id ||
+          can(viewer, "update", { kind: "user", userId: parentId }),
         // Yourself, or an admin adding reference files to someone's profile.
         canWrite:
           parentId === viewer.id ||

@@ -266,11 +266,16 @@ export async function updateAssignment(_prev: FormState, formData: FormData): Pr
   const approving = d.status === "APPROVED" || d.status === "DONE";
   const wasApproved = await db.assignment.findUnique({
     where: { id },
-    select: { status: true, approvedById: true },
+    select: { status: true, approvedById: true, approvedAt: true },
   });
-  if (approving && wasApproved?.status !== d.status) {
+  const sameStatus = wasApproved?.status === d.status;
+  if (approving && !sameStatus) {
     assertCan(viewer, "approve", resource);
   }
+  // Editing a task that is already approved keeps the original approver.
+  // Writing the editor's id here let a member who owns a DONE task become its
+  // "approver" in the record just by saving an edit.
+  const keepApproval = approving && sameStatus && wasApproved?.approvedById;
 
   await db.$transaction(async (tx) => {
     const assignment = await tx.assignment.update({
@@ -284,8 +289,8 @@ export async function updateAssignment(_prev: FormState, formData: FormData): Pr
         status: d.status,
         linkUrl: d.linkUrl || null,
         recurrence: d.recurrence || null,
-        approvedById: approving ? viewer.id : null,
-        approvedAt: approving ? new Date() : null,
+        approvedById: keepApproval ? wasApproved!.approvedById : approving ? viewer.id : null,
+        approvedAt: keepApproval ? wasApproved!.approvedAt : approving ? new Date() : null,
         ...(changed
           ? { assignees: { deleteMany: {}, create: assigneeIds.map((userId) => ({ userId })) } }
           : {}),

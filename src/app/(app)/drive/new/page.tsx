@@ -2,7 +2,9 @@ import { requirePageAccess } from "@/lib/authorize";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { DriveForm } from "@/components/workspace-forms";
+import { guardPage } from "@/lib/page-guard";
 export default async function NewDrive() {
+  await guardPage();
   const v = await requirePageAccess("documents", "edit");
   const [people, departments] = await Promise.all([
     db.user.findMany({

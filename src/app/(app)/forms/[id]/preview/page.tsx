@@ -10,6 +10,7 @@ import { CompetitionForm } from "@/components/competition-form";
 import { InfoButtons } from "@/components/competition-info";
 import { EventLinks, Markdown, buildInfoDocs } from "@/components/competition-public";
 import { Banner } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Preview" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
  * submit button here goes to an action that saves nothing.
  */
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
   const loaded = await loadWorkflow(id);

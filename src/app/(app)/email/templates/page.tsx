@@ -6,11 +6,13 @@ import { SectionLinks } from "@/components/email/bits";
 import { TemplateEditor, TemplateRow } from "@/components/email/template-editor";
 import { DeleteTemplateButton } from "@/components/email/thread-controls";
 import { requireEmail } from "../_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Email templates" };
 export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage() {
+  await guardPage();
   const viewer = await requireEmail("send");
   const templates = await loadTemplates();
   const admin = canEmail(viewer, "settings");

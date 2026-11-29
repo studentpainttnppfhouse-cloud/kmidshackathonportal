@@ -4,11 +4,13 @@ import { db } from "@/lib/db";
 import { requirePageAccess, can } from "@/lib/authorize";
 import { AnnouncementForm } from "@/components/content-forms";
 import { PageHeader } from "@/components/ui";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "New announcement" };
 export const dynamic = "force-dynamic";
 
 export default async function NewAnnouncementPage() {
+  await guardPage();
   // A composer, not a page: a tier held at Read on announcements never reaches it.
   const viewer = await requirePageAccess("announcements", "edit");
   const departments = await db.department.findMany({ orderBy: { sortOrder: "asc" } });

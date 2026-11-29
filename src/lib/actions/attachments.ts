@@ -212,7 +212,11 @@ export async function deleteAttachment(id: string): Promise<void> {
   // Whoever attached it may take it back; otherwise it takes write access to
   // the parent, which is the same rule the rest of the portal uses for
   // somebody else's work.
-  const mine = attachment.uploadedById === viewer.id;
+  // Files a participant or an email brought in are recorded as uploaded by
+  // the form owner or nobody, so "you uploaded it" does not apply to them:
+  // those always need write access to the parent.
+  const ownershipCounts = !/^(competition_|form_response|email_message)/.test(attachment.parentType);
+  const mine = ownershipCounts && attachment.uploadedById === viewer.id && !viewer.isAlumni;
   if (!mine && !parent.canWrite) return;
 
   await db.attachment.update({ where: { id }, data: { deletedAt: new Date() } });

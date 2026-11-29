@@ -13,6 +13,7 @@ import { LiveStatusPill } from "@/components/email/live";
 import { Composer } from "@/components/email/composer";
 import { AssignControl, MarkRead, NoteForm, StatusControl } from "@/components/email/thread-controls";
 import { requireEmail } from "../_guard";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Conversation" };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ function Body({ text }: { text: string }) {
 }
 
 export default async function ThreadPage({ params, searchParams }: Props) {
+  await guardPage();
   const viewer = await requireEmail("view");
   const { threadId } = await params;
   const { draft: draftParam } = await searchParams;

@@ -16,6 +16,7 @@ import { TIER_BLURB, TIER_LABEL, TIER_ORDER } from "@/lib/constants";
 import { formatDateLong, timeAgo } from "@/lib/dates";
 import { decryptField } from "@/lib/crypto";
 import type { Tier } from "@prisma/client";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -50,6 +51,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
+  await guardPage();
   const viewer = await requireViewer();
   const sp = await searchParams;
   const tab: TabKey = TABS.some((t) => t.key === sp.tab) ? (sp.tab as TabKey) : "account";

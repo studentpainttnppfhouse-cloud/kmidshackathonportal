@@ -10,11 +10,13 @@ import { Attachments } from "@/components/attachments";
 import { attachmentsByParent } from "@/lib/attachment-access";
 import { MAX_UPLOAD_BYTES, canRenderInline, kindOf } from "@/lib/attachments";
 import { formatDateTime } from "@/lib/dates";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Announcement" };
 export const dynamic = "force-dynamic";
 
 export default async function AnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
 

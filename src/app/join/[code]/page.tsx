@@ -6,7 +6,11 @@ import { TIER_LABEL } from "@/lib/constants";
 import { joinLinkMessage, joinLinkStatus } from "@/lib/join-links";
 import { JoinForm } from "./join-form";
 
-export const metadata: Metadata = { title: "Join the team · Hackathon Studio" };
+export const metadata: Metadata = {
+  title: "Join the team · Hackathon Studio",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
 export const dynamic = "force-dynamic";
 
 /**

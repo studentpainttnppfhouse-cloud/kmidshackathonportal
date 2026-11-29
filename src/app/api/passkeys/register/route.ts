@@ -6,7 +6,8 @@ import {
 } from "@simplewebauthn/server";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { getViewer } from "@/lib/session";
+import { currentSessionStartedAt, getViewer } from "@/lib/session";
+import { RECENT_SIGN_IN_MINUTES } from "@/lib/constants";
 import { RULES, rateLimit } from "@/lib/rate-limit";
 import { userAgent } from "@/lib/request";
 import { RP_NAME, labelFromUserAgent, relyingParty, storeChallenge, takeChallenge } from "@/lib/passkeys";
@@ -14,10 +15,23 @@ import { RP_NAME, labelFromUserAgent, relyingParty, storeChallenge, takeChalleng
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+/**
+ * Adding a passkey creates a new way into the account. Someone who stole a
+ * session cookie could otherwise add their own passkey and keep access after
+ * the password is changed. So it is only allowed shortly after a real sign-in.
+ */
+async function signedInRecently(): Promise<boolean> {
+  const started = await currentSessionStartedAt();
+  return !!started && Date.now() - started.getTime() < RECENT_SIGN_IN_MINUTES * 60 * 1000;
+}
+
+const STALE_SIGN_IN = `For safety, sign out and sign in again, then add the passkey within ${RECENT_SIGN_IN_MINUTES} minutes.`;
+
 /** GET: options for adding a passkey to the signed-in account. */
 export async function GET() {
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Signed out" }, { status: 401 });
+  if (!(await signedInRecently())) return NextResponse.json({ error: STALE_SIGN_IN }, { status: 403 });
 
   const { rpID } = await relyingParty();
   const existing = await db.passkey.findMany({
@@ -36,7 +50,7 @@ export async function GET() {
       id: c.credentialId,
       transports: c.transports ? (JSON.parse(c.transports) as never) : undefined,
     })),
-    authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
   });
 
   await storeChallenge("register", options.challenge);
@@ -50,6 +64,7 @@ export async function POST(request: NextRequest) {
 
   const limit = rateLimit(`write:${viewer.id}`, RULES.write);
   if (!limit.ok) return NextResponse.json({ error: "Too many attempts." }, { status: 429 });
+  if (!(await signedInRecently())) return NextResponse.json({ error: STALE_SIGN_IN }, { status: 403 });
 
   const challenge = await takeChallenge("register");
   if (!challenge) return NextResponse.json({ error: "That took too long. Try again." }, { status: 400 });
@@ -64,7 +79,7 @@ export async function POST(request: NextRequest) {
       expectedChallenge: challenge,
       expectedOrigin: origin,
       expectedRPID: rpID,
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
     if (!verification.verified || !verification.registrationInfo) throw new Error("not verified");
 

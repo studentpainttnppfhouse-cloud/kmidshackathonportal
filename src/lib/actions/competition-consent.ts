@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { requireViewer } from "@/lib/authorize";
 import { canCompetition } from "@/lib/policy";
 import { clientIp, looksAutomated } from "@/lib/request";
-import { rateLimit, retryMessage, RULES } from "@/lib/rate-limit";
+import { RULES, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { keyQuestionIds, parseSettings, settingsSchema, type CAnswers } from "@/lib/competition/schema";
 import { bangkokTimestamp, loadWorkflow, storeTeamFile, teamByToken } from "@/lib/competition/server";
 import {
@@ -41,7 +41,7 @@ function isUniqueClash(error: unknown): boolean {
 
 export async function signConsent(_prev: ConsentState, formData: FormData): Promise<ConsentState> {
   const ip = await clientIp();
-  const limit = rateLimit(`competition-consent:${ip}`, SIGN_RULE);
+  const limit = await rateLimitShared(`competition-consent:${ip}`, SIGN_RULE);
   if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
   if (looksAutomated(formData)) return { error: "That did not go through. Please reload the page and try again." };
 

@@ -18,6 +18,7 @@ import {
   type ConsentPart,
   type ConsentPayload,
 } from "@/lib/competition/consent";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Team" };
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ type Stored = { answers?: CAnswers; files?: Record<string, string>; shown?: stri
  * without a link, and the file endpoint refuses them too.
  */
 export default async function TeamDetailPage({ params }: { params: Promise<{ id: string; teamId: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id, teamId } = await params;
   const loaded = await loadWorkflow(id);
@@ -119,8 +121,20 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
 
       <Card>
         <SectionTitle>Review</SectionTitle>
+        {/* Only the fields the form shows. Passing the whole row sent every
+            stage's answers (health, guardian contacts) to the browser. */}
         {canCompetition(viewer, "review") ? (
-          <ReviewForm team={team} canChooseFinalists={canCompetition(viewer, "edit")} />
+          <ReviewForm
+            team={{
+              id: team.id,
+              track: team.track,
+              paymentStatus: team.paymentStatus,
+              registrationStatus: team.registrationStatus,
+              accessChecked: team.accessChecked,
+              finalist: team.finalist,
+              staffNotes: team.staffNotes,
+            }}
+            canChooseFinalists={canCompetition(viewer, "edit")} />
         ) : (
           <p className="text-sm text-muted">You can read this registration but not change its status.</p>
         )}

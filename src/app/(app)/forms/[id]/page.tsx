@@ -14,11 +14,13 @@ import { Banner, LastUpdated } from "@/components/ui";
 import { formatDateLong } from "@/lib/dates";
 import { loadWorkflow } from "@/lib/competition/server";
 import { CompetitionManage } from "@/components/competition-manage";
+import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Form" };
 export const dynamic = "force-dynamic";
 
 export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
+  await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
 

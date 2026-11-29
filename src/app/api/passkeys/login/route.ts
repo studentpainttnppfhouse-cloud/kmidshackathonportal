@@ -7,7 +7,7 @@ import {
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { createSession } from "@/lib/session";
-import { RULES, rateLimit, retryMessage } from "@/lib/rate-limit";
+import { RULES, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { clientIp, displayIp, userAgent } from "@/lib/request";
 import { relyingParty, storeChallenge, takeChallenge } from "@/lib/passkeys";
 
@@ -17,7 +17,7 @@ export const runtime = "nodejs";
 /** GET: a discoverable-credential challenge (no username needed). */
 export async function GET() {
   const { rpID } = await relyingParty();
-  const options = await generateAuthenticationOptions({ rpID, userVerification: "preferred" });
+  const options = await generateAuthenticationOptions({ rpID, userVerification: "required" });
   await storeChallenge("login", options.challenge);
   return NextResponse.json(options);
 }
@@ -25,7 +25,7 @@ export async function GET() {
 /** POST: verify the assertion and sign the person in. */
 export async function POST(request: NextRequest) {
   const ip = await clientIp();
-  const limit = rateLimit(`login:${ip}`, RULES.login);
+  const limit = await rateLimitShared(`login:${ip}`, RULES.login);
   if (!limit.ok) return NextResponse.json({ error: retryMessage(limit.retryAfter) }, { status: 429 });
 
   const fail = "That passkey did not work. Try again or use your password.";
@@ -56,7 +56,9 @@ export async function POST(request: NextRequest) {
       expectedChallenge: challenge,
       expectedOrigin: origin,
       expectedRPID: rpID,
-      requireUserVerification: false,
+      // The device must check its PIN, fingerprint or face, so a lost security
+      // key on its own is not enough to sign in.
+      requireUserVerification: true,
       credential: {
         id: passkey.credentialId,
         publicKey: new Uint8Array(passkey.publicKey),

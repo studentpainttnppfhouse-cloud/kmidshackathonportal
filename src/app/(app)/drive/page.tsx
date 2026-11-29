@@ -5,6 +5,7 @@ import { ids } from "@/lib/workspace-policy";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { DriveLibrary } from "@/components/drive-library";
+import { guardPage } from "@/lib/page-guard";
 export const dynamic = "force-dynamic";
 
 export default async function Drive({
@@ -12,6 +13,7 @@ export default async function Drive({
 }: {
   searchParams: Promise<{ view?: string; q?: string }>;
 }) {
+  await guardPage();
   const viewer = await requirePageAccess("documents");
   const params = await searchParams;
   const items = await driveItems(viewer);
