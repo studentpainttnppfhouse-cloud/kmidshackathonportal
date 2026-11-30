@@ -290,13 +290,7 @@ body {
    covers whatever is at the bottom of the page — which, on a form, is the
    button the person is trying to press. */
 body[data-cookie-notice="1"] {
-  padding-bottom: 6rem;
-}
-
-@media (min-width: 640px) {
-  body[data-cookie-notice="1"] {
-    padding-bottom: 5rem;
-  }
+  padding-bottom: 5.5rem;
 }
 
 /* The default hairline colour for anything that declares a border width but no
@@ -1007,50 +1001,49 @@ body[data-cookie-notice="1"] {
   position: fixed;
   left: 16px;
   bottom: 16px;
-  right: auto;
   z-index: 50;
-  width: calc(100% - 32px);
-  max-width: 440px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 14px;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
   background: #1b2340;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px rgba(10, 14, 32, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(10, 14, 32, 0.35);
   color: #e8ebf5;
-  animation: hs-enter 0.3s ease-out both;
-}
-.hs-cookie p {
-  flex: 1 1 auto;
-  margin: 0;
   font-family: Inter, Poppins, system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.35;
-  color: #e8ebf5;
+  line-height: 1;
+  animation: hs-enter 0.3s ease-out both;
 }
-.hs-cookie p strong {
+.hs-cookie .hs-cookie-label {
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+}
+.hs-cookie .hs-cookie-more {
+  color: #ffc4d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hs-cookie .hs-cookie-more:hover {
+  color: #fff;
 }
 .hs-cookie .hs-cookie-accept {
   flex: none;
-  min-height: 32px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
   background: #c2346a;
   color: #fff;
-  font-family: Inter, Poppins, system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 .hs-cookie .hs-cookie-accept:hover {
   background: #a82a5a;
 }
+.hs-cookie a:focus-visible,
 .hs-cookie .hs-cookie-accept:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
@@ -1060,16 +1053,11 @@ body[data-cookie-notice="1"] {
     left: 12px;
     right: 12px;
     bottom: 12px;
-    width: auto;
-    max-width: none;
-    max-height: 150px;
-    padding: 8px 10px 8px 12px;
+    justify-content: space-between;
     gap: 10px;
-    font-size: 16px;
   }
-  .hs-cookie p {
-    font-size: 16px;
-    line-height: 1.3;
+  .hs-cookie .hs-cookie-label {
+    flex: 1 1 auto;
   }
 }
 

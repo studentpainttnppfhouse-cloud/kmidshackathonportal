@@ -291,3 +291,68 @@
   background: #1b2147;
   color: #fff;
 }
+
+/* Privacy and Terms pages: the same poster frame, a wider cream card of prose. */
+.cp-legal .cp-card {
+  max-width: 46rem;
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--hs-ink);
+}
+.cp-legal .cp-updated {
+  margin: 0 0 20px;
+  font-family: var(--f-label);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c2346a;
+}
+.cp-legal .cp-card h2 {
+  margin: 28px 0 8px;
+  scroll-margin-top: 16px;
+  font-family: var(--f-title);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--hs-ink);
+}
+.cp-legal .cp-card h2:first-of-type {
+  margin-top: 8px;
+}
+.cp-legal .cp-card p,
+.cp-legal .cp-card li {
+  font-size: 16px;
+}
+.cp-legal .cp-card p {
+  margin: 0 0 12px;
+}
+.cp-legal .cp-card ul {
+  margin: 0 0 12px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.cp-legal .cp-card li {
+  margin: 0 0 6px;
+}
+.cp-legal .cp-card a {
+  color: #c2346a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cp-legal .cp-card a:hover {
+  color: #8f2350;
+}
+.cp-legal .cp-card a:focus-visible {
+  outline: 2px solid #1b2147;
+  outline-offset: 2px;
+}
+.cp-legal .cp-foot {
+  max-width: 46rem;
+}
+.cp-legal .cp-foot a + a {
+  margin-left: 18px;
+}
