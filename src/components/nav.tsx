@@ -77,7 +77,7 @@ export function AppNav({
   // first client render agree.
   useEffect(() => {
     try {
-      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+      setCollapsed(localStorage.getItem(COLLAPSE_KEY) !== "0");
     } catch {}
   }, []);
   const toggleCollapsed = () =>
@@ -305,10 +305,10 @@ export function AppNav({
           </>
         ) : (
           <>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
               <div className="relative mb-5 mt-2 flex justify-center px-1">
                 <Wordmark />
-                <div className="absolute -right-2 top-1/2 -translate-y-1/2">{collapseButton}</div>
+                <div className="absolute right-0 top-1/2 -translate-y-1/2">{collapseButton}</div>
               </div>
               <NavSearch />
               {links}
