@@ -189,12 +189,10 @@ const COOKIE_NOTICE_KEY = "hs-cookie-notice";
 /**
  * A notice, not a consent gate.
  *
- * The portal sets exactly one cookie, it is the session, and it is strictly
- * necessary — there is no analytics, no advertising and no third-party tag, so
- * under PDPA and the GDPR alike there is nothing here that requires opt-in.
- * Offering an "accept / reject" choice would be theatre: rejecting would have
- * to log the person out. So this says what is stored and why, once, and gets
- * out of the way.
+ * The portal sets only the sign-in cookies (hs_session for staff, kh_applicant
+ * for applicants), and they are strictly necessary. There is no analytics, no
+ * advertising and no third-party tag, so there is nothing to opt in or out of.
+ * The banner is therefore one word, an OK button and a link to the details.
  */
 export function CookieNotice() {
   const [visible, setVisible] = useState(false);
@@ -208,10 +206,8 @@ export function CookieNotice() {
     }
   }, []);
 
-  // A fixed bar across the bottom of the viewport sits *on top* of whatever is
-  // at the bottom of the page — which on a form is the submit button. The
-  // notice therefore reserves its own space instead of borrowing it, and gives
-  // it back the moment it is dismissed.
+  // The banner reserves its own space at the foot of the page instead of
+  // covering the last control, and gives it back once dismissed.
   useEffect(() => {
     document.body.dataset.cookieNotice = visible ? "1" : "0";
     return () => {
@@ -231,13 +227,13 @@ export function CookieNotice() {
   if (!visible) return null;
 
   return (
-    <div className="hs-cookie hs-no-print" role="region" aria-label="Cookie notice">
-      <p>
-        This portal keeps <strong>one</strong> cookie: the sign-in that keeps you logged in on
-        this device. No analytics, no tracking, nothing shared with anyone else.
-      </p>
+    <div className="hs-cookie hs-no-print" role="region" aria-label="Cookies">
+      <strong className="hs-cookie-label">Cookies</strong>
+      <a href="/privacy#cookies" className="hs-cookie-more">
+        Read more
+      </a>
       <button type="button" onClick={dismiss} className="hs-cookie-accept">
-        Got it
+        OK
       </button>
     </div>
   );
