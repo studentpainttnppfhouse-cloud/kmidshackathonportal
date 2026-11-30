@@ -53,10 +53,18 @@ type Common = {
   info?: InfoDocs | null;
 };
 
+/** Result of saving a draft (applicant accounts only). */
+export type DraftState = { error?: string; ok?: string };
+
 type RegisterProps = Common & {
   mode: "register";
   action: (state: RegisterState, formData: FormData) => Promise<RegisterState>;
   payment?: PaymentPanel | null;
+  /** Applicant accounts: saved answers to put back, and the save action. */
+  draft?: Record<string, string>;
+  draftAction?: (state: DraftState, formData: FormData) => Promise<DraftState>;
+  /** Extra hidden fields posted with both buttons, e.g. the application id. */
+  hidden?: Record<string, string>;
 };
 
 type StageProps = Common & {
@@ -103,8 +111,53 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
     register ? async (s: StageState) => s : (props as StageProps).action,
     {} as StageState,
   );
+  const [draftState, draftFormAction] = useActionState(
+    register && (props as RegisterProps).draftAction
+      ? (props as RegisterProps).draftAction!
+      : async (s: DraftState) => s,
+    {} as DraftState,
+  );
   const serverError = register ? registerState.error : stageState.error;
   const serverField = register ? registerState.field : stageState.field;
+
+  // --- Saved draft (applicant accounts) ----------------------------------
+  // Fields are uncontrolled, so a saved draft is put back by name once they
+  // exist. Parts of the form that only appear after an earlier answer (member
+  // blocks, follow-up questions) are filled on later passes, as `values`
+  // changes. After any action React resets the form, so the same pass runs
+  // again from the draft plus whatever was typed since.
+  const draft = register ? (props as RegisterProps).draft : undefined;
+  const applied = useRef<Set<string>>(new Set());
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const [pass, setPass] = useState(0);
+
+  useEffect(() => {
+    if (!draft) return;
+    applied.current = new Set();
+    const timer = setTimeout(() => setPass((n) => n + 1), 60);
+    return () => clearTimeout(timer);
+  }, [draft, serverError, draftState]);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!draft || !form) return;
+    const wanted = { ...draft, ...valuesRef.current };
+    let changed = false;
+    for (const [name, value] of Object.entries(wanted)) {
+      if (applied.current.has(name)) continue;
+      const found = form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(name)}"]`);
+      if (found.length === 0) continue;
+      found.forEach((el) => {
+        if (el.type === "file") return;
+        if (el.type === "radio" || el.type === "checkbox") el.checked = el.value === value;
+        else el.value = value;
+      });
+      applied.current.add(name);
+      changed = true;
+    }
+    if (changed) setValues(readValues(form));
+  }, [draft, pass, values]);
 
   const read = (name: string) => values[name] ?? "";
   const members = register
@@ -186,6 +239,11 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
     >
       <input type="hidden" name="formId" value={props.formId} />
       {register ? <input type="hidden" name="idempotencyKey" value={idempotencyKey} /> : null}
+      {register && (props as RegisterProps).hidden
+        ? Object.entries((props as RegisterProps).hidden!).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))
+        : null}
       {!register ? <input type="hidden" name="token" value={(props as StageProps).token} /> : null}
       <div className="hs-honeypot" aria-hidden="true">
         <label htmlFor="company_website">Company website (leave this empty)</label>
@@ -299,7 +357,23 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
             Review before submitting
           </button>
         )}
+        {register && (props as RegisterProps).draftAction ? (
+          <button type="submit" formAction={draftFormAction} className="hs-btn hs-btn-secondary">
+            Save draft
+          </button>
+        ) : null}
       </div>
+      {register && (props as RegisterProps).draftAction ? (
+        draftState.error ? (
+          <p role="alert" className="hs-feedback hs-feedback-error">
+            <span aria-hidden="true">⚠</span> {draftState.error}
+          </p>
+        ) : draftState.ok ? (
+          <p role="status" className="hs-feedback hs-feedback-ok">
+            <span aria-hidden="true">✓</span> {draftState.ok}
+          </p>
+        ) : null
+      ) : null}
     </form>
   );
 }

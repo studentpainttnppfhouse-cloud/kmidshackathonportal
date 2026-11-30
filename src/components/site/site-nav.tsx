@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useApplicantSignedIn } from "@/components/applicant-nav";
 
 export type SiteNavLink = { href: string; label: string };
 
@@ -21,6 +22,10 @@ export function SiteNav({
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  // "Login" for visitors, "Applications" once signed in as an applicant.
+  const signedIn = useApplicantSignedIn();
+  const accountHref = signedIn ? "/applications" : "/applicant/login";
+  const accountLabel = signedIn ? "Applications" : "Login";
 
   // Underline the link whose section is in the middle of the screen.
   const hrefs = links.map((l) => l.href).join(" ");
@@ -71,6 +76,9 @@ export function SiteNav({
                   </a>
                 </li>
               ))}
+              <li>
+                <a href={accountHref}>{accountLabel}</a>
+              </li>
             </ul>
           </nav>
           <div className="kh-nav-end">
@@ -102,6 +110,11 @@ export function SiteNav({
                 </a>
               </li>
             ))}
+            <li>
+              <a href={accountHref} onClick={() => setOpen(false)}>
+                {accountLabel}
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
