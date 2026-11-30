@@ -70,7 +70,7 @@ export function PageHeader({
           <Mixed>{title}</Mixed>
         </h1>
         {subtitle ? (
-          <p className="mt-1.5 max-w-[65ch] text-sm text-muted [text-wrap:pretty]">{subtitle}</p>
+          <p className="mt-2 max-w-[65ch] text-base text-muted [text-wrap:pretty]">{subtitle}</p>
         ) : null}
       </div>
       {action ? <div className="flex min-w-0 flex-wrap gap-2">{action}</div> : null}
@@ -122,16 +122,16 @@ export function ZineHeader({
 
         <div className="relative z-[2] flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0 max-w-[34ch]">
-            <p className="hs-rise hs-rise-1 hs-eyebrow text-on-brand">{eyebrow}</p>
+            <p className="hs-rise hs-rise-1 hs-eyebrow">{eyebrow}</p>
             <h1 className="hs-rise hs-rise-2 hs-display-sm">
               <Mixed sticker={sticker}>{title}</Mixed>
             </h1>
             <Ecg
               underline
-              className="hs-rise hs-rise-3 mt-1 h-7 w-40 text-on-brand/85 sm:w-52"
+              className="hs-rise hs-rise-3 mt-1 h-7 w-40 text-white/85 sm:w-52"
             />
             {subtitle ? (
-              <p className="mt-3 max-w-[60ch] text-sm text-on-brand/90 [text-wrap:pretty]">
+              <p className="mt-3 max-w-[60ch] text-base text-white/90 [text-wrap:pretty]">
                 {subtitle}
               </p>
             ) : null}
@@ -178,7 +178,7 @@ export function EmptyState({
   return (
     <div className="hs-card-arch hs-card-dashed flex flex-col items-center gap-2">
       <Ecg className="mb-1 h-7 w-28 text-marker/60" />
-      <p className="text-base font-bold text-ink">
+      <p className="text-lg font-bold text-ink">
         <Mixed>{title}</Mixed>
       </p>
       {hint ? <p className="max-w-sm text-sm text-muted [text-wrap:pretty]">{hint}</p> : null}
@@ -263,7 +263,7 @@ export function Divider() {
 const BAND_TOKEN = {
   a: "var(--hs-band-a)",
   b: "var(--hs-band-b)",
-  pink: "var(--hs-brand-deep)",
+  pink: "var(--hs-navy)",
 } as const;
 
 export function Scallop({
@@ -465,8 +465,8 @@ export function Stat({
 
   const body = (
     <>
-      <p className="text-[0.8125rem] font-medium text-muted">{label}</p>
-      <p className={`mt-0.5 text-[1.75rem] font-extrabold leading-none tracking-[-0.03em] ${toneClass}`}>
+      <p className="text-base font-bold text-muted">{label}</p>
+      <p className={`font-pixel mt-1 text-[1.75rem] leading-none ${toneClass}`}>
         {value}
       </p>
     </>
