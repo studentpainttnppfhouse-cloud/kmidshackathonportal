@@ -212,10 +212,10 @@ export function Hero3D({
         <div className="h3d-end">
           <svg className="h3d-end-shapes" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" strokeWidth="2">
             <circle cx="140" cy="150" r="70" stroke="#e8568f" />
-            <path d="M1040 90 1110 210H970Z" stroke="#2fc4b6" />
+            <path d="M1040 90 1110 210H970Z" stroke="#efe6d2" />
             <rect x="1010" y="560" width="130" height="130" stroke="#e8568f" />
-            <circle cx="1090" cy="420" r="26" stroke="#2fc4b6" />
-            <path d="M90 640 150 740H30Z" stroke="#2fc4b6" />
+            <circle cx="1090" cy="420" r="26" stroke="#efe6d2" />
+            <path d="M90 640 150 740H30Z" stroke="#efe6d2" />
             <rect x="200" y="470" width="54" height="54" stroke="#e8568f" />
           </svg>
           <div className="h3d-end-inner">

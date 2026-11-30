@@ -147,17 +147,12 @@
   position: relative;
   border: 0;
   border-radius: 26px;
-  background: var(--hs-surface);
+  /* pink machine trim across the top: a background layer, so the card's own
+     rounded corners clip it flush */
+  background:
+    linear-gradient(90deg, #e0457b, #e8568f 60%, #2fc4b6) top / 100% 10px no-repeat,
+    var(--hs-surface);
   box-shadow: 0 24px 60px -20px rgba(5, 10, 30, 0.7);
-}
-.cp-shell .cp-card::before {
-  /* pink machine trim across the top of the card */
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 10px;
-  border-radius: 26px 26px 0 0;
-  background: linear-gradient(90deg, #e0457b, #e8568f 60%, #2fc4b6);
 }
 .cp-shell .cp-card > h1:first-child,
 .cp-shell .cp-card h1 {

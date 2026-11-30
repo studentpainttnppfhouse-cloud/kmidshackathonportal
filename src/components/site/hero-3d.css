@@ -294,8 +294,8 @@
   border: 0;
   border-left: 6.5px solid transparent;
   border-right: 6.5px solid transparent;
-  border-bottom: 11px solid var(--h3d-teal);
-  color: var(--h3d-teal);
+  border-bottom: 11px solid var(--h3d-cream);
+  color: var(--h3d-cream);
 }
 .h3d .h3d-kicker {
   display: flex;
@@ -310,12 +310,15 @@
   color: #b9c2e6;
 }
 
-/* ---- the countdown: four slot-machine reel pairs ---- */
+/* ---- the countdown: mechanical flip-clock drums, archival print look ---- */
 
 .h3d .hr-countdown {
-  --rh: clamp(64px, min(17vh, 12vw), 144px);
-  --rw: calc(var(--rh) * 0.72);
+  --rh: clamp(64px, min(17vh, 12vw), 140px);
+  --rw: calc(var(--rh) * 0.74);
   --r: calc(var(--rh) * 1.5388); /* drum radius for ten faces */
+  --paper: #f3ead8;
+  --card: #1a1f3f;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -336,12 +339,12 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  --glow: 232, 86, 143;
+  --hinge: rgba(243, 234, 216, 0.28);
 }
 .h3d .hr-group[data-tone="teal"] {
-  --glow: 47, 196, 182;
+  --hinge: rgba(232, 86, 143, 0.9);
 }
-/* colon between groups: two neon dots */
+/* colon between groups: two small off-white studs */
 .h3d .hr-group + .hr-group::before {
   content: "";
   position: absolute;
@@ -349,28 +352,19 @@
   top: calc(var(--rh) / 2 - 11px);
   width: 6px;
   height: 22px;
-  background:
-    radial-gradient(circle, #ff8fb9 0 2.6px, transparent 3.2px) 0 0 / 6px 11px repeat-y;
-  filter: drop-shadow(0 0 5px rgba(232, 86, 143, 0.95));
-  animation: hr-blink 1s steps(1, end) infinite;
-}
-@keyframes hr-blink {
-  50% {
-    opacity: 0.35;
-  }
+  background: radial-gradient(circle, rgba(243, 234, 216, 0.85) 0 2.4px, transparent 3px) 0 0 / 6px 11px repeat-y;
 }
 .h3d .hr-frame {
+  position: relative;
   display: flex;
   gap: 3px;
   padding: clamp(4px, 0.7vw, 7px);
-  border-radius: 14px;
-  background: linear-gradient(160deg, #3a4378, #131938 45%, #2a2150);
+  border-radius: 6px;
+  background: #0b0f27;
+  border: 1px solid rgba(243, 234, 216, 0.22);
   box-shadow:
-    0 0 0 1.5px rgba(var(--glow), 0.85),
-    0 0 18px rgba(var(--glow), 0.45),
-    0 0 46px rgba(var(--glow), 0.22),
-    0 14px 26px rgba(4, 6, 20, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    0 12px 22px rgba(3, 5, 18, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
 }
 .h3d .hr-reel {
   position: relative;
@@ -380,19 +374,16 @@
   perspective: calc(var(--rh) * 3.4);
   perspective-origin: 50% 50%;
   overflow: hidden;
-  border-radius: 7px;
-  background: #060818;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.8),
-    inset 0 7px 12px rgba(0, 0, 0, 0.75),
-    inset 0 -7px 12px rgba(0, 0, 0, 0.75);
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7);
 }
 .h3d .hr-drum {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
   transform: translateZ(calc(var(--r) * -1)) rotateX(calc(var(--turns, 0) * -36deg));
-  transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.5, 1);
+  transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.45, 1);
   will-change: transform;
 }
 .h3d .hr-countdown[data-ready="false"] .hr-drum {
@@ -406,19 +397,19 @@
   justify-content: center;
   backface-visibility: hidden;
   transform: rotateX(calc(var(--i) * 36deg)) translateZ(var(--r));
-  font-family: var(--f-date);
-  font-weight: 400;
-  font-size: calc(var(--rh) * 0.9);
+  background: var(--card);
+  font-family: var(--f-title);
+  font-weight: 700;
+  font-size: calc(var(--rh) * 0.98);
   line-height: 1;
-  padding-top: calc(var(--rh) * 0.05);
+  padding-top: calc(var(--rh) * 0.02);
   font-variant-numeric: tabular-nums;
-  color: #fff;
+  color: var(--paper);
   text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.55),
-    0 0 18px rgba(var(--glow), 0.95),
-    0 0 36px rgba(var(--glow), 0.55);
+    0 0 10px rgba(243, 234, 216, 0.38),
+    0 0 26px rgba(243, 234, 216, 0.16);
 }
-/* drum shading: dark at the curve, a pale glass sheen, and the payline */
+/* drum curve shading, plus the split-flap hinge across the middle */
 .h3d .hr-reel::before {
   content: "";
   position: absolute;
@@ -426,59 +417,64 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(3, 5, 18, 0.95) 0%, rgba(3, 5, 18, 0.4) 16%, transparent 32%, transparent 68%, rgba(3, 5, 18, 0.4) 84%, rgba(3, 5, 18, 0.95) 100%),
-    linear-gradient(to right, rgba(3, 5, 18, 0.5), transparent 22%, transparent 78%, rgba(3, 5, 18, 0.5));
+    linear-gradient(to bottom, transparent calc(50% - 1.5px), rgba(0, 0, 0, 0.85) calc(50% - 1.5px), rgba(0, 0, 0, 0.85) calc(50% + 0.5px), var(--hinge) calc(50% + 0.5px), var(--hinge) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom, rgba(3, 5, 18, 0.9) 0%, rgba(3, 5, 18, 0.3) 18%, transparent 34%, transparent 66%, rgba(3, 5, 18, 0.3) 82%, rgba(3, 5, 18, 0.9) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.14) 50%, transparent 50%);
 }
+/* print grain and a worn edge */
 .h3d .hr-reel::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(172deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 30%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background: var(--grain) 0 0 / 120px 120px;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+  box-shadow: inset 0 0 0 1px rgba(243, 234, 216, 0.07);
 }
 .h3d .hr-unit {
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  text-transform: uppercase;
+  color: rgba(243, 234, 216, 0.78);
+}
+
+/* ---- label line, then the date line ---- */
+
+.h3d .hr-when {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: clamp(10px, 2.2vh, 22px) 0 clamp(12px, 2.4vh, 24px);
+}
+.h3d .hr-when-l {
   font-family: var(--f-label);
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.26em;
   padding-left: 0.26em;
   text-transform: uppercase;
-  color: #aeb8de;
-}
-
-/* ---- one tight line: when registration opens ---- */
-
-.h3d .hr-when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px 16px;
-  margin: clamp(10px, 2.2vh, 22px) 0 clamp(12px, 2.4vh, 24px);
-}
-.h3d .hr-when-l {
-  font-family: var(--f-label);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #ff9cc3;
+  color: rgba(243, 234, 216, 0.8);
 }
 .h3d .hr-when-v {
   display: inline-flex;
   align-items: baseline;
-  gap: 12px;
-  font-family: var(--f-date);
-  font-weight: 400;
-  font-size: clamp(30px, min(3.8vw, 5.6vh), 50px);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--f-title);
+  font-weight: 700;
+  font-size: clamp(34px, min(4.4vw, 6.4vh), 58px);
   line-height: 1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #ffd95a;
-  white-space: nowrap;
+  color: var(--h3d-cream);
+  text-shadow: 0 0 14px rgba(243, 234, 216, 0.28);
 }
 .h3d .hr-when-v i {
   font-style: normal;
@@ -487,12 +483,13 @@
 .h3d .hr-when-v small {
   align-self: center;
   padding: 3px 8px 2px;
-  border: 1.5px solid rgba(47, 196, 182, 0.7);
-  border-radius: 999px;
+  border: 1px solid rgba(243, 234, 216, 0.4);
+  border-radius: 2px;
   font-family: var(--f-label);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.18em;
-  color: var(--h3d-teal);
+  text-shadow: none;
+  color: rgba(243, 234, 216, 0.8);
 }
 .h3d .hr-open {
   margin: 0;
@@ -501,8 +498,8 @@
   font-size: clamp(48px, 8vh, 80px);
   line-height: 1;
   text-transform: uppercase;
-  color: #fff;
-  text-shadow: 0 0 22px rgba(232, 86, 143, 0.8);
+  color: var(--h3d-cream);
+  text-shadow: 0 0 18px rgba(243, 234, 216, 0.3);
 }
 
 /* ---- headline, button, chips ---- */
@@ -603,23 +600,18 @@
   }
   .h3d .hr-frame {
     padding: 4px;
-    border-radius: 10px;
+    border-radius: 5px;
   }
   .h3d .hr-unit {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.18em;
   }
-  .h3d .hr-when {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
   .h3d .hr-when-l {
-    font-size: 15px;
+    font-size: 13px;
   }
   .h3d .hr-when-v {
-    font-size: 34px;
-    gap: 10px;
+    font-size: 38px;
+    gap: 4px 10px;
   }
   .h3d .h3d-kicker {
     font-size: 13px;
@@ -642,9 +634,6 @@
 @media (prefers-reduced-motion: reduce) {
   .h3d .hr-drum {
     transition: none;
-  }
-  .h3d .hr-group + .hr-group::before {
-    animation: none;
   }
 }
 
