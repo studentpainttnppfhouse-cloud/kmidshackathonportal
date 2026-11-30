@@ -1516,21 +1516,6 @@ html:has(.kh-site) {
   line-height: 1;
   transition: opacity 0.5s ease, color 0.8s ease;
 }
-.kh-pod-amount {
-  font-family: var(--f-pixel);
-  font-size: clamp(30px, 5.4vw, 64px);
-  color: var(--kh-heading);
-  transition: color 0.8s ease, text-shadow 0.8s ease;
-}
-.kh-pod-cur {
-  margin-top: 6px;
-  font-family: var(--f-label);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--kh-link);
-  transition: color 0.8s ease;
-}
 .kh-pod-bar {
   --ratio: 0.55;
   position: relative;
@@ -1604,8 +1589,8 @@ html:has(.kh-site) {
   background: var(--pod-grey);
   transition-delay: 0s;
 }
-.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) :is(.kh-pod-amount, .kh-pod-cur) {
-  color: var(--pod-grey);
+.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) .kh-glitch {
+  --g-main: var(--pod-grey);
 }
 
 /* Lit: 1st place in gold. */
@@ -1615,12 +1600,9 @@ html:has(.kh-site) {
   filter: drop-shadow(0 0 22px rgba(246, 220, 140, 0.65));
   transition-delay: 0s;
 }
-.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-amount {
-  color: #d9a32a;
+.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-glitch {
+  --g-main: #d9a32a;
   text-shadow: 0 0 24px rgba(246, 220, 140, 0.55);
-}
-.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-cur {
-  color: var(--kh-heading);
 }
 
 /* Start-Up award: a plain band, last to appear. */
@@ -1666,7 +1648,9 @@ html:has(.kh-site) {
   font-family: var(--f-pixel);
   font-size: clamp(28px, 4.4vw, 48px);
   line-height: 1;
-  color: var(--kh-gold);
+}
+.kh-award .kh-glitch {
+  --g-main: var(--kh-gold);
 }
 .kh-podium:is([data-stage="idle"], [data-stage="rise"], [data-stage="dim"], [data-stage="lit"]) .kh-award {
   opacity: 0;
@@ -1684,9 +1668,6 @@ html:has(.kh-site) {
   .kh-pod-body {
     display: none;
   }
-  .kh-pod-cur {
-    font-size: 16px;
-  }
   .kh-award {
     flex-wrap: wrap;
   }
@@ -1697,8 +1678,193 @@ html:has(.kh-site) {
 @media (prefers-reduced-motion: reduce) {
   .kh-pod-bar,
   .kh-pod-value,
-  .kh-pod-amount,
   .kh-award {
     transition: none !important;
   }
+}
+
+/* ------------------------------------------------------- XXXX glitch */
+
+.kh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kh-glitch {
+  --g-main: var(--kh-heading);
+  --g-a: var(--kh-pink);
+  --g-b: var(--kh-teal);
+  position: relative;
+  display: inline-block;
+  font-family: var(--f-pixel);
+  font-size: clamp(28px, 5vw, 56px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--g-main);
+  transition: color 0.8s ease, text-shadow 0.8s ease;
+}
+.kh-glitch::before,
+.kh-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  letter-spacing: inherit;
+  opacity: 0;
+}
+.kh-glitch::before {
+  color: var(--g-a);
+  clip-path: inset(0 0 55% 0);
+  animation: kh-glitch-a 3.6s steps(1, end) infinite;
+}
+.kh-glitch::after {
+  color: var(--g-b);
+  clip-path: inset(55% 0 0 0);
+  animation: kh-glitch-b 3.6s steps(1, end) infinite;
+}
+.kh-glitch {
+  animation: kh-glitch-jit 3.6s steps(1, end) infinite;
+}
+@keyframes kh-glitch-jit {
+  0%, 84%, 100% { transform: none; }
+  85% { transform: translate(-1px, 0); }
+  87% { transform: translate(1px, 1px); }
+  90% { transform: none; }
+  94% { transform: translate(1px, -1px); }
+}
+@keyframes kh-glitch-a {
+  0%, 80%, 96%, 100% { opacity: 0; transform: none; }
+  82% { opacity: 1; transform: translate(-4px, 0); clip-path: inset(10% 0 60% 0); }
+  86% { opacity: 1; transform: translate(3px, 0); clip-path: inset(40% 0 20% 0); }
+  90% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(0 0 75% 0); }
+  94% { opacity: 1; transform: translate(-2px, 0); clip-path: inset(0 0 50% 0); }
+}
+@keyframes kh-glitch-b {
+  0%, 78%, 97%, 100% { opacity: 0; transform: none; }
+  81% { opacity: 1; transform: translate(4px, 0); clip-path: inset(70% 0 5% 0); }
+  85% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+  91% { opacity: 1; transform: translate(3px, 0); clip-path: inset(80% 0 0 0); }
+  95% { opacity: 1; transform: translate(2px, 0); clip-path: inset(50% 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-glitch,
+  .kh-glitch::before,
+  .kh-glitch::after {
+    animation: none !important;
+  }
+  .kh-glitch::before,
+  .kh-glitch::after {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   TYPE SCALE, everything below the hero (last word; supersedes the above).
+   Body        17px mobile, 18px from 768px   (prose, lead, card text, FAQ answers)
+   Label       16px MN Charcoal caps, tracked (eyebrow, tag, stat label, mail label)
+   Title       MN Charcoal bold 26px mobile, 30px desktop (card, timeline, award)
+   Question    MN Charcoal bold 21px mobile, 24px desktop (FAQ)
+   Section H2  Humane, clamp(56px, 8vw, 96px)
+   Big number  Humane, stats clamp(56px, 7vw, 88px), timeline dates clamp(36px, 4.6vw, 56px)
+   Pixel       Upheaval, price 44px, step numbers 36px, podium XXXX clamp(28px, 5vw, 56px)
+   Links       Footer 18px, footer small print 16px
+   ===================================================================== */
+.kh-site {
+  --ts-body: 17px;
+  --ts-label: 16px;
+  --ts-title: 26px;
+  --ts-question: 21px;
+}
+@media (min-width: 768px) {
+  .kh-site {
+    --ts-body: 18px;
+    --ts-title: 30px;
+    --ts-question: 24px;
+  }
+}
+.kh-site .kh-prose,
+.kh-site .kh-lead,
+.kh-site .kh-card p,
+.kh-site .kh-t-body,
+.kh-site .kh-points li,
+.kh-site .kh-faq .kh-prose,
+.kh-site .kh-rules-link {
+  font-size: var(--ts-body);
+  line-height: 1.6;
+}
+.kh-site .kh-pod-body,
+.kh-site .kh-award-text p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.kh-site .kh-h2 {
+  font-size: clamp(56px, 8vw, 96px);
+}
+.kh-site .kh-eyebrow,
+.kh-site .kh-tag,
+.kh-site .kh-stat-label,
+.kh-site .kh-value,
+.kh-site .kh-mail-list span,
+.kh-site .kh-logo-name {
+  font-size: var(--ts-label);
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+}
+.kh-site .kh-eyebrow { margin-bottom: 14px; }
+.kh-site .kh-tag { padding: 5px 14px; }
+.kh-site .kh-stat-value {
+  font-size: clamp(56px, 7vw, 88px);
+}
+.kh-site .kh-stat-label {
+  margin-top: 8px;
+}
+.kh-site .kh-card h3,
+.kh-site .kh-t-title,
+.kh-site .kh-award-text h3 {
+  font-size: var(--ts-title);
+  line-height: 1.15;
+}
+.kh-site .kh-track h3 {
+  font-size: clamp(30px, 3.4vw, 38px);
+}
+.kh-site .kh-track-price {
+  font-size: 44px;
+  line-height: 1.1;
+  margin: 8px 0 16px;
+  color: var(--kh-card-text);
+}
+.kh-site .kh-faq summary::after {
+  font-size: 22px;
+  font-weight: 400;
+}
+.kh-site .kh-step::before {
+  font-size: 36px;
+}
+.kh-site .kh-t-date {
+  font-size: clamp(36px, 4.6vw, 56px);
+}
+.kh-site .kh-faq summary {
+  font-size: var(--ts-question);
+  line-height: 1.25;
+}
+.kh-site .kh-mail-list a {
+  font-size: var(--ts-body);
+}
+.kh-site .kh-footer {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-footer a {
+  font-size: 18px;
+}
+.kh-site .kh-footer-meta {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-pod-name {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-pod-rank {
+  font-size: clamp(52px, 8vw, 96px);
 }

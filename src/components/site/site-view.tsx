@@ -234,7 +234,7 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
 }
 
 /** Shown under the podium when the published content has no fourth item yet. */
-const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "2,000 THB", body: "One team from any tier." };
+const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier." };
 
 function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   // The first three items are 1st, 2nd and 3rd. The next one is the Start-Up award.

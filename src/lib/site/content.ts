@@ -391,12 +391,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "prizes",
       heading: "Prizes and awards",
       intro:
-        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award of 2,000 THB goes to one team from any tier. Every Round 1 entrant gets a certificate.",
+        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award goes to one team from any tier. Every Round 1 entrant gets a certificate.",
       items: [
-        { title: "1st place", value: "7,500 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "2nd place", value: "5,000 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "3rd place", value: "3,500 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "Start-Up Excellence Award", value: "2,000 THB", body: "One team from any tier.", image: none() },
+        { title: "1st place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "2nd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "3rd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier.", image: none() },
       ],
     },
     {
