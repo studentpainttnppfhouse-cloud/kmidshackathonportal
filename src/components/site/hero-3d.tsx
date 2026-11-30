@@ -219,15 +219,10 @@ export function Hero3D({
             <rect x="200" y="470" width="54" height="54" stroke="#e8568f" />
           </svg>
           <div className="h3d-end-inner">
-            <p className="h3d-kicker">
-              <i className="h3d-sh h3d-sh-o" aria-hidden="true" />
-              KMIDS Hackathon 2027
-              <i className="h3d-sh h3d-sh-t" aria-hidden="true" />
-            </p>
-            {countdown}
             <h2 className="h3d-end-title">
               Build what <em>health</em> needs next.
             </h2>
+            {countdown}
             <a className="h3d-cta" href={registerHref}>
               Register your team
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -406,8 +406,8 @@
   justify-content: center;
   backface-visibility: hidden;
   transform: rotateX(calc(var(--i) * 36deg)) translateZ(var(--r));
-  font-family: var(--f-title);
-  font-weight: 700;
+  font-family: var(--f-date);
+  font-weight: 400;
   font-size: calc(var(--rh) * 0.9);
   line-height: 1;
   padding-top: calc(var(--rh) * 0.05);
@@ -457,7 +457,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 2px 16px;
-  margin: clamp(14px, 3vh, 30px) 0 0;
+  margin: clamp(10px, 2.2vh, 22px) 0 clamp(12px, 2.4vh, 24px);
 }
 .h3d .hr-when-l {
   font-family: var(--f-label);
@@ -471,13 +471,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 12px;
-  font-family: var(--f-title);
-  font-weight: 600;
-  font-size: clamp(34px, min(4.4vw, 6.4vh), 56px);
+  font-family: var(--f-date);
+  font-weight: 400;
+  font-size: clamp(30px, min(3.8vw, 5.6vh), 50px);
   line-height: 1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #fff;
+  color: #ffd95a;
   white-space: nowrap;
 }
 .h3d .hr-when-v i {
@@ -508,18 +508,24 @@
 /* ---- headline, button, chips ---- */
 
 .h3d .h3d-end-title {
-  margin: clamp(14px, 2.6vh, 28px) 0 0;
+  margin: 0;
   font-family: var(--f-title);
-  font-weight: 600;
-  font-size: clamp(32px, min(4.4vw, 6.6vh), 58px);
-  line-height: 0.9;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: clamp(44px, min(7.2vw, 11vh), 108px);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: #e8ecfb;
+  color: #fff;
+  text-wrap: balance;
+  text-shadow: 0 4px 0 rgba(8, 11, 36, 0.55);
 }
 .h3d .h3d-end-title em {
   font-style: normal;
-  color: var(--h3d-pink);
+  color: #ff5c9d;
+  text-shadow:
+    0 0 18px rgba(255, 92, 157, 0.7),
+    0 0 46px rgba(232, 86, 143, 0.45),
+    0 4px 0 rgba(8, 11, 36, 0.55);
 }
 .h3d .h3d-cta {
   display: inline-flex;
@@ -612,7 +618,7 @@
     font-size: 15px;
   }
   .h3d .hr-when-v {
-    font-size: 40px;
+    font-size: 34px;
     gap: 10px;
   }
   .h3d .h3d-kicker {
@@ -621,7 +627,7 @@
     letter-spacing: 0.22em;
   }
   .h3d .h3d-end-title {
-    font-size: 36px;
+    font-size: clamp(52px, 15.5vw, 68px);
   }
   .h3d .h3d-cta {
     width: 100%;

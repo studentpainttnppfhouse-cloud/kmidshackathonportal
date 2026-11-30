@@ -1595,7 +1595,9 @@ html:has(.kh-site) {
 
 /* Lit: 1st place in gold. */
 .kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-bar {
-  background: linear-gradient(to bottom, #f6dc8c, #d9b65a);
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.28) 48%, transparent 58%),
+    linear-gradient(to bottom, #fff0b0 0%, #f6d96e 22%, #d9a93a 52%, #f3d675 74%, #b98a24 100%);
   color: var(--kh-ink-dark);
   filter: drop-shadow(0 0 22px rgba(246, 220, 140, 0.65));
   transition-delay: 0s;
@@ -1874,16 +1876,27 @@ html:has(.kh-site) {
    timeline table with Brunson dates, footer admin link.
    ====================================================================== */
 
-/* ---- About: plain cream, huge Humane "ABOUT" as a gradient + grain
-   watermark behind the copy. */
+/* ---- About: full-bleed yellow box. The huge Humane "ABOUT" is anchored to
+   the left edge of the screen (not the content container), as tall as the
+   box, behind the copy. Each letter fades blue to the box yellow. */
 .kh-site main > div > section.kh-about {
+  --abh: clamp(520px, 41vw, 700px);
+  --about-yellow: #ffd95a;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--kh-cream);
+  display: flex;
+  align-items: center;
+  min-height: var(--abh);
+  padding: 72px 0;
+  background: var(--about-yellow);
   --kh-text: var(--kh-ink-dark);
-  --kh-muted: var(--kh-muted-cream);
-  --kh-link: #b02a5e;
+  --kh-muted: #2c3454;
+  --kh-link: #8f1f4b;
+}
+.kh-site .kh-about .kh-about-wrap {
+  position: relative;
+  z-index: 1;
 }
 .kh-site .kh-sr-only {
   position: absolute;
@@ -1898,36 +1911,55 @@ html:has(.kh-site) {
 }
 .kh-site .kh-about-mark {
   position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  max-width: 100%;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
   font-family: var(--f-title);
   font-weight: 700;
   text-transform: uppercase;
-  font-size: min(78vw, 600px);
+  font-size: calc(var(--abh) * 1.4);
   line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  display: flex;
-  opacity: 0.5;
   color: transparent;
 }
-/* One gradient per letter: pale periwinkle top-right, deep navy bottom-left,
-   with a coarse speckle layered inside the glyph so the grain reads. */
 .kh-site .kh-about-letter {
   display: block;
+  /* line box trimmed to the cap height so the gradient spans the glyph */
+  line-height: 0.74;
+  padding-top: 0.02em;
   color: transparent;
   background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.06  0 0 0 0 0.16  0 0 0 2.4 -1.05'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    linear-gradient(45deg, rgba(6, 12, 42, 0.7) 0%, rgba(24, 34, 76, 0.34) 45%, rgba(130, 150, 230, 0.03) 100%);
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.06  0 0 0 0 0.3  0 0 0 2.2 -1.0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    linear-gradient(to bottom, #5a72e8 0%, #8a9df2 38%, rgba(255, 217, 90, 0.95) 92%, #ffd95a 100%);
   background-size: 160px 160px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+@media (max-width: 767px) {
+  .kh-site main > div > section.kh-about {
+    align-items: flex-end;
+    min-height: 0;
+    padding: clamp(120px, 36vw, 200px) 0 56px;
+  }
+  .kh-site .kh-about-mark {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 56%;
+    align-items: flex-start;
+    justify-content: space-between;
+    font-size: min(53vw, 330px);
+    padding-top: 0.04em;
+  }
 }
 .kh-site .kh-about .kh-prose {
   max-width: 60ch;
@@ -1948,7 +1980,8 @@ html:has(.kh-site) {
   color: #0f1630;
 }
 .kh-site .kh-about .kh-rules-link {
-  color: #8f1f4b;
+  color: #7a1840;
+  font-weight: 700;
   font-size: 18px;
 }
 
@@ -2123,6 +2156,9 @@ html:has(.kh-site) {
   padding-top: 16px;
   border-top: 1px solid var(--kh-line);
   text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 .kh-site .kh-footer .kh-footer-admin a {
   font-size: 16px;
@@ -2133,4 +2169,96 @@ html:has(.kh-site) {
 }
 .kh-site .kh-footer .kh-footer-admin a:hover {
   color: var(--kh-link);
+}
+
+
+/* ------------------------------------------------ podium glare + confetti */
+
+.kh-pod-bar::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
+  transform: translateX(-130%) skewX(-12deg);
+}
+.kh-podium[data-stage="lit"] .kh-pod[data-rank="1"] .kh-pod-bar::after,
+.kh-podium[data-stage="award"] .kh-pod[data-rank="1"] .kh-pod-bar::after {
+  animation: kh-glare 1.1s ease-out 0.15s 1 both;
+}
+.kh-podium[data-stage="award"] .kh-award {
+  position: relative;
+  overflow: hidden;
+}
+.kh-podium[data-stage="award"] .kh-award::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 217, 90, 0.35) 50%, transparent 60%);
+  transform: translateX(-120%);
+  animation: kh-glare-soft 1.2s ease-out 0.3s 1 both;
+}
+@keyframes kh-glare {
+  0% {
+    opacity: 0;
+    transform: translateX(-130%) skewX(-12deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(130%) skewX(-12deg);
+  }
+}
+@keyframes kh-glare-soft {
+  to {
+    transform: translateX(120%);
+  }
+}
+.kh-podium {
+  position: relative;
+}
+.kh-confetti {
+  position: absolute;
+  left: 50%;
+  bottom: 38%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.kh-conf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  animation: kh-conf 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) 1 both;
+}
+.kh-conf[data-round="true"] {
+  border-radius: 50%;
+}
+@keyframes kh-conf {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.7), calc(var(--up) * -1)) rotate(calc(var(--rot) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--fall)) rotate(var(--rot));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-confetti,
+  .kh-pod-bar::after,
+  .kh-award::after {
+    display: none !important;
+  }
 }

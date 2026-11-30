@@ -112,6 +112,15 @@ export function Countdown({
     const { date, time } = whenParts(targetIso);
     return (
       <div className="hr-countdown" data-open={isOpen} data-ready={now !== null}>
+        <p className="hr-when">
+          <span className="hr-when-l">Registration opens</span>
+          <span className="hr-when-v">
+            <time dateTime={targetIso}>{date}</time>
+            <i aria-hidden="true">·</i>
+            <span>{time}</span>
+            <small>Bangkok</small>
+          </span>
+        </p>
         {isOpen ? (
           <p className="hr-open">Registration is open</p>
         ) : (
@@ -128,15 +137,6 @@ export function Countdown({
             </p>
           </>
         )}
-        <p className="hr-when">
-          <span className="hr-when-l">Registration opens</span>
-          <span className="hr-when-v">
-            <time dateTime={targetIso}>{date}</time>
-            <i aria-hidden="true">·</i>
-            <span>{time}</span>
-            <small>Bangkok</small>
-          </span>
-        </p>
       </div>
     );
   }

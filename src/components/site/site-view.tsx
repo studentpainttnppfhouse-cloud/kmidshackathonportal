@@ -417,6 +417,8 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
           &copy; 2027 KMIDS Hackathon
         </p>
         <p className="kh-footer-admin">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
           <a href="/login">Admin Login</a>
         </p>
       </div>
