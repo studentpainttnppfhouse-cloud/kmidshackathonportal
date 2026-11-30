@@ -352,38 +352,14 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "timeline",
       type: "timeline",
       heading: "Timeline",
-      intro: "Key dates for 2027.",
+      intro: "",
       items: [
-        {
-          date: "11 December 2026",
-          title: "Registration opens",
-          body: "Register your team on the track that fits you.",
-        },
-        {
-          date: "14 February 2027",
-          title: "Round 1 closes",
-          body: "Send your Round 1 work before this date.",
-        },
-        {
-          date: "17 to 28 February 2027",
-          title: "Round 1 judging",
-          body: "Judges score every entry.",
-        },
-        {
-          date: "8 March 2027",
-          title: "Finalists announced",
-          body: "We tell the teams that move on to the final.",
-        },
-        {
-          date: "17 March 2027",
-          title: "Team confirmation deadline",
-          body: "Finalist teams confirm their place by this date.",
-        },
-        {
-          date: "20 to 21 March 2027",
-          title: "On-site final at KMIDS",
-          body: "Two days of building, pitching and judging.",
-        },
+        { date: "11 December 2026", title: "Registration opens", body: "" },
+        { date: "14 February 2027", title: "Round 1 closes", body: "" },
+        { date: "17 to 28 February 2027", title: "Round 1 judging", body: "" },
+        { date: "8 March 2027", title: "Finalists announced", body: "" },
+        { date: "17 March 2027", title: "Team confirmation", body: "" },
+        { date: "20 to 21 March 2027", title: "On-site final", body: "" },
       ],
     },
     {

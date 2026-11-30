@@ -136,10 +136,11 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
 function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
     <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
+      <span className="kh-about-mark" aria-hidden="true">
+        {s.heading}
+      </span>
       <div className="kh-wrap kh-about-wrap">
-        <div className="kh-about-head">
-          <h2 className="kh-display kh-h2 kh-about-title">{s.heading}</h2>
-        </div>
+        <h2 className="kh-sr-only">{s.heading}</h2>
         <div className="kh-split">
           <div>
             <Markdown source={s.body} />
@@ -224,21 +225,37 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
   );
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** The last "D Month YYYY" in a date label, as a UTC day number. Null if none. */
+function endDay(label: string): number | null {
+  const m = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*$/.exec(label.trim());
+  const month = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+  if (!m || month < 0) return null;
+  return Math.floor(Date.UTC(Number(m[3]), month, Number(m[1])) / 86_400_000);
+}
+
 function Timeline({ s }: { s: SectionOf<"timeline"> }) {
+  const today = Math.floor(Date.now() / 86_400_000);
+  const next = s.items.findIndex((item) => {
+    const d = endDay(item.date);
+    return d !== null && d >= today;
+  });
   return (
     <section id={SECTION_ANCHOR.timeline} className="kh-section kh-tl">
       <div className="kh-wrap">
-        <Heading intro={s.intro}>{s.heading}</Heading>
-        <ol className="kh-timeline">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-t-item">
-              <span className="kh-t-date">{item.date}</span>
-              <div>
-                <h3 className="kh-t-title">{item.title}</h3>
-                {item.body ? <p className="kh-t-body">{item.body}</p> : null}
-              </div>
-            </li>
-          ))}
+        <Heading>{s.heading}</Heading>
+        <ol className="kh-route">
+          {s.items.map((item, i) => {
+            const state = next < 0 || i < next ? "past" : i === next ? "next" : "later";
+            return (
+              <li key={i} className="kh-r-item" data-state={state} aria-current={state === "next" ? "step" : undefined}>
+                {state === "next" ? <span className="kh-r-flag">Next</span> : null}
+                <span className="kh-r-date">{item.date}</span>
+                <h3 className="kh-r-title">{item.title}</h3>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

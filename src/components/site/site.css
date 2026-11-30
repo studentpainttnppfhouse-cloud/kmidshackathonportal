@@ -1874,55 +1874,53 @@ html:has(.kh-site) {
    timeline table with Brunson dates, footer admin link.
    ====================================================================== */
 
-/* ---- About: navy fading to cream, with light grain. Heading sits on the
-   navy end (white), the copy on the cream end (ink on cream). */
+/* ---- About: plain cream, huge Humane "ABOUT" as a gradient + grain
+   watermark behind the copy. */
 .kh-site main > div > section.kh-about {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: clamp(24px, 3vw, 40px);
-  background: #efe6d2;
+  background: var(--kh-cream);
   --kh-text: var(--kh-ink-dark);
   --kh-muted: var(--kh-muted-cream);
   --kh-link: #b02a5e;
 }
-.kh-about-head {
-  --fade: clamp(56px, 10cqw, 120px);
-  position: relative;
-}
-.kh-about-head::before {
-  content: "";
+.kh-site .kh-sr-only {
   position: absolute;
-  z-index: -2;
-  top: -80px;
-  bottom: calc(-1 * var(--fade));
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, #1f2a4f 0, #1f2a4f calc(100% - var(--fade)), #efe6d2 100%);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
-.kh-about::before {
-  content: "";
+.kh-site .kh-about-mark {
   position: absolute;
-  inset: 0;
   z-index: -1;
-  pointer-events: none;
-  opacity: 0.32;
-  mix-blend-mode: multiply;
-  background-size: 220px 220px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0.9 -0.25'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-}
-.kh-about-wrap {
-  container-type: inline-size;
-}
-.kh-site .kh-about-title {
-  color: #fff;
-  text-align: left;
-  font-size: 93cqw;
-  line-height: 0.78;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 100%;
+  font-family: var(--f-title);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: min(78vw, 600px);
+  line-height: 0.8;
   letter-spacing: 0;
   white-space: nowrap;
-  margin: 0 0 calc(var(--fade, 60px) + 16px) -0.02em;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.15;
+  color: transparent;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.25  0 0 0 1.1 -0.3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    linear-gradient(45deg, #141c3a 0%, #1f2a4f 35%, #6a79b8 100%);
+  background-size: 200px 200px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .kh-site .kh-about .kh-prose {
   max-width: 60ch;
@@ -1973,54 +1971,142 @@ html:has(.kh-site) {
   color: var(--kh-card-muted);
 }
 
-/* ---- Timeline: navy table, Brunson dates in bright yellow. */
+/* ---- Timeline: route map. Vertical with a spine on phones, a
+   horizontal line of nodes from 900px up. */
 .kh-site main > div > section.kh-tl {
   background: #18213f;
   --kh-text: #fff;
   --kh-heading: #fff;
-  --kh-muted: #dfe3f2;
   --kh-link: var(--kh-pink-soft);
-  --kh-line: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
-.kh-site .kh-tl .kh-timeline {
-  border-top: 1px solid var(--kh-line);
-  max-width: 1000px;
-}
-.kh-site .kh-tl .kh-t-item {
+.kh-site .kh-route {
+  --node: 20px;
+  --spine: #8993c4;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: 1fr;
-  align-items: baseline;
-  gap: 6px;
-  padding: clamp(16px, 2vw, 24px) 0;
-  border-bottom: 1px solid var(--kh-line);
 }
-@media (min-width: 720px) {
-  .kh-site .kh-tl .kh-t-item {
-    grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.4fr);
-    gap: 32px;
-  }
+.kh-site .kh-r-item {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 32px 48px;
 }
-.kh-site .kh-tl .kh-t-item:last-child {
-  border-bottom: 1px solid var(--kh-line);
+.kh-site .kh-r-item:last-child {
+  padding-bottom: 0;
 }
-.kh-site .kh-tl .kh-t-date {
+.kh-site .kh-r-item::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: -12px;
+  width: 3px;
+  background: var(--spine);
+}
+.kh-site .kh-r-item:last-child::before {
+  display: none;
+}
+.kh-site .kh-r-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: var(--node);
+  height: var(--node);
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: #18213f;
+  border: 3px solid var(--spine);
+}
+.kh-site .kh-r-item[data-state="past"]::after {
+  background: var(--spine);
+}
+.kh-site .kh-r-item[data-state="next"]::after {
+  left: -4px;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  background: #ffd95a;
+  border-color: #fff;
+  box-shadow: 0 0 0 6px rgba(255, 217, 90, 0.28);
+}
+.kh-site .kh-r-date {
   font-family: var(--f-date);
   font-weight: 400;
-  font-size: clamp(24px, 3.4vw, 36px);
+  font-size: 28px;
   line-height: 1.05;
   letter-spacing: 0.02em;
   color: #ffd95a;
 }
-.kh-site .kh-tl .kh-t-title {
-  font-size: clamp(22px, 2.4vw, 26px);
-  margin: 0 0 4px;
+.kh-site .kh-r-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 600;
   color: #fff;
 }
-.kh-site .kh-tl .kh-t-body {
-  font-size: 17px;
-  line-height: 1.45;
-  color: #dfe3f2;
+.kh-site .kh-r-item[data-state="past"] .kh-r-date,
+.kh-site .kh-r-item[data-state="past"] .kh-r-title {
+  color: #c4cae6;
+}
+.kh-site .kh-r-item[data-state="next"] .kh-r-title {
+  font-weight: 800;
+  font-size: 20px;
+}
+.kh-site .kh-r-flag {
+  justify-self: start;
+  font-family: var(--f-label);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #ffd95a;
+  color: #18213f;
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .kh-site .kh-route {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0 16px;
+  }
+  .kh-site .kh-r-item {
+    padding: 52px 0 0;
+    align-content: start;
+  }
+  .kh-site .kh-r-item::before {
+    left: 20px;
+    right: -16px;
+    top: 9px;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+  }
+  .kh-site .kh-r-item::after {
+    top: 0;
+  }
+  .kh-site .kh-r-item[data-state="next"]::after {
+    top: -4px;
+  }
+  .kh-site .kh-r-flag {
+    position: absolute;
+    top: 0;
+    left: 36px;
+  }
+  .kh-site .kh-r-date {
+    font-size: clamp(24px, 2.2vw, 30px);
+    min-height: 2.1em;
+  }
+  .kh-site .kh-r-title {
+    font-size: 18px;
+  }
+  .kh-site .kh-r-item[data-state="next"] .kh-r-title {
+    font-size: 19px;
+  }
 }
 
 /* ---- Footer admin link: quiet, last thing on the page. */
