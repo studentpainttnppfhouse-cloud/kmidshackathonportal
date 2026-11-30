@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "KMIDS Hackathon 2027 is the third hackathon at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is MedTech & Digital Health. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: 23 finalist teams, made up of the top 20 external teams and the top 3 KMIDS teams.\n\nThe final is on Saturday 20 and Sunday 21 March 2027, 8:00 to 17:00 both days, at the KMIDS Building, 7th floor (Auditorium and Gymnasium).\n\nIdeas must be the team's own. Using AI to generate or help generate ideas is prohibited and leads to disqualification.",
+        "KMIDS Hackathon 2027 is the **third hackathon** at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is **MedTech & Digital Health**. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: **23 finalist teams**, made up of the **top 20 external teams** and the **top 3 KMIDS teams**.\n\nThe final is on **Saturday 20 and Sunday 21 March 2027**, 8:00 to 17:00 both days, at the **KMIDS Building, 7th floor** (Auditorium and Gymnasium).\n\nIdeas must be the team's own. **Using AI to generate or help generate ideas is prohibited** and leads to disqualification.",
       image: none(),
     },
     {
@@ -338,7 +338,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       external: {
         name: "External",
         audience: "Other schools in Thailand",
-        price: "599 THB per team",
+        price: "599 BAHT per team",
         points: [
           "Secondary school students in Thailand.",
           "Teams may mix schools.",

@@ -1868,3 +1868,176 @@ html:has(.kh-site) {
 .kh-site .kh-pod-rank {
   font-size: clamp(52px, 8vw, 96px);
 }
+
+/* ======================================================================
+   Review 2: About (huge title, gradient + grain), tracks price,
+   timeline table with Brunson dates, footer admin link.
+   ====================================================================== */
+
+/* ---- About: navy fading to cream, with light grain. Heading sits on the
+   navy end (white), the copy on the cream end (ink on cream). */
+.kh-site main > div > section.kh-about {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: clamp(24px, 3vw, 40px);
+  background: #efe6d2;
+  --kh-text: var(--kh-ink-dark);
+  --kh-muted: var(--kh-muted-cream);
+  --kh-link: #b02a5e;
+}
+.kh-about-head {
+  --fade: clamp(56px, 10cqw, 120px);
+  position: relative;
+}
+.kh-about-head::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: -80px;
+  bottom: calc(-1 * var(--fade));
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #1f2a4f 0, #1f2a4f calc(100% - var(--fade)), #efe6d2 100%);
+}
+.kh-about::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0.9 -0.25'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+.kh-about-wrap {
+  container-type: inline-size;
+}
+.kh-site .kh-about-title {
+  color: #fff;
+  text-align: left;
+  font-size: 93cqw;
+  line-height: 0.78;
+  letter-spacing: 0;
+  white-space: nowrap;
+  margin: 0 0 calc(var(--fade, 60px) + 16px) -0.02em;
+}
+.kh-site .kh-about .kh-prose {
+  max-width: 60ch;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--kh-ink-dark);
+}
+@media (min-width: 768px) {
+  .kh-site .kh-about .kh-prose {
+    font-size: 21px;
+  }
+}
+.kh-site .kh-about .kh-prose p {
+  margin: 0 0 0.8em;
+}
+.kh-site .kh-about .kh-prose strong {
+  font-weight: 800;
+  color: #0f1630;
+}
+.kh-site .kh-about .kh-rules-link {
+  color: #8f1f4b;
+  font-size: 18px;
+}
+
+/* ---- Tracks price: huge amount, small unit tucked right under it. */
+.kh-site .kh-track-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 8px 0 16px;
+  line-height: 1;
+}
+.kh-site .kh-track-price .kh-price-big {
+  font-family: var(--f-pixel);
+  font-size: clamp(44px, 13vw, 76px);
+  line-height: 0.9;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.kh-site .kh-track-price .kh-price-unit {
+  margin-top: 2px;
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kh-card-muted);
+}
+
+/* ---- Timeline: navy table, Brunson dates in bright yellow. */
+.kh-site main > div > section.kh-tl {
+  background: #18213f;
+  --kh-text: #fff;
+  --kh-heading: #fff;
+  --kh-muted: #dfe3f2;
+  --kh-link: var(--kh-pink-soft);
+  --kh-line: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.kh-site .kh-tl .kh-timeline {
+  border-top: 1px solid var(--kh-line);
+  max-width: 1000px;
+}
+.kh-site .kh-tl .kh-t-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: baseline;
+  gap: 6px;
+  padding: clamp(16px, 2vw, 24px) 0;
+  border-bottom: 1px solid var(--kh-line);
+}
+@media (min-width: 720px) {
+  .kh-site .kh-tl .kh-t-item {
+    grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.4fr);
+    gap: 32px;
+  }
+}
+.kh-site .kh-tl .kh-t-item:last-child {
+  border-bottom: 1px solid var(--kh-line);
+}
+.kh-site .kh-tl .kh-t-date {
+  font-family: var(--f-date);
+  font-weight: 400;
+  font-size: clamp(24px, 3.4vw, 36px);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: #ffd95a;
+}
+.kh-site .kh-tl .kh-t-title {
+  font-size: clamp(22px, 2.4vw, 26px);
+  margin: 0 0 4px;
+  color: #fff;
+}
+.kh-site .kh-tl .kh-t-body {
+  font-size: 17px;
+  line-height: 1.45;
+  color: #dfe3f2;
+}
+
+/* ---- Footer admin link: quiet, last thing on the page. */
+.kh-site .kh-footer-admin {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--kh-line);
+  text-align: left;
+}
+.kh-site .kh-footer .kh-footer-admin a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kh-site .kh-footer .kh-footer-admin a:hover {
+  color: var(--kh-link);
+}

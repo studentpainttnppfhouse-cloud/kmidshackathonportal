@@ -135,9 +135,11 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
 
 function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
-    <section id={SECTION_ANCHOR.about} className="kh-section kh-light">
-      <div className="kh-wrap">
-        <Heading>{s.heading}</Heading>
+    <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
+      <div className="kh-wrap kh-about-wrap">
+        <div className="kh-about-head">
+          <h2 className="kh-display kh-h2 kh-about-title">{s.heading}</h2>
+        </div>
         <div className="kh-split">
           <div>
             <Markdown source={s.body} />
@@ -173,10 +175,20 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
   );
 }
 
+/** "599 BAHT per team": the amount very large, the unit small on the line below. */
+function Price({ value }: { value: string }) {
+  const m = /^(.+?)\s+(per\s+.+)$/i.exec(value.trim());
+  return (
+    <p className="kh-track-price">
+      <span className="kh-price-big">{m ? m[1] : value}</span>
+      {m ? <span className="kh-price-unit">{m[2]}</span> : null}
+    </p>
+  );
+}
+
 function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
   // Only the external track is promoted here; KMIDS students register through school.
   const cards = [
-    { card: s.internal, href: null, cta: "", key: "internal" },
     { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
   ];
   return (
@@ -191,7 +203,7 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
                 <span className="kh-tag">{card.audience}</span>
               </div>
               <h3>{card.name}</h3>
-              <p className="kh-track-price">{card.price}</p>
+              <Price value={card.price} />
               <ul className="kh-points">
                 {card.points.map((point, i) => (
                   <li key={i}>{point}</li>
@@ -214,7 +226,7 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
 
 function Timeline({ s }: { s: SectionOf<"timeline"> }) {
   return (
-    <section id={SECTION_ANCHOR.timeline} className="kh-section kh-light">
+    <section id={SECTION_ANCHOR.timeline} className="kh-section kh-tl">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
         <ol className="kh-timeline">
@@ -382,6 +394,9 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
         </ul>
         <p className="kh-footer-meta">
           &copy; 2027 KMIDS Hackathon
+        </p>
+        <p className="kh-footer-admin">
+          <a href="/login">Admin Login</a>
         </p>
       </div>
     </footer>
