@@ -1498,3 +1498,82 @@ model RateLimitHit {
   @@index([expiresAt])
   @@map("rate_limits")
 }
+
+// ---------------------------------------------------------------------------
+// Competition applicants (external teams) - accounts kept completely apart
+// from staff. Nothing here has a relation to `User` or `Session`, and the
+// applicant cookie is a different cookie from the staff one, so an applicant
+// session can never resolve to a staff Viewer.
+// ---------------------------------------------------------------------------
+
+model ApplicantAccount {
+  id           String    @id @default(cuid())
+  email        String    @unique @db.VarChar(254)
+  name         String    @db.VarChar(200)
+  passwordHash String    @db.VarChar(100)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions     ApplicantSession[]
+  resets       ApplicantReset[]
+  applications ApplicantApplication[]
+
+  @@map("applicant_accounts")
+}
+
+model ApplicantSession {
+  id        String    @id @default(cuid())
+  accountId String
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  account ApplicantAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([expiresAt])
+  @@map("applicant_sessions")
+}
+
+model ApplicantReset {
+  id        String    @id @default(cuid())
+  accountId String
+  /// SHA-256 of the emailed code. The code itself is never stored.
+  codeHash  String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  account ApplicantAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("applicant_resets")
+}
+
+/// One registration an applicant is working on. Drafts keep the typed answers
+/// only (no files). Submitting runs the ordinary registration, which creates
+/// the CompetitionTeam this row then points at.
+model ApplicantApplication {
+  id          String    @id @default(cuid())
+  accountId   String
+  workflowId  String
+  /// draft | submitting | submitted
+  status      String    @default("draft") @db.VarChar(16)
+  /// Text answers keyed by form field name (c_<question id>).
+  answers     Json
+  /// Set when status becomes "submitted".
+  teamId      String?   @unique
+  /// When a submit attempt began; lets a crashed attempt be retried later.
+  claimedAt   DateTime?
+  submittedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  account ApplicantAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("applicant_applications")
+}

@@ -3,6 +3,8 @@ import { appOrigin } from "@/lib/request";
 import { DEFAULT_CONTENT, SITE_PATH, siteImageUrl } from "@/lib/site/content";
 import { loadPublished } from "@/lib/site/server";
 import { SiteView } from "@/components/site/site-view";
+import { ApplicantNavProvider } from "@/components/applicant-nav";
+import { getApplicant } from "@/lib/applicant/session";
 
 export const dynamic = "force-dynamic";
 
@@ -25,5 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PublicSitePage() {
   const content = await loadPublished();
-  return <SiteView content={content ?? DEFAULT_CONTENT} />;
+  // Only a hint for the nav link (Login or Applications); never blocks the page.
+  const applicant = await getApplicant().catch(() => null);
+  return (
+    <ApplicantNavProvider signedIn={applicant !== null}>
+      <SiteView content={content ?? DEFAULT_CONTENT} />
+    </ApplicantNavProvider>
+  );
 }
