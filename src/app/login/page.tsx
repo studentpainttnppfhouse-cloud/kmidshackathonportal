@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/session";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in · Hackathon Studio" };
@@ -17,7 +17,7 @@ export default async function LoginPage() {
       subtitle="KMIDS Hackathon 2027"
       footer={
         <>
-          No account yet? The portal is invite-only — ask your department head
+          No account yet? The portal is invite-only. Ask your department head
           or an admin to send you a link.
         </>
       }

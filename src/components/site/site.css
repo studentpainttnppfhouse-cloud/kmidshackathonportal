@@ -1516,21 +1516,6 @@ html:has(.kh-site) {
   line-height: 1;
   transition: opacity 0.5s ease, color 0.8s ease;
 }
-.kh-pod-amount {
-  font-family: var(--f-pixel);
-  font-size: clamp(30px, 5.4vw, 64px);
-  color: var(--kh-heading);
-  transition: color 0.8s ease, text-shadow 0.8s ease;
-}
-.kh-pod-cur {
-  margin-top: 6px;
-  font-family: var(--f-label);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--kh-link);
-  transition: color 0.8s ease;
-}
 .kh-pod-bar {
   --ratio: 0.55;
   position: relative;
@@ -1604,23 +1589,22 @@ html:has(.kh-site) {
   background: var(--pod-grey);
   transition-delay: 0s;
 }
-.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) :is(.kh-pod-amount, .kh-pod-cur) {
-  color: var(--pod-grey);
+.kh-podium:is([data-stage="dim"], [data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod:is([data-rank="2"], [data-rank="3"]) .kh-glitch {
+  --g-main: var(--pod-grey);
 }
 
 /* Lit: 1st place in gold. */
 .kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-bar {
-  background: linear-gradient(to bottom, #f6dc8c, #d9b65a);
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.28) 48%, transparent 58%),
+    linear-gradient(to bottom, #fff0b0 0%, #f6d96e 22%, #d9a93a 52%, #f3d675 74%, #b98a24 100%);
   color: var(--kh-ink-dark);
   filter: drop-shadow(0 0 22px rgba(246, 220, 140, 0.65));
   transition-delay: 0s;
 }
-.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-amount {
-  color: #d9a32a;
+.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-glitch {
+  --g-main: #d9a32a;
   text-shadow: 0 0 24px rgba(246, 220, 140, 0.55);
-}
-.kh-podium:is([data-stage="lit"], [data-stage="award"], [data-stage="done"]) .kh-pod[data-rank="1"] .kh-pod-cur {
-  color: var(--kh-heading);
 }
 
 /* Start-Up award: a plain band, last to appear. */
@@ -1666,7 +1650,9 @@ html:has(.kh-site) {
   font-family: var(--f-pixel);
   font-size: clamp(28px, 4.4vw, 48px);
   line-height: 1;
-  color: var(--kh-gold);
+}
+.kh-award .kh-glitch {
+  --g-main: var(--kh-gold);
 }
 .kh-podium:is([data-stage="idle"], [data-stage="rise"], [data-stage="dim"], [data-stage="lit"]) .kh-award {
   opacity: 0;
@@ -1684,9 +1670,6 @@ html:has(.kh-site) {
   .kh-pod-body {
     display: none;
   }
-  .kh-pod-cur {
-    font-size: 16px;
-  }
   .kh-award {
     flex-wrap: wrap;
   }
@@ -1697,8 +1680,590 @@ html:has(.kh-site) {
 @media (prefers-reduced-motion: reduce) {
   .kh-pod-bar,
   .kh-pod-value,
-  .kh-pod-amount,
   .kh-award {
     transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------- XXXX glitch */
+
+.kh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kh-glitch {
+  --g-main: var(--kh-heading);
+  --g-a: var(--kh-pink);
+  --g-b: var(--kh-teal);
+  position: relative;
+  display: inline-block;
+  font-family: var(--f-pixel);
+  font-size: clamp(28px, 5vw, 56px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--g-main);
+  transition: color 0.8s ease, text-shadow 0.8s ease;
+}
+.kh-glitch::before,
+.kh-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  letter-spacing: inherit;
+  opacity: 0;
+}
+.kh-glitch::before {
+  color: var(--g-a);
+  clip-path: inset(0 0 55% 0);
+  animation: kh-glitch-a 3.6s steps(1, end) infinite;
+}
+.kh-glitch::after {
+  color: var(--g-b);
+  clip-path: inset(55% 0 0 0);
+  animation: kh-glitch-b 3.6s steps(1, end) infinite;
+}
+.kh-glitch {
+  animation: kh-glitch-jit 3.6s steps(1, end) infinite;
+}
+@keyframes kh-glitch-jit {
+  0%, 84%, 100% { transform: none; }
+  85% { transform: translate(-1px, 0); }
+  87% { transform: translate(1px, 1px); }
+  90% { transform: none; }
+  94% { transform: translate(1px, -1px); }
+}
+@keyframes kh-glitch-a {
+  0%, 80%, 96%, 100% { opacity: 0; transform: none; }
+  82% { opacity: 1; transform: translate(-4px, 0); clip-path: inset(10% 0 60% 0); }
+  86% { opacity: 1; transform: translate(3px, 0); clip-path: inset(40% 0 20% 0); }
+  90% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(0 0 75% 0); }
+  94% { opacity: 1; transform: translate(-2px, 0); clip-path: inset(0 0 50% 0); }
+}
+@keyframes kh-glitch-b {
+  0%, 78%, 97%, 100% { opacity: 0; transform: none; }
+  81% { opacity: 1; transform: translate(4px, 0); clip-path: inset(70% 0 5% 0); }
+  85% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+  91% { opacity: 1; transform: translate(3px, 0); clip-path: inset(80% 0 0 0); }
+  95% { opacity: 1; transform: translate(2px, 0); clip-path: inset(50% 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-glitch,
+  .kh-glitch::before,
+  .kh-glitch::after {
+    animation: none !important;
+  }
+  .kh-glitch::before,
+  .kh-glitch::after {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   TYPE SCALE, everything below the hero (last word; supersedes the above).
+   Body        17px mobile, 18px from 768px   (prose, lead, card text, FAQ answers)
+   Label       16px MN Charcoal caps, tracked (eyebrow, tag, stat label, mail label)
+   Title       MN Charcoal bold 26px mobile, 30px desktop (card, timeline, award)
+   Question    MN Charcoal bold 21px mobile, 24px desktop (FAQ)
+   Section H2  Humane, clamp(56px, 8vw, 96px)
+   Big number  Humane, stats clamp(56px, 7vw, 88px), timeline dates clamp(36px, 4.6vw, 56px)
+   Pixel       Upheaval, price 44px, step numbers 36px, podium XXXX clamp(28px, 5vw, 56px)
+   Links       Footer 18px, footer small print 16px
+   ===================================================================== */
+.kh-site {
+  --ts-body: 17px;
+  --ts-label: 16px;
+  --ts-title: 26px;
+  --ts-question: 21px;
+}
+@media (min-width: 768px) {
+  .kh-site {
+    --ts-body: 18px;
+    --ts-title: 30px;
+    --ts-question: 24px;
+  }
+}
+.kh-site .kh-prose,
+.kh-site .kh-lead,
+.kh-site .kh-card p,
+.kh-site .kh-t-body,
+.kh-site .kh-points li,
+.kh-site .kh-faq .kh-prose,
+.kh-site .kh-rules-link {
+  font-size: var(--ts-body);
+  line-height: 1.6;
+}
+.kh-site .kh-pod-body,
+.kh-site .kh-award-text p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.kh-site .kh-h2 {
+  font-size: clamp(56px, 8vw, 96px);
+}
+.kh-site .kh-eyebrow,
+.kh-site .kh-tag,
+.kh-site .kh-stat-label,
+.kh-site .kh-value,
+.kh-site .kh-mail-list span,
+.kh-site .kh-logo-name {
+  font-size: var(--ts-label);
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+}
+.kh-site .kh-eyebrow { margin-bottom: 14px; }
+.kh-site .kh-tag { padding: 5px 14px; }
+.kh-site .kh-stat-value {
+  font-size: clamp(56px, 7vw, 88px);
+}
+.kh-site .kh-stat-label {
+  margin-top: 8px;
+}
+.kh-site .kh-card h3,
+.kh-site .kh-t-title,
+.kh-site .kh-award-text h3 {
+  font-size: var(--ts-title);
+  line-height: 1.15;
+}
+.kh-site .kh-track h3 {
+  font-size: clamp(30px, 3.4vw, 38px);
+}
+.kh-site .kh-track-price {
+  font-size: 44px;
+  line-height: 1.1;
+  margin: 8px 0 16px;
+  color: var(--kh-card-text);
+}
+.kh-site .kh-faq summary::after {
+  font-size: 22px;
+  font-weight: 400;
+}
+.kh-site .kh-step::before {
+  font-size: 36px;
+}
+.kh-site .kh-t-date {
+  font-size: clamp(36px, 4.6vw, 56px);
+}
+.kh-site .kh-faq summary {
+  font-size: var(--ts-question);
+  line-height: 1.25;
+}
+.kh-site .kh-mail-list a {
+  font-size: var(--ts-body);
+}
+.kh-site .kh-footer {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-footer a {
+  font-size: 18px;
+}
+.kh-site .kh-footer-meta {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-pod-name {
+  font-size: var(--ts-label);
+}
+.kh-site .kh-pod-rank {
+  font-size: clamp(52px, 8vw, 96px);
+}
+
+/* ======================================================================
+   Review 2: About (huge title, gradient + grain), tracks price,
+   timeline table with Brunson dates, footer admin link.
+   ====================================================================== */
+
+/* ---- About: full-bleed yellow box. The huge Humane "ABOUT" is anchored to
+   the left edge of the screen (not the content container), as tall as the
+   box, behind the copy. Each letter fades blue to the box yellow. */
+.kh-site main > div > section.kh-about {
+  --abh: clamp(520px, 41vw, 700px);
+  --about-yellow: var(--kh-cream);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: var(--abh);
+  padding: 72px 0;
+  background: var(--about-yellow);
+  --kh-text: var(--kh-ink-dark);
+  --kh-muted: #2c3454;
+  --kh-link: #8f1f4b;
+}
+.kh-site .kh-about .kh-about-wrap {
+  position: relative;
+  z-index: 1;
+}
+.kh-site .kh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.kh-site .kh-about-mark {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-family: var(--f-title);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: calc(var(--abh) * 1.4);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  right: 0;
+  width: 100%;
+  justify-content: space-between;
+  opacity: 0.16;
+}
+.kh-site .kh-about-letter {
+  display: block;
+  /* line box trimmed to the cap height so the gradient spans the glyph */
+  line-height: 0.74;
+  padding-top: 0.02em;
+  color: transparent;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.06  0 0 0 0 0.3  0 0 0 2.2 -1.0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    linear-gradient(to bottom, #0e1a52 0%, #1f2f7a 45%, rgba(239, 230, 210, 0.9) 94%, #efe6d2 100%);
+  background-size: 160px 160px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (max-width: 767px) {
+  .kh-site main > div > section.kh-about {
+    align-items: flex-end;
+    min-height: 0;
+    padding: clamp(120px, 36vw, 200px) 0 56px;
+  }
+  .kh-site .kh-about-mark {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 56%;
+    align-items: flex-start;
+    justify-content: space-between;
+    font-size: min(53vw, 330px);
+    padding-top: 0.04em;
+  }
+}
+.kh-site .kh-about .kh-prose {
+  max-width: 62ch;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--kh-ink-dark);
+}
+@media (min-width: 768px) {
+  .kh-site .kh-about .kh-prose {
+    font-size: 24px;
+  }
+}
+.kh-site .kh-about .kh-prose p {
+  margin: 0 0 0.8em;
+}
+.kh-site .kh-about .kh-prose strong {
+  font-weight: 800;
+  color: #0f1630;
+}
+.kh-site .kh-about .kh-rules-link {
+  color: #7a1840;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* ---- Tracks price: huge amount, small unit tucked right under it. */
+.kh-site .kh-track-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 8px 0 16px;
+  line-height: 1;
+}
+.kh-site .kh-track-price .kh-price-big {
+  font-family: var(--f-pixel);
+  font-size: clamp(44px, 13vw, 76px);
+  line-height: 0.9;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.kh-site .kh-track-price .kh-price-unit {
+  margin-top: 2px;
+  font-family: var(--f-label);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kh-card-muted);
+}
+
+/* ---- Timeline: route map. Vertical with a spine on phones, a
+   horizontal line of nodes from 900px up. */
+.kh-site main > div > section.kh-tl {
+  background: #18213f;
+  --kh-text: #fff;
+  --kh-heading: #fff;
+  --kh-link: var(--kh-pink-soft);
+  color: #fff;
+}
+.kh-site .kh-route {
+  --node: 20px;
+  --spine: #8993c4;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.kh-site .kh-r-item {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 32px 48px;
+}
+.kh-site .kh-r-item:last-child {
+  padding-bottom: 0;
+}
+.kh-site .kh-r-item::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: -12px;
+  width: 3px;
+  background: var(--spine);
+}
+.kh-site .kh-r-item:last-child::before {
+  display: none;
+}
+.kh-site .kh-r-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: var(--node);
+  height: var(--node);
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: #18213f;
+  border: 3px solid var(--spine);
+}
+.kh-site .kh-r-item[data-state="past"]::after {
+  background: var(--spine);
+}
+.kh-site .kh-r-item[data-state="next"]::after {
+  left: -4px;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  background: #ffd95a;
+  border-color: #fff;
+  box-shadow: 0 0 0 6px rgba(255, 217, 90, 0.28);
+}
+.kh-site .kh-r-date {
+  font-family: var(--f-date);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: #ffd95a;
+}
+.kh-site .kh-r-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #fff;
+}
+.kh-site .kh-r-item[data-state="past"] .kh-r-date,
+.kh-site .kh-r-item[data-state="past"] .kh-r-title {
+  color: #c4cae6;
+}
+.kh-site .kh-r-item[data-state="next"] .kh-r-title {
+  font-weight: 800;
+  font-size: 20px;
+}
+.kh-site .kh-r-flag {
+  justify-self: start;
+  font-family: var(--f-label);
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #ffd95a;
+  color: #18213f;
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .kh-site .kh-route {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0 16px;
+  }
+  .kh-site .kh-r-item {
+    padding: 52px 0 0;
+    align-content: start;
+  }
+  .kh-site .kh-r-item::before {
+    left: 20px;
+    right: -16px;
+    top: 9px;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+  }
+  .kh-site .kh-r-item::after {
+    top: 0;
+  }
+  .kh-site .kh-r-item[data-state="next"]::after {
+    top: -4px;
+  }
+  .kh-site .kh-r-flag {
+    position: absolute;
+    top: 0;
+    left: 36px;
+  }
+  .kh-site .kh-r-date {
+    font-size: clamp(24px, 2.2vw, 30px);
+    min-height: 2.1em;
+  }
+  .kh-site .kh-r-title {
+    font-size: 18px;
+  }
+  .kh-site .kh-r-item[data-state="next"] .kh-r-title {
+    font-size: 19px;
+  }
+}
+
+/* ---- Footer admin link: quiet, last thing on the page. */
+.kh-site .kh-footer-admin {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--kh-line);
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.kh-site .kh-footer .kh-footer-admin a {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kh-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kh-site .kh-footer .kh-footer-admin a:hover {
+  color: var(--kh-link);
+}
+
+
+/* ------------------------------------------------ podium glare + confetti */
+
+.kh-pod-bar::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
+  transform: translateX(-130%) skewX(-12deg);
+}
+.kh-podium[data-stage="lit"] .kh-pod[data-rank="1"] .kh-pod-bar::after,
+.kh-podium[data-stage="award"] .kh-pod[data-rank="1"] .kh-pod-bar::after {
+  animation: kh-glare 1.1s ease-out 0.15s 1 both;
+}
+.kh-podium[data-stage="award"] .kh-award {
+  position: relative;
+  overflow: hidden;
+}
+.kh-podium[data-stage="award"] .kh-award::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 217, 90, 0.35) 50%, transparent 60%);
+  transform: translateX(-120%);
+  animation: kh-glare-soft 1.2s ease-out 0.3s 1 both;
+}
+@keyframes kh-glare {
+  0% {
+    opacity: 0;
+    transform: translateX(-130%) skewX(-12deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(130%) skewX(-12deg);
+  }
+}
+@keyframes kh-glare-soft {
+  to {
+    transform: translateX(120%);
+  }
+}
+.kh-podium {
+  position: relative;
+}
+.kh-confetti {
+  position: absolute;
+  left: 50%;
+  bottom: 38%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.kh-conf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  animation: kh-conf 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) 1 both;
+}
+.kh-conf[data-round="true"] {
+  border-radius: 50%;
+}
+@keyframes kh-conf {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.7), calc(var(--up) * -1)) rotate(calc(var(--rot) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--fall)) rotate(var(--rot));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-confetti,
+  .kh-pod-bar::after,
+  .kh-award::after {
+    display: none !important;
   }
 }

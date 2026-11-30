@@ -69,7 +69,7 @@ export function PasswordField({
         </button>
       </div>
       {hint ? (
-        <p id={hintId} className="mt-1.5 text-xs text-faint">
+        <p id={hintId} className="mt-1.5 text-base text-faint">
           {hint}
         </p>
       ) : null}

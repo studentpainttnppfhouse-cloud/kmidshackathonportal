@@ -99,17 +99,20 @@
   --color-teal: var(--hs-teal-strong);
   --color-violet: var(--hs-violet-strong);
 
-  /* Two families, one contrast axis. Poppins is geometric and heavy and does
-     all the work — display, UI, labels, body. Instrument Serif appears only in
-     italic, only ever set at the same size as the sans beside it, and only as
-     the modifier word inside a heading. That mid-headline switch is the type
-     system: it is not decoration on one hero, it is how every header is built. */
-  --font-sans: Poppins, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-em: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  /* The event typefaces, loaded by next/font in components/site/hero-fonts.ts
+     and put on <html> as --f-* by the root layout, so the portal sets type in
+     exactly the faces the homepage does: Inter for body and UI, Humane for
+     display headings, MN Charcoal for labels and sub-headings, Upheaval for
+     digits. The fallbacks only matter for the first paint. */
+  --font-sans: var(--f-sans, Inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-em: var(--f-title, Humane), Impact, "Arial Narrow", sans-serif;
+  --font-title: var(--f-title, Humane), Impact, "Arial Narrow", sans-serif;
+  --font-label: var(--f-label, "MN Charcoal"), "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-pixel: var(--f-pixel, Upheaval), ui-monospace, monospace;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 22px;
+  --radius-control: 12px;
   /* Shape language. `arch` is the tombstone top the content cards are cut to;
      `pill` is every button and every toggle, with no exceptions — a rounded
      rectangle beside a pill is what makes a set of controls look unfinished. */
@@ -121,143 +124,130 @@
   --scallop-size: 34px;
 }
 
-/* --- Light (the default, and what the brand was designed in) --------------
-   Every text/background pair below clears WCAG AA (4.5:1) at body size, and
-   every control boundary clears 1.4.11 (3:1). Where the original brand colour
-   did not — white on #ec4899 is 3.5:1, and #94a3b8 "faint" text was 2.6:1 —
-   the role is darkened rather than the brand redefined.
+/* --- Light: the cream page of the event poster -----------------------------
+   Cream ground, navy ink, hot pink for the accent. Every text/background pair
+   clears WCAG AA (4.5:1) at body size and every control boundary clears
+   1.4.11 (3:1). The same palette the public homepage uses (site.css), so the
+   portal and the website read as one brand.
    ------------------------------------------------------------------------- */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --hs-brand: #ec4899;
-  --hs-brand-solid: #db2777;
+  --hs-brand: #e0457b;
+  --hs-brand-solid: #c2346a; /* white text 5.3:1 */
   --hs-on-brand: #ffffff;
-  --hs-brand-deep: #be185d;
-  --hs-bg: #fdf2f8;
-  --hs-surface: #ffffff;
-  --hs-surface-2: #fdf2f8;
-  --hs-ink: #1f2937;
-  --hs-muted: #5a6675;
-  --hs-faint: #65717f;
-  --hs-line: #f3e3ec;
-  --hs-line-soft: #f8eef3;
-  --hs-edge: #b07f9a;
+  --hs-brand-deep: #a82a58; /* 5.6:1 on cream */
+  --hs-bg: #efe6d2;
+  --hs-surface: #fbf7ec;
+  --hs-surface-2: #f6f0e2;
+  --hs-ink: #1b2147;
+  --hs-muted: #464d66;
+  --hs-faint: #545b75;
+  --hs-line: #d9cdb0;
+  --hs-line-soft: #e6dcc3;
+  --hs-edge: #85785a;
   --hs-input-border: var(--hs-edge);
-  --hs-hover: #fdf2f8;
-  --hs-shadow: 0 1px 2px rgb(190 24 93 / 0.04);
-  --hs-shadow-lift: 0 8px 24px -12px rgb(190 24 93 / 0.28);
-  --hs-skeleton: linear-gradient(90deg, #fbeaf2 25%, #f7dfea 37%, #fbeaf2 63%);
-  --hs-scrim: rgb(31 41 55 / 0.45);
+  --hs-hover: #f3ead6;
+  --hs-shadow: 0 1px 2px rgb(27 33 71 / 0.06);
+  --hs-shadow-lift: 0 8px 24px -12px rgb(27 33 71 / 0.35);
+  --hs-skeleton: linear-gradient(90deg, #eadfc6 25%, #e2d5b8 37%, #eadfc6 63%);
+  --hs-scrim: rgb(27 33 71 / 0.55);
 
-  --hs-tint: #fdf2f8;
-  --hs-tint-strong: #fce7f3;
+  /* The blueprint grid line on the page ground. */
+  --hs-grid: rgb(27 33 71 / 0.05);
+  /* Navy, for the sidebar, the topbar and every page heading band. */
+  --hs-navy: #1f2a4f;
+  --hs-navy-2: #18213f;
+  --hs-yellow: #ffd95a;
 
-  /* --- Zine layer -------------------------------------------------------
-     `band-a` and `band-b` are the two grounds a page alternates between, and
-     they are what the scalloped edge is cut out of: a scallop is always the
-     colour of the band it belongs to, biting into the band underneath. Naming
-     them separately from `surface` matters, because a card sitting on band-b
-     still needs `surface` to be white.
+  --hs-tint: #fbe6ee;
+  --hs-tint-strong: #f8d7e3;
 
-     `mint` is the only new name here and it is the brief's own #2DD4BF, kept
-     out of the semantic roles on purpose — it appears in illustration strokes
-     and nowhere else, which is the only way "sparingly" survives contact with
-     a component library. */
-  --hs-band-a: #ffffff;
-  --hs-band-b: #fdf2f8;
-  --hs-mint: #2dd4bf;
-  /* Marker ink for the stickers. Deep pink rather than the primary, because a
-     3px #ec4899 outline on white is a 3.5:1 shape and reads as a smudge. */
-  --hs-marker: #be185d;
+  --hs-band-a: #efe6d2;
+  --hs-band-b: #f6f0e2;
+  --hs-mint: #1aa39a;
+  --hs-marker: #a82a58;
 
-  --hs-neutral-soft: #f1f5f9;
-  --hs-neutral-strong: #475569;
-  --hs-neutral-edge: #e2e8f0;
+  --hs-neutral-soft: #ece4d0;
+  --hs-neutral-strong: #464d66;
+  --hs-neutral-edge: #d9cdb0;
 
-  --hs-info-soft: #f0f9ff;
-  --hs-info-strong: #0369a1;
-  --hs-info-edge: #bae6fd;
+  --hs-info-soft: #eaf4fb;
+  --hs-info-strong: #0b5a8c;
+  --hs-info-edge: #b4d8ee;
 
-  --hs-warn-soft: #fffbeb;
-  --hs-warn-strong: #b45309;
-  --hs-warn-edge: #fde68a;
+  --hs-warn-soft: #fff2c2;
+  --hs-warn-strong: #7a4f00;
+  --hs-warn-edge: #f0cf6a;
 
-  --hs-violet-soft: #f5f3ff;
-  --hs-violet-strong: #6d28d9;
-  --hs-violet-edge: #ddd6fe;
+  --hs-violet-soft: #f1eefb;
+  --hs-violet-strong: #5b2fc0;
+  --hs-violet-edge: #d4cbf3;
 
-  --hs-ok-soft: #ecfdf5;
-  --hs-ok-strong: #047857;
-  --hs-ok-edge: #a7f3d0;
+  --hs-ok-soft: #e6f6ee;
+  --hs-ok-strong: #0b6b4a;
+  --hs-ok-edge: #a6dcc4;
 
-  --hs-danger-soft: #fef2f2;
-  --hs-danger-strong: #b91c1c;
-  --hs-danger-edge: #fecaca;
+  --hs-danger-soft: #fdebec;
+  --hs-danger-strong: #b01c2a;
+  --hs-danger-edge: #f1b5ba;
 
-  --hs-teal-soft: #f0fdfa;
-  --hs-teal-strong: #0f766e;
-  --hs-teal-edge: #99f6e4;
+  --hs-teal-soft: #e2f5f2;
+  --hs-teal-strong: #0b6e66;
+  --hs-teal-edge: #9bd9d2;
 }
 
-/* --- Dark ----------------------------------------------------------------
-   Not "the light theme inverted": the pinks are lifted so they stay legible on
-   a dark ground (a #BE185D heading on near-black fails contrast badly), and the
-   surfaces are warm rather than blue-black so the identity survives.
-
-   The status tones are rebuilt rather than reused. Tailwind's `-50` fills are
-   near-white by construction, so carrying them into dark mode produces the
-   glowing blocks this theme used to have; each `soft` below is instead a deep
-   tint that sits 1.3:1 clear of the card it lands on, with a light `strong`
-   foreground over it. Every text pair here clears AA at body size.
+/* --- Dark: the navy of the poster -----------------------------------------
+   Navy ground, cream ink, pink lifted so it stays legible. The status tones
+   are rebuilt rather than reused so no block glows on the dark ground.
    ------------------------------------------------------------------------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --hs-brand: #f472b6;
-  --hs-brand-solid: #f472b6;
-  --hs-on-brand: #2a0d1c;
-  --hs-brand-deep: #f9a8d4;
-  --hs-bg: #17121a;
-  --hs-surface: #201a24;
-  --hs-surface-2: #2a222f;
-  --hs-ink: #f4eef4;
-  --hs-muted: #c0b3c5;
-  --hs-faint: #a89bae;
-  --hs-line: #3d3243;
-  --hs-line-soft: #322838;
-  --hs-edge: #756781;
+  --hs-brand: #ff7aab;
+  --hs-brand-solid: #ff7aab;
+  --hs-on-brand: #1b1230;
+  --hs-brand-deep: #ffb3d0;
+  --hs-bg: #18213f;
+  --hs-surface: #1f2a4f;
+  --hs-surface-2: #2b3762;
+  --hs-ink: #f6f0e2;
+  --hs-muted: #c8cde0;
+  --hs-faint: #aeb6d4;
+  --hs-line: #36427a;
+  --hs-line-soft: #2c3763;
+  --hs-edge: #7783b3;
   --hs-input-border: var(--hs-edge);
-  --hs-hover: #2c2331;
+  --hs-hover: #2a3560;
   --hs-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --hs-shadow-lift: 0 10px 30px -14px rgb(0 0 0 / 0.7);
-  --hs-skeleton: linear-gradient(90deg, #2a222f 25%, #3d3243 37%, #2a222f 63%);
-  --hs-scrim: rgb(8 5 10 / 0.66);
+  --hs-skeleton: linear-gradient(90deg, #2b3762 25%, #36427a 37%, #2b3762 63%);
+  --hs-scrim: rgb(8 12 30 / 0.7);
 
-  --hs-tint: #3a2b43;
-  --hs-tint-strong: #4a3454;
+  --hs-grid: rgb(255 255 255 / 0.05);
+  --hs-navy: #27346b;
+  --hs-navy-2: #18213f;
+  --hs-yellow: #ffd95a;
 
-  /* The zine survives here rather than being switched off. The bands stop
-     being white/blush and become the page ground and the raised plum above it,
-     so the scalloped edge still reads as one band biting into another. Mint
-     and the marker ink both lift, for the same reason the pinks do: #2dd4bf
-     holds up on near-black, #be185d does not. */
-  --hs-band-a: #17121a;
-  --hs-band-b: #241d29;
-  --hs-mint: #5eead4;
-  --hs-marker: #f9a8d4;
+  --hs-tint: #3b2d57;
+  --hs-tint-strong: #4d3563;
 
-  --hs-neutral-soft: #34333d;
-  --hs-neutral-strong: #d2d2dc;
-  --hs-neutral-edge: #4a4954;
+  --hs-band-a: #18213f;
+  --hs-band-b: #1f2a4f;
+  --hs-mint: #5fe0d3;
+  --hs-marker: #ffb3d0;
+
+  --hs-neutral-soft: #2f3a68;
+  --hs-neutral-strong: #d7dcef;
+  --hs-neutral-edge: #46538a;
 
   --hs-info-soft: #14344a;
   --hs-info-strong: #8fd9fd;
   --hs-info-edge: #2b5975;
 
   --hs-warn-soft: #40300f;
-  --hs-warn-strong: #fcd34d;
+  --hs-warn-strong: #ffd95a;
   --hs-warn-edge: #6d5313;
 
   --hs-violet-soft: #3a2952;
@@ -282,6 +272,8 @@ body {
   background: var(--hs-bg);
   color: var(--hs-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   /* Colour changes are eased so the theme toggle does not strobe. */
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -298,13 +290,7 @@ body {
    covers whatever is at the bottom of the page — which, on a form, is the
    button the person is trying to press. */
 body[data-cookie-notice="1"] {
-  padding-bottom: 6rem;
-}
-
-@media (min-width: 640px) {
-  body[data-cookie-notice="1"] {
-    padding-bottom: 5rem;
-  }
+  padding-bottom: 5.5rem;
 }
 
 /* The default hairline colour for anything that declares a border width but no
@@ -369,6 +355,13 @@ body[data-cookie-notice="1"] {
     border-radius: var(--radius-card);
     transition: border-color 0.18s ease, background-color 0.18s ease;
   }
+  /* The poster's machine trim: a short pink tab on the top edge of a card.
+     Painted as a background so it needs no pseudo-element or positioning. */
+  .hs-card-tab {
+    background:
+      linear-gradient(var(--hs-brand), var(--hs-brand)) 24px 0 / 44px 5px no-repeat,
+      var(--hs-surface);
+  }
 
   /* A clickable card answers by inking its outline, not by floating. The old
      2px lift plus drop shadow meant a page of cards wobbled under the cursor
@@ -384,7 +377,7 @@ body[data-cookie-notice="1"] {
     border: 1px solid var(--hs-input-border);
     border-radius: var(--radius-control);
     padding: 0.625rem 0.75rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     color: var(--hs-ink);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -416,9 +409,9 @@ body[data-cookie-notice="1"] {
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--radius-pill);
-    padding: 0.625rem 1rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    padding: 0.625rem 1.15rem;
+    font-size: 1rem;
+    font-weight: 700;
     transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease,
       transform 0.12s ease, box-shadow 0.15s ease;
     cursor: pointer;
@@ -449,13 +442,13 @@ body[data-cookie-notice="1"] {
      than the muted `edge`, because beside a solid pink pill a grey-edged
      button reads as disabled. */
   .hs-btn-secondary {
-    background: var(--hs-surface);
-    color: var(--hs-brand-deep);
-    border: 2px solid var(--hs-brand);
+    background: transparent;
+    color: var(--hs-ink);
+    border: 2px solid var(--hs-ink);
   }
   .hs-btn-secondary:hover:not(:disabled) {
-    background: var(--hs-tint);
-    border-color: var(--hs-brand-deep);
+    background: var(--hs-ink);
+    color: var(--hs-bg);
   }
 
   .hs-btn-ghost {
@@ -482,11 +475,11 @@ body[data-cookie-notice="1"] {
      bands. */
   .hs-label {
     display: block;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     text-transform: none;
-    color: var(--hs-muted);
+    color: var(--hs-ink);
     margin-bottom: 0.375rem;
   }
 
@@ -495,9 +488,10 @@ body[data-cookie-notice="1"] {
     align-items: center;
     gap: 0.3rem;
     border-radius: 999px;
-    padding: 0.15rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 600;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     white-space: nowrap;
   }
 
@@ -507,34 +501,34 @@ body[data-cookie-notice="1"] {
      fixed column looks like a bug. The zine surfaces use `.hs-display` below,
      which is where fluid sizing actually belongs. */
   .hs-h1 {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    font-family: var(--font-title);
+    font-size: 3rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
     color: var(--hs-ink);
     text-wrap: balance;
   }
   .hs-h2 {
-    font-size: 1.1875rem;
+    font-family: var(--font-label);
+    font-size: 1.5rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     line-height: 1.2;
     color: var(--hs-ink);
     text-wrap: balance;
   }
 
-  /* What used to be the tracked-out all-caps kicker. Same slot in the layout,
-     opposite voice: sentence case, no tracking, set in the italic serif so it
-     reads as an aside written above the headline rather than a system label
-     stamped on top of it. */
+  /* The label above a headline: MN Charcoal, tracked capitals, as on the
+     homepage's section eyebrows. */
   .hs-eyebrow {
-    font-family: var(--font-em);
-    font-style: italic;
-    font-size: 1.0625rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-    line-height: 1.2;
+    font-family: var(--font-label);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.3;
     color: var(--hs-brand-deep);
   }
 }
@@ -1007,50 +1001,49 @@ body[data-cookie-notice="1"] {
   position: fixed;
   left: 16px;
   bottom: 16px;
-  right: auto;
   z-index: 50;
-  width: calc(100% - 32px);
-  max-width: 440px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 14px;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
   background: #1b2340;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px rgba(10, 14, 32, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(10, 14, 32, 0.35);
   color: #e8ebf5;
-  animation: hs-enter 0.3s ease-out both;
-}
-.hs-cookie p {
-  flex: 1 1 auto;
-  margin: 0;
   font-family: Inter, Poppins, system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.35;
-  color: #e8ebf5;
+  line-height: 1;
+  animation: hs-enter 0.3s ease-out both;
 }
-.hs-cookie p strong {
+.hs-cookie .hs-cookie-label {
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+}
+.hs-cookie .hs-cookie-more {
+  color: #ffc4d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hs-cookie .hs-cookie-more:hover {
+  color: #fff;
 }
 .hs-cookie .hs-cookie-accept {
   flex: none;
-  min-height: 32px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
   background: #c2346a;
   color: #fff;
-  font-family: Inter, Poppins, system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 .hs-cookie .hs-cookie-accept:hover {
   background: #a82a5a;
 }
+.hs-cookie a:focus-visible,
 .hs-cookie .hs-cookie-accept:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
@@ -1060,16 +1053,11 @@ body[data-cookie-notice="1"] {
     left: 12px;
     right: 12px;
     bottom: 12px;
-    width: auto;
-    max-width: none;
-    max-height: 150px;
-    padding: 8px 10px 8px 12px;
+    justify-content: space-between;
     gap: 10px;
-    font-size: 16px;
   }
-  .hs-cookie p {
-    font-size: 16px;
-    line-height: 1.3;
+  .hs-cookie .hs-cookie-label {
+    flex: 1 1 auto;
   }
 }
 
@@ -1118,7 +1106,7 @@ body[data-cookie-notice="1"] {
   gap: 0.5rem;
   border-radius: var(--radius-control);
   padding: 0.6rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.5;
   animation: hs-enter 0.22s ease-out both;
 }
@@ -1605,8 +1593,11 @@ body[data-cookie-notice="1"] {
     --band: var(--hs-band-b);
   }
   .hs-band-pink {
-    --band: var(--hs-brand-deep);
-    color: var(--hs-on-brand);
+    --band: var(--hs-navy);
+    color: #ffffff;
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px);
   }
 
   /* Rhythm is varied on purpose: the first band on a page opens tighter than the
@@ -1712,24 +1703,28 @@ body[data-cookie-notice="1"] {
      broken rather than responsive. */
 
   .hs-display {
-    font-size: clamp(2.125rem, 6.5vw, 4rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.99;
+    font-family: var(--font-title);
+    font-size: clamp(3.5rem, 11vw, 6.5rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.88;
     color: var(--hs-ink);
     text-wrap: balance;
   }
   .hs-display-sm {
-    font-size: clamp(1.75rem, 4.5vw, 2.75rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.03;
+    font-family: var(--font-title);
+    font-size: clamp(2.75rem, 7vw, 4.25rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.9;
     color: var(--hs-ink);
     text-wrap: balance;
   }
   .hs-band-pink .hs-display,
   .hs-band-pink .hs-display-sm {
-    color: var(--hs-on-brand);
+    color: #ffffff;
   }
 
   /* The modifier word. Set at the same size as the sans it sits beside, nudged
@@ -1738,15 +1733,17 @@ body[data-cookie-notice="1"] {
      collides with itself. This is the system: every header on a zine surface
      switches voice for exactly one word. */
   .hs-em {
-    font-family: var(--font-em);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.08em;
-    letter-spacing: 0;
+    font-family: inherit;
+    font-style: normal;
+    font-weight: inherit;
+    letter-spacing: inherit;
     color: var(--hs-brand-deep);
   }
   .hs-band-pink .hs-em {
-    color: var(--hs-on-brand);
+    color: #ff9cc3;
+  }
+  .hs-band-pink .hs-eyebrow {
+    color: #ffd95a;
   }
 
   /* --- Tombstone cards ------------------------------------------------------
@@ -1821,11 +1818,13 @@ body[data-cookie-notice="1"] {
   /* On a solid pink panel the whole set inverts: white ink, pale-pink fills. A
      #be185d marker line on a #be185d ground is an invisible drawing. */
   .hs-band-pink {
-    --sticker-ink: var(--hs-on-brand);
-    --sticker-fill: color-mix(in srgb, var(--hs-on-brand) 34%, transparent);
-    --sticker-alt: color-mix(in srgb, var(--hs-mint) 72%, var(--hs-on-brand));
-    --sticker-paper: color-mix(in srgb, var(--hs-on-brand) 12%, transparent);
-    --sticker-wash: color-mix(in srgb, var(--hs-on-brand) 20%, transparent);
+    --color-on-brand: #ffffff;
+    --color-brand-solid: #c2346a;
+    --sticker-ink: #ffffff;
+    --sticker-fill: #e8568f;
+    --sticker-alt: #ffd95a;
+    --sticker-paper: rgb(255 255 255 / 0.12);
+    --sticker-wash: rgb(255 255 255 / 0.2);
   }
 
   /* No height here: the call site sets it with a utility, and now that these
@@ -2121,35 +2120,48 @@ body[data-cookie-notice="1"] {
    while keeping daily navigation and task layouts compact. */
 .hs-workspace {
   min-height: 100dvh;
-  background: var(--hs-bg);
+  background-color: var(--hs-bg);
+  background-image:
+    repeating-linear-gradient(0deg, var(--hs-grid) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, var(--hs-grid) 0 1px, transparent 1px 48px);
   font-family: var(--font-sans);
 }
-.hs-workspace .hs-card { min-width: 0; border-width: 1px; border-radius: 16px; }
+.hs-workspace .hs-card { min-width: 0; border-width: 2px; border-radius: var(--radius-card); }
 .hs-workspace .grid > * { min-width: 0; }
 .hs-workspace .hs-card-dashed { border: 0; border-radius: 12px; padding: 1.25rem; }
 .hs-workspace .hs-btn { border-radius: var(--radius-pill); min-height: 44px; }
-.hs-workspace .hs-h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+.hs-workspace .hs-h1 { font-size: 3rem; line-height: 0.92; }
 .hs-workspace h1, .hs-workspace h2, .hs-workspace h3 { overflow-wrap: anywhere; }
+/* Page headings are the navy poster band: blueprint grid, white Humane title,
+   pink modifier word, scalloped lower edge in the page colour. */
 .hs-workspace .hs-page-heading {
-  --sticker-ink: #2a0d1c;
-  --sticker-fill: #c782a5;
-  --sticker-alt: #e193b9;
-  --sticker-paper: #f3c0dc;
-  --sticker-wash: #d58baf;
+  --sticker-ink: #ffffff;
+  --sticker-fill: #e8568f;
+  --sticker-alt: #ffd95a;
+  --sticker-paper: rgb(255 255 255 / 0.14);
+  --sticker-wash: rgb(255 255 255 / 0.22);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 1.5rem 6rem 2rem 1.5rem;
-  border-radius: 20px 20px 0 0;
-  background: #edacd0;
-  color: #2a0d1c;
+  padding: 1.5rem 6rem 2.25rem 1.5rem;
+  border-radius: 24px 24px 0 0;
+  background-color: var(--hs-navy);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px);
+  color: #ffffff;
 }
-.hs-workspace .hs-page-heading .hs-h1,
-.hs-workspace .hs-page-heading .hs-em,
-.hs-workspace .hs-page-heading .hs-eyebrow,
-.hs-workspace .hs-page-heading .text-muted { color: #2a0d1c; }
-.hs-workspace .hs-page-heading .hs-btn { border-color: #2a0d1c; color: #2a0d1c; background: transparent; }
-.hs-workspace .hs-page-heading .hs-btn-primary { color: #fff; background: #2a0d1c; }
+.hs-workspace .hs-page-heading .hs-h1 { color: #ffffff; }
+.hs-workspace .hs-page-heading .hs-em { color: #ff9cc3; }
+.hs-workspace .hs-page-heading .hs-eyebrow { color: #ffd95a; }
+.hs-workspace .hs-page-heading .text-muted,
+.hs-workspace .hs-page-heading .text-faint { color: #c8cde0; }
+.hs-workspace .hs-page-heading .text-ink { color: #ffffff; }
+.hs-workspace .hs-page-heading a:not(.hs-btn) { color: #ffd2e2; }
+.hs-workspace .hs-page-heading .hs-btn { border-color: #ffffff; color: #ffffff; background: transparent; }
+.hs-workspace .hs-page-heading .hs-btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); color: #ffffff; }
+.hs-workspace .hs-page-heading .hs-btn-primary { color: #ffffff; background: #c2346a; border-color: #c2346a; }
+.hs-workspace .hs-page-heading .hs-btn-primary:hover:not(:disabled) { background: #a82a58; border-color: #a82a58; }
 .hs-heading-sticker { display: none; }
 .hs-workspace .hs-heading-sticker { display: block; position: absolute; top: 1.5rem; right: 1rem; width: 3.75rem; pointer-events: none; }
 .hs-workspace .hs-page-heading::after {
@@ -2172,13 +2184,13 @@ body[data-cookie-notice="1"] {
   gap: .5rem;
   border-radius: 8px;
   padding: .625rem .75rem;
-  font-size: .875rem;
-  font-weight: 500;
+  font-size: .9375rem;
+  font-weight: 700;
   color: var(--hs-muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
 .hs-nav-link:hover { background: var(--hs-surface-2); color: var(--hs-ink); }
-.hs-nav-link.is-active { background: var(--hs-tint-strong); color: var(--hs-brand-deep); font-weight: 650; }
+.hs-nav-link.is-active { background: var(--hs-tint-strong); color: var(--hs-brand-deep); font-weight: 700; box-shadow: inset 3px 0 0 var(--hs-brand); }
 .hs-nav-count {
   display: inline-flex;
   align-items: center;
@@ -2188,7 +2200,7 @@ body[data-cookie-notice="1"] {
   padding: .125rem .375rem;
   background: var(--hs-brand-solid);
   color: var(--hs-on-brand);
-  font-size: .6875rem;
+  font-size: .75rem;
   font-weight: 700;
 }
 .hs-mobile-menu {
@@ -2225,8 +2237,8 @@ body[data-cookie-notice="1"] {
   justify-content: center;
   gap: .375rem;
   border-radius: 8px;
-  font-size: .8125rem;
-  font-weight: 600;
+  font-size: .875rem;
+  font-weight: 700;
   color: var(--hs-muted);
 }
 .hs-mobile-tabs a.is-active { background: var(--hs-tint); color: var(--hs-brand-deep); }
@@ -2264,3 +2276,123 @@ body[data-cookie-notice="1"] {
 .hs-document-thumbnail p { margin-bottom: .5rem; }
 .hs-document-thumbnail ul, .hs-document-thumbnail ol { padding-left: 1rem; }
 .hs-document-thumbnail a { pointer-events: none; }
+
+/* The navy chrome: sidebar, mobile top bar and the mobile menu are the poster's
+   navy with cream type. Re-pointing the shared tokens on the element makes
+   every utility inside (bg-surface, text-muted, border-line, the avatar and
+   theme toggle) follow without touching the markup. The --color-* roles are
+   re-bound too, because Tailwind resolves those at :root otherwise. */
+.hs-side {
+  --hs-surface: #1f2a4f;
+  --hs-surface-2: #2b3762;
+  --hs-bg: #18213f;
+  --hs-ink: #f6f0e2;
+  --hs-muted: #d0d5e8;
+  --hs-faint: #b4bcd8;
+  --hs-line: rgb(255 255 255 / 0.18);
+  --hs-line-soft: rgb(255 255 255 / 0.1);
+  --hs-edge: #8a95c4;
+  --hs-input-border: #8a95c4;
+  --hs-hover: rgb(255 255 255 / 0.08);
+  --hs-brand: #ff7aab;
+  --hs-brand-solid: #ff7aab;
+  --hs-brand-deep: #ffc4d9;
+  --hs-on-brand: #1b1230;
+  --hs-tint: rgb(255 255 255 / 0.1);
+  --hs-tint-strong: rgb(255 122 171 / 0.22);
+  --color-surface: var(--hs-surface);
+  --color-surface-2: var(--hs-surface-2);
+  --color-ink: var(--hs-ink);
+  --color-muted: var(--hs-muted);
+  --color-faint: var(--hs-faint);
+  --color-line: var(--hs-line);
+  --color-line-soft: var(--hs-line-soft);
+  --color-edge: var(--hs-edge);
+  --color-brand: var(--hs-brand);
+  --color-brand-solid: var(--hs-brand-solid);
+  --color-brand-deep: var(--hs-brand-deep);
+  --color-on-brand: var(--hs-on-brand);
+  --color-tint: var(--hs-tint);
+  --color-tint-strong: var(--hs-tint-strong);
+  --color-neutral-soft: rgb(255 255 255 / 0.1);
+  --color-neutral-strong: #d7dcef;
+  background-color: var(--hs-navy);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 48px);
+  color: var(--hs-ink);
+}
+.hs-side .hs-logo-light { display: none; }
+.hs-side .hs-logo-dark { display: inline-block; }
+.hs-side .hs-input { background: rgb(255 255 255 / 0.08); }
+@media print { .hs-side { display: none !important; } }
+
+/* The public frames are navy edge to edge; without this the page-bottom
+   padding the portal reserves for the help button shows as a cream strip. */
+body:has(.cp-shell),
+body:has(.hs-404) { background: #1f2a4f; }
+
+/* --- 404: navy blueprint grid, giant Humane number ----------------------- */
+.hs-404 {
+  display: flex;
+  min-height: 100dvh;
+  margin-bottom: -4.5rem;
+  padding: 2rem 1rem calc(2rem + 4.5rem);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  color: #ffffff;
+  background-color: #1f2a4f;
+  background-image:
+    radial-gradient(80% 50% at 50% 0%, rgb(232 86 143 / 0.18), transparent 70%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 48px);
+  font-family: var(--f-sans, Inter), system-ui, sans-serif;
+}
+.hs-404-label {
+  margin: 0;
+  font-family: var(--f-label, sans-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ffd95a;
+}
+.hs-404-code {
+  margin: 0;
+  font-family: var(--f-title, Impact), Impact, sans-serif;
+  font-weight: 600;
+  font-size: clamp(9rem, 40vw, 20rem);
+  line-height: 0.8;
+  letter-spacing: 0.01em;
+}
+.hs-404-code span {
+  color: #ff7aab;
+}
+.hs-404-text {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1.125rem;
+  color: #dfe3f2;
+}
+.hs-404-home {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  border-radius: 999px;
+  background: #c2346a;
+  padding: 0.7rem 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+}
+.hs-404-home:hover { background: #a82a58; }
+.hs-404-staff {
+  font-size: 1rem;
+  color: #ffd2e2;
+  text-decoration: underline;
+}
+.hs-404 :focus-visible { outline: 2px solid #ffd95a; outline-offset: 3px; }

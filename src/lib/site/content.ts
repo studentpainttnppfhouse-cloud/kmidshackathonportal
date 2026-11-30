@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "KMIDS Hackathon 2027 is the third hackathon at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is MedTech & Digital Health. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: 23 finalist teams, made up of the top 20 external teams and the top 3 KMIDS teams.\n\nThe final is on Saturday 20 and Sunday 21 March 2027, 8:00 to 17:00 both days, at the KMIDS Building, 7th floor (Auditorium and Gymnasium).\n\nIdeas must be the team's own. Using AI to generate or help generate ideas is prohibited and leads to disqualification.",
+        "KMIDS Hackathon 2027 is the **third hackathon** at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is **MedTech & Digital Health**. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: **23 finalist teams**, made up of the **top 20 external teams** and the **top 3 KMIDS teams**.\n\nThe final is on **Saturday 20 and Sunday 21 March 2027**, 8:00 to 17:00 both days, at the **KMIDS Building, 7th floor** (Auditorium and Gymnasium).\n\nIdeas must be the team's own. **Using AI to generate or help generate ideas is prohibited** and leads to disqualification.",
       image: none(),
     },
     {
@@ -338,7 +338,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       external: {
         name: "External",
         audience: "Other schools in Thailand",
-        price: "599 THB per team",
+        price: "599 BAHT per team",
         points: [
           "Secondary school students in Thailand.",
           "Teams may mix schools.",
@@ -352,38 +352,14 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "timeline",
       type: "timeline",
       heading: "Timeline",
-      intro: "Key dates for 2027.",
+      intro: "",
       items: [
-        {
-          date: "11 December 2026",
-          title: "Registration opens",
-          body: "Register your team on the track that fits you.",
-        },
-        {
-          date: "14 February 2027",
-          title: "Round 1 closes",
-          body: "Send your Round 1 work before this date.",
-        },
-        {
-          date: "17 to 28 February 2027",
-          title: "Round 1 judging",
-          body: "Judges score every entry.",
-        },
-        {
-          date: "8 March 2027",
-          title: "Finalists announced",
-          body: "We tell the teams that move on to the final.",
-        },
-        {
-          date: "17 March 2027",
-          title: "Team confirmation deadline",
-          body: "Finalist teams confirm their place by this date.",
-        },
-        {
-          date: "20 to 21 March 2027",
-          title: "On-site final at KMIDS",
-          body: "Two days of building, pitching and judging.",
-        },
+        { date: "11 December 2026", title: "Registration opens", body: "" },
+        { date: "14 February 2027", title: "Round 1 closes", body: "" },
+        { date: "17 to 28 February 2027", title: "Round 1 judging", body: "" },
+        { date: "8 March 2027", title: "Finalists announced", body: "" },
+        { date: "17 March 2027", title: "Team confirmation", body: "" },
+        { date: "20 to 21 March 2027", title: "On-site final", body: "" },
       ],
     },
     {
@@ -391,12 +367,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "prizes",
       heading: "Prizes and awards",
       intro:
-        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award of 2,000 THB goes to one team from any tier. Every Round 1 entrant gets a certificate.",
+        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award goes to one team from any tier. Every Round 1 entrant gets a certificate.",
       items: [
-        { title: "1st place", value: "7,500 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "2nd place", value: "5,000 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "3rd place", value: "3,500 THB", body: "Cash prize and a plaque.", image: none() },
-        { title: "Start-Up Excellence Award", value: "2,000 THB", body: "One team from any tier.", image: none() },
+        { title: "1st place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "2nd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "3rd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
+        { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier.", image: none() },
       ],
     },
     {

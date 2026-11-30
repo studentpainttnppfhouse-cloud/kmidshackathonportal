@@ -23,6 +23,14 @@ export const upheaval = localFont({
   fallback: ["monospace"],
 });
 
+/** Brunson: the timeline dates. */
+export const brunson = localFont({
+  src: "../../fonts/brunson.ttf",
+  weight: "400",
+  display: "swap",
+  fallback: ["Impact", "Arial Narrow", "sans-serif"],
+});
+
 export const mnCharcoal = localFont({
   src: [
     { path: "../../fonts/mn-charcoal/MNCharcoal-Light.ttf", weight: "300", style: "normal" },
@@ -44,6 +52,7 @@ export const FONT_STACK = {
   title: `${humane.style.fontFamily}, ${bigShoulders.style.fontFamily}`,
   pixel: `${upheaval.style.fontFamily}, ${silkscreen.style.fontFamily}`,
   label: mnCharcoal.style.fontFamily,
+  date: brunson.style.fontFamily,
   sans: `${inter.style.fontFamily}, Poppins, system-ui, sans-serif`,
 };
 
@@ -52,5 +61,6 @@ export const fontVars = {
   "--f-title": FONT_STACK.title,
   "--f-pixel": FONT_STACK.pixel,
   "--f-label": FONT_STACK.label,
+  "--f-date": FONT_STACK.date,
   "--f-sans": FONT_STACK.sans,
 } as Record<string, string>;

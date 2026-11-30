@@ -110,7 +110,7 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
       eyebrow={s.eyebrow}
       subtitle={s.subtitle}
       facts={s.facts}
-      countdown={<Countdown targetIso={OPENS_AT_ISO} />}
+      countdown={<Countdown targetIso={OPENS_AT_ISO} variant="reel" />}
       registerHref={REGISTER_EXTERNAL}
     />
   );
@@ -135,9 +135,16 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
 
 function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
-    <section id={SECTION_ANCHOR.about} className="kh-section kh-light">
-      <div className="kh-wrap">
-        <Heading>{s.heading}</Heading>
+    <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
+      <span className="kh-about-mark" aria-hidden="true">
+        {Array.from(s.heading).map((ch, i) => (
+          <span key={i} className="kh-about-letter">
+            {ch}
+          </span>
+        ))}
+      </span>
+      <div className="kh-wrap kh-about-wrap">
+        <h2 className="kh-sr-only">{s.heading}</h2>
         <div className="kh-split">
           <div>
             <Markdown source={s.body} />
@@ -173,10 +180,20 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
   );
 }
 
+/** "599 BAHT per team": the amount very large, the unit small on the line below. */
+function Price({ value }: { value: string }) {
+  const m = /^(.+?)\s+(per\s+.+)$/i.exec(value.trim());
+  return (
+    <p className="kh-track-price">
+      <span className="kh-price-big">{m ? m[1] : value}</span>
+      {m ? <span className="kh-price-unit">{m[2]}</span> : null}
+    </p>
+  );
+}
+
 function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
   // Only the external track is promoted here; KMIDS students register through school.
   const cards = [
-    { card: s.internal, href: null, cta: "", key: "internal" },
     { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
   ];
   return (
@@ -191,7 +208,7 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
                 <span className="kh-tag">{card.audience}</span>
               </div>
               <h3>{card.name}</h3>
-              <p className="kh-track-price">{card.price}</p>
+              <Price value={card.price} />
               <ul className="kh-points">
                 {card.points.map((point, i) => (
                   <li key={i}>{point}</li>
@@ -212,21 +229,37 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
   );
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** The last "D Month YYYY" in a date label, as a UTC day number. Null if none. */
+function endDay(label: string): number | null {
+  const m = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*$/.exec(label.trim());
+  const month = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+  if (!m || month < 0) return null;
+  return Math.floor(Date.UTC(Number(m[3]), month, Number(m[1])) / 86_400_000);
+}
+
 function Timeline({ s }: { s: SectionOf<"timeline"> }) {
+  const today = Math.floor(Date.now() / 86_400_000);
+  const next = s.items.findIndex((item) => {
+    const d = endDay(item.date);
+    return d !== null && d >= today;
+  });
   return (
-    <section id={SECTION_ANCHOR.timeline} className="kh-section kh-light">
+    <section id={SECTION_ANCHOR.timeline} className="kh-section kh-tl">
       <div className="kh-wrap">
-        <Heading intro={s.intro}>{s.heading}</Heading>
-        <ol className="kh-timeline">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-t-item">
-              <span className="kh-t-date">{item.date}</span>
-              <div>
-                <h3 className="kh-t-title">{item.title}</h3>
-                {item.body ? <p className="kh-t-body">{item.body}</p> : null}
-              </div>
-            </li>
-          ))}
+        <Heading>{s.heading}</Heading>
+        <ol className="kh-route">
+          {s.items.map((item, i) => {
+            const state = next < 0 || i < next ? "past" : i === next ? "next" : "later";
+            return (
+              <li key={i} className="kh-r-item" data-state={state} aria-current={state === "next" ? "step" : undefined}>
+                {state === "next" ? <span className="kh-r-flag">Next</span> : null}
+                <span className="kh-r-date">{item.date}</span>
+                <h3 className="kh-r-title">{item.title}</h3>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
@@ -234,7 +267,7 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
 }
 
 /** Shown under the podium when the published content has no fourth item yet. */
-const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "2,000 THB", body: "One team from any tier." };
+const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier." };
 
 function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   // The first three items are 1st, 2nd and 3rd. The next one is the Start-Up award.
@@ -382,6 +415,11 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
         </ul>
         <p className="kh-footer-meta">
           &copy; 2027 KMIDS Hackathon
+        </p>
+        <p className="kh-footer-admin">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/login">Admin Login</a>
         </p>
       </div>
     </footer>
