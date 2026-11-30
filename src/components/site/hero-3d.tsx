@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./hero-3d.css";
 import { FONT_STACK, fontVars } from "./hero-fonts";
 import type { SceneApi } from "./hero-scene";
@@ -65,15 +65,13 @@ function Grain() {
 export type Hero3DFact = { label: string; value: string };
 
 export function Hero3D({
-  eyebrow,
-  subtitle,
-  facts,
   countdown,
   registerHref,
 }: {
-  eyebrow: string;
-  subtitle: string;
-  facts: Hero3DFact[];
+  /** Kept for the content model; the end panel now shows a fixed, minimal set. */
+  eyebrow?: string;
+  subtitle?: string;
+  facts?: Hero3DFact[];
   /** The registration countdown. */
   countdown: ReactNode;
   registerHref: string;
@@ -212,29 +210,44 @@ export function Hero3D({
         </div>
 
         <div className="h3d-end">
+          <svg className="h3d-end-shapes" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" strokeWidth="2">
+            <circle cx="140" cy="150" r="70" stroke="#e8568f" />
+            <path d="M1040 90 1110 210H970Z" stroke="#2fc4b6" />
+            <rect x="1010" y="560" width="130" height="130" stroke="#e8568f" />
+            <circle cx="1090" cy="420" r="26" stroke="#2fc4b6" />
+            <path d="M90 640 150 740H30Z" stroke="#2fc4b6" />
+            <rect x="200" y="470" width="54" height="54" stroke="#e8568f" />
+          </svg>
           <div className="h3d-end-inner">
-            {eyebrow ? <p className="h3d-kicker">{eyebrow}</p> : null}
+            <p className="h3d-kicker">
+              <i className="h3d-sh h3d-sh-o" aria-hidden="true" />
+              KMIDS Hackathon 2027
+              <i className="h3d-sh h3d-sh-t" aria-hidden="true" />
+            </p>
+            {isValidElement<{ variant?: string }>(countdown) ? cloneElement(countdown, { variant: "reel" }) : countdown}
             <h2 className="h3d-end-title">
               Build what <em>health</em> needs next.
             </h2>
-            {countdown}
             <a className="h3d-cta" href={registerHref}>
               Register your team
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </a>
-            {facts.length > 0 ? (
-              <dl className="h3d-facts">
-                {facts.map((fact, i) => (
-                  <div key={i}>
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            {subtitle ? <p className="h3d-sub">{subtitle}</p> : null}
+            <ul className="h3d-chips">
+              <li>
+                <i className="h3d-sh h3d-sh-o" aria-hidden="true" />
+                Final 20 to 21 Mar 2027
+              </li>
+              <li>
+                <i className="h3d-sh h3d-sh-t" aria-hidden="true" />
+                Teams of 1 to 4
+              </li>
+              <li>
+                <i className="h3d-sh h3d-sh-s" aria-hidden="true" />
+                KMIDS Bangkok
+              </li>
+            </ul>
           </div>
         </div>
       </div>
