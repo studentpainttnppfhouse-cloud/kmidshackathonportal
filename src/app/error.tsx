@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 
 /**
  * The last stop for a server error, so a database that is not ready shows a

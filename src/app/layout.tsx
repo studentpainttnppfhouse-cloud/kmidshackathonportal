@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import type { CSSProperties } from "react";
 import "./globals.css";
+import { fontVars } from "@/components/site/hero-fonts";
 import {
   BackToTop,
   CookieNotice,
@@ -52,16 +54,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning style={fontVars as CSSProperties}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Two families on a real contrast axis: a heavy geometric sans that
-            carries display, UI and body, and a high-contrast serif used only in
-            italic, at the same size, for the modifier word inside a heading.
-            Nothing here pairs two sans-serifs against each other. */}
+        {/* The portal types in the event faces (Inter, Humane, MN Charcoal,
+            Upheaval), self-hosted by next/font and put on <html> as --f-*.
+            Poppins stays only because the public homepage still names it. */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
         <ThemeScript nonce={nonce} />

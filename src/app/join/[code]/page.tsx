@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 import { TIER_LABEL } from "@/lib/constants";
 import { joinLinkMessage, joinLinkStatus } from "@/lib/join-links";
 import { JoinForm } from "./join-form";

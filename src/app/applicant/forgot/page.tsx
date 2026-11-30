@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 import { ApplicantForgotForm } from "../forms";
 
 export const metadata: Metadata = { title: "Applicant password reset · KMIDS Hackathon 2027", robots: { index: false } };

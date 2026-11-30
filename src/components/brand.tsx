@@ -1,12 +1,4 @@
 import Link from "next/link";
-import { Ecg, Mixed, Scallop } from "@/components/ui";
-import {
-  StickerBandage,
-  StickerCross,
-  StickerHeartbeat,
-  StickerPill,
-  StickerThermometer,
-} from "@/components/stickers";
 
 /**
  * The mark, on its brand tile.
@@ -53,69 +45,5 @@ export function Wordmark() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hack-logo-white.png" alt="" aria-hidden="true" width={477} height={200} className="hs-logo-dark h-9 w-auto" />
     </Link>
-  );
-}
-
-export function AuthShell({
-  title,
-  subtitle,
-  children,
-  footer,
-}: {
-  title: string;
-  subtitle?: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
-  return (
-    <main className="flex min-h-screen flex-col">
-      {/* The pink panel. Deep pink rather than the primary: this is a ground
-          carrying white type, and #ec4899 under white is 3.5:1 — a colour that
-          cannot hold text is not a colour you can build a panel out of. */}
-      <div className="hs-band hs-band-pink relative overflow-hidden px-4 pb-14 pt-16 sm:pb-20 sm:pt-24">
-        {/* Scattered at the join, and gone below 640px, where they would land
-            on the words rather than around them. */}
-        <StickerCross tilt={-14} className="hs-sticker-scatter left-[7%] top-[14%] h-20 lg:h-28" />
-        <StickerHeartbeat
-          tilt={11}
-          className="hs-sticker-scatter right-[8%] top-[12%] h-24 lg:h-32"
-        />
-        <StickerPill tilt={-8} className="hs-sticker-scatter bottom-[10%] left-[19%] h-16 lg:h-24" />
-        <StickerBandage
-          tilt={16}
-          className="hs-sticker-scatter bottom-[14%] right-[20%] h-16 lg:h-24"
-        />
-        <StickerThermometer
-          tilt={-6}
-          className="hs-sticker-scatter left-[26%] top-[8%] hidden h-20 xl:block"
-        />
-
-        <div className="relative z-[2] mx-auto flex w-full max-w-[620px] flex-col items-center gap-3 text-center">
-          <Logo size={56} tone="invert" />
-          {subtitle ? (
-            <p className="hs-rise hs-rise-1 hs-eyebrow text-on-brand">{subtitle}</p>
-          ) : null}
-          <h1 className="hs-rise hs-rise-2 hs-display">
-            <Mixed>{title}</Mixed>
-          </h1>
-          {/* The heartbeat as the headline's underline, drawn once on arrival.
-              This is the one orchestrated moment in the whole portal. */}
-          <Ecg underline className="hs-rise hs-rise-3 -mt-0.5 h-9 w-56 text-on-brand/90 sm:w-72" />
-        </div>
-      </div>
-
-      <Scallop from="pink" to="b" />
-
-      <div className="hs-band hs-band-b flex grow flex-col justify-center px-4 pb-14 pt-10">
-        <div className="mx-auto w-full max-w-[440px]">
-          <div className="hs-card border-brand/45 p-6">{children}</div>
-          {footer ? (
-            <div className="mx-auto mt-6 max-w-[38ch] text-center text-sm text-muted [text-wrap:pretty]">
-              {footer}
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </main>
   );
 }

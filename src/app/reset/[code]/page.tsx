@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { hashCode } from "@/lib/auth";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 import { ResetForm } from "./reset-form";
 
 export const metadata: Metadata = {

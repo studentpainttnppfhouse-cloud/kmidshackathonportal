@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthShell } from "@/components/brand";
+import { AuthShell } from "@/components/auth-shell";
 import { ForgotForm } from "./forgot-form";
 
 export const metadata: Metadata = { title: "Account help · Hackathon Studio" };

@@ -222,7 +222,7 @@ export function AppNav({
   return (
     <>
       {/* Mobile bar */}
-      <header className="hs-no-print sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5 lg:hidden">
+      <header className="hs-side hs-no-print sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5 lg:hidden">
         <Wordmark />
         <div className="flex items-center gap-1.5">
           <Link
@@ -257,7 +257,7 @@ export function AppNav({
         </div>
       </header>
 
-      <dialog id="hs-mobile-nav" ref={panel} className="hs-mobile-menu hs-no-print"
+      <dialog id="hs-mobile-nav" ref={panel} className="hs-side hs-mobile-menu hs-no-print"
         aria-label="Portal menu" onCancel={() => setOpen(false)}
         onClose={() => { setOpen(false); menuButton.current?.focus(); }}
         onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
@@ -281,7 +281,7 @@ export function AppNav({
       </nav>
 
       {/* Desktop sidebar */}
-      <aside className={`hs-no-print hidden shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:flex lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:justify-between lg:py-5 lg:gap-5 ${collapsed ? "w-[68px] lg:px-2" : "w-[236px] lg:px-4"}`}>
+      <aside className={`hs-side hs-no-print hidden shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:flex lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:justify-between lg:py-5 lg:gap-5 ${collapsed ? "w-[68px] lg:px-2" : "w-[236px] lg:px-4"}`}>
         {collapsed ? (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
