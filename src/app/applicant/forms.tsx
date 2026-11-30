@@ -29,7 +29,7 @@ export function ApplicantSignInForm({ resetDone }: { resetDone: boolean }) {
       <PasswordField id="password" name="password" label="Password" autoComplete="current-password" />
       <Feedback state={state} />
       <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
-      <p className="text-center text-xs">
+      <p className="text-center text-base">
         <Link href="/applicant/forgot" className="font-semibold text-brand-deep">
           Forgot your password?
         </Link>

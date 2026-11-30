@@ -110,7 +110,7 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
       eyebrow={s.eyebrow}
       subtitle={s.subtitle}
       facts={s.facts}
-      countdown={<Countdown targetIso={OPENS_AT_ISO} />}
+      countdown={<Countdown targetIso={OPENS_AT_ISO} variant="reel" />}
       registerHref={REGISTER_EXTERNAL}
     />
   );
@@ -137,7 +137,11 @@ function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null
   return (
     <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
       <span className="kh-about-mark" aria-hidden="true">
-        {s.heading}
+        {Array.from(s.heading).map((ch, i) => (
+          <span key={i} className="kh-about-letter">
+            {ch}
+          </span>
+        ))}
       </span>
       <div className="kh-wrap kh-about-wrap">
         <h2 className="kh-sr-only">{s.heading}</h2>

@@ -40,14 +40,14 @@ function splitFull(diff: number) {
 }
 
 /**
- * One slot-machine reel: ten numbers on a drum. The drum only ever turns
- * forward, so 9 to 0 keeps rolling the same way. The turn is a CSS transition
+ * One slot-machine reel: ten numbers on a drum. The drum takes the
+ * shortest way to the next number (one notch for a countdown tick). The turn is a CSS transition
  * (switched off for reduced motion in the stylesheet).
  */
 function Reel({ value }: { value: number }) {
   const [st, setSt] = useState({ prev: value, turns: value });
   if (st.prev !== value) {
-    setSt({ prev: value, turns: st.turns + ((value - st.prev + 10) % 10) });
+    setSt({ prev: value, turns: st.turns + (((value - st.prev + 15) % 10) - 5) });
   }
   return (
     <span className="hr-reel" aria-hidden="true">

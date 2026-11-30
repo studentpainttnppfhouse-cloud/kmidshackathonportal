@@ -481,7 +481,7 @@ body[data-cookie-notice="1"] {
      bands. */
   .hs-label {
     display: block;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0.01em;
     text-transform: none;
@@ -1118,7 +1118,7 @@ body[data-cookie-notice="1"] {
   gap: 0.5rem;
   border-radius: var(--radius-control);
   padding: 0.6rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.5;
   animation: hs-enter 0.22s ease-out both;
 }
@@ -2366,7 +2366,7 @@ body:has(.hs-404) { background: #1f2a4f; }
 .hs-404-label {
   margin: 0;
   font-family: var(--f-label, sans-serif);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;

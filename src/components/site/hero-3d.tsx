@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { cloneElement, isValidElement, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./hero-3d.css";
 import { FONT_STACK, fontVars } from "./hero-fonts";
 import type { SceneApi } from "./hero-scene";
@@ -224,7 +224,7 @@ export function Hero3D({
               KMIDS Hackathon 2027
               <i className="h3d-sh h3d-sh-t" aria-hidden="true" />
             </p>
-            {isValidElement<{ variant?: string }>(countdown) ? cloneElement(countdown, { variant: "reel" }) : countdown}
+            {countdown}
             <h2 className="h3d-end-title">
               Build what <em>health</em> needs next.
             </h2>

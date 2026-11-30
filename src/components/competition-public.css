@@ -137,7 +137,7 @@
 .cp-theme {
   margin: 10px 0 0;
   font-family: var(--f-label);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -233,7 +233,7 @@
   margin: 18px auto 0;
   text-align: center;
   font-family: var(--f-label);
-  font-size: 14px;
+  font-size: 16px;
   color: #c8cde0;
 }
 .cp-foot a {
@@ -252,7 +252,7 @@
 }
 .cp-auth .cp-theme {
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   color: #8fe3d8;
 }
@@ -270,7 +270,7 @@
 .cp-auth-foot {
   max-width: 28rem;
   font-family: var(--f-sans);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: #d7dcef;
 }

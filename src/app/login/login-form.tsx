@@ -45,10 +45,8 @@ export function LoginForm() {
       try {
         const to = await passkeySignIn(true);
         if (to) window.location.assign(to);
-      } catch (error) {
-        if (error instanceof Error && error.name !== "AbortError" && error.name !== "NotAllowedError") {
-          setPasskeyError(error.message);
-        }
+      } catch {
+        // Autofill passkeys are optional. A refusal here is not worth an error banner.
       }
     });
     return () => WebAuthnAbortService.cancelCeremony();
@@ -123,7 +121,7 @@ export function LoginForm() {
 
       {passkeyError ? <Feedback state={{ error: passkeyError }} /> : null}
 
-      <p className="text-center text-xs">
+      <p className="text-center text-base">
         <Link href="/forgot" className="font-semibold text-brand-deep">
           Forgot your username, password or email?
         </Link>

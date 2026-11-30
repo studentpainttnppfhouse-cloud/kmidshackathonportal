@@ -233,7 +233,7 @@ export function CookieNotice() {
   return (
     <div className="hs-cookie hs-no-print" role="region" aria-label="Cookie notice">
       <p>
-        This portal keeps <strong>one</strong> cookie — the sign-in that keeps you logged in on
+        This portal keeps <strong>one</strong> cookie: the sign-in that keeps you logged in on
         this device. No analytics, no tracking, nothing shared with anyone else.
       </p>
       <button type="button" onClick={dismiss} className="hs-cookie-accept">

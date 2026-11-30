@@ -391,7 +391,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1)) rotateX(calc(var(--turns, 0) * 36deg));
+  transform: translateZ(calc(var(--r) * -1)) rotateX(calc(var(--turns, 0) * -36deg));
   transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.5, 1);
   will-change: transform;
 }
@@ -405,7 +405,7 @@
   align-items: center;
   justify-content: center;
   backface-visibility: hidden;
-  transform: rotateX(calc(var(--i) * -36deg)) translateZ(var(--r));
+  transform: rotateX(calc(var(--i) * 36deg)) translateZ(var(--r));
   font-family: var(--f-title);
   font-weight: 700;
   font-size: calc(var(--rh) * 0.9);
