@@ -1881,7 +1881,7 @@ html:has(.kh-site) {
    box, behind the copy. Each letter fades blue to the box yellow. */
 .kh-site main > div > section.kh-about {
   --abh: clamp(520px, 41vw, 700px);
-  --about-yellow: #ffd95a;
+  --about-yellow: var(--kh-cream);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -1936,7 +1936,7 @@ html:has(.kh-site) {
   color: transparent;
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.06  0 0 0 0 0.3  0 0 0 2.2 -1.0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    linear-gradient(to bottom, #5a72e8 0%, #8a9df2 38%, rgba(255, 217, 90, 0.95) 92%, #ffd95a 100%);
+    linear-gradient(to bottom, #5a72e8 0%, #8a9df2 38%, rgba(239, 230, 210, 0.95) 92%, #efe6d2 100%);
   background-size: 160px 160px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
