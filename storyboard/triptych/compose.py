@@ -85,12 +85,11 @@ place('plus',540*S,250*S,1.3,10,3*S); place('heart',2700*S,1150*S,2.6,-15,3*S)
 # text
 word('COMING',540*S,675*S,330*S); word('SOON',2700*S,675*S,330*S)
 # title at top, big Humane
-word('KMIDS HACK 2027',1620*S,250*S,190*S)
 # logo smaller, closer
 logo=Image.open(R+'public/brand/hack-logo-white.png').convert('RGBA')
-lw=600*S; logo=logo.resize((lw,int(logo.height*lw/logo.width)),Image.LANCZOS)
+lw=880*S; logo=logo.resize((lw,int(logo.height*lw/logo.width)),Image.LANCZOS)
 lm=logo.split()[3]; pad=120*S; M=Image.new('L',(lw+2*pad,logo.height+2*pad),0); M.paste(lm,(pad,pad))
-lx,ly=1620*S-lw//2, 600*S-logo.height//2
+lx,ly=1620*S-lw//2, 675*S-logo.height//2
 pl=Image.new('L',(W,H),0); ImageDraw.Draw(pl).rounded_rectangle((lx-60*S,ly-60*S,lx+lw+60*S,ly+logo.height+60*S),80*S,fill=110); pl=pl.filter(ImageFilter.GaussianBlur(70*S))
 img=Image.composite(Image.new('RGB',(W,H),(25,12,45)),img,pl)
 styled(M,(lx-pad,ly-pad))
@@ -102,14 +101,6 @@ place('plus',1080*S,1130*S,1.5,30); place('pill',3150*S,1270*S,1.4,-60,4*S); pla
 img=img.resize((3240,1350),Image.LANCZOS)
 a=np.asarray(img).astype(np.float32); a+=np.random.default_rng(1).normal(0,7,a.shape[:2])[...,None]
 img=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
-# MedTech line drawn clean after grain: bigger, white, thin rounded border
-dd=ImageDraw.Draw(img); fm=ImageFont.truetype(R+'src/fonts/mn-charcoal/MNCharcoal-Bold.ttf',46)
-t='MedTech & Digital Health'; tw=dd.textlength(t,font=fm); my=int(yb/S)
-bx=(1620-tw/2-34,my-14,1620+tw/2+34,my+66)
-ov=Image.new('L',img.size,0); ImageDraw.Draw(ov).rounded_rectangle(bx,radius=36,fill=255)
-img=Image.composite(Image.new('RGB',img.size,(232,86,143)),img,ov); dd=ImageDraw.Draw(img)
-dd.rounded_rectangle(bx,radius=36,outline=(255,255,255),width=2)
-dd.text((1620-tw/2,my),t,font=fm,fill=(255,255,255))
 img.save('panorama.png')
 names=['post-1-left','post-2-middle','post-3-right']
 for i,n in enumerate(names): img.crop((i*1080,0,i*1080+1080,1350)).save(n+'.png')
