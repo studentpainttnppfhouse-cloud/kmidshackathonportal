@@ -1,4 +1,5 @@
 import numpy as np
+from PIL import ImageEnhance
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 R='/home/user/kmidshackathonportal/'; S=2; W,H=3240*S,1350*S
 bg=Image.open('out/bg.png').convert('RGB').resize((W,H),Image.LANCZOS)
@@ -12,6 +13,15 @@ a=np.asarray(img).astype(np.float32)/255
 yy,xx=np.mgrid[0:H,0:W]; d=np.sqrt(((xx-W/2)/(W*.62))**2+((yy-H/2)/(H*.75))**2)
 a*= (1-0.55*np.clip(d-0.35,0,1)**1.5)[...,None]*0.82
 img=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8))
+# CRT light spill: vibrant TV glow from the screens, soft like the blurred scene
+gl=np.zeros((H,W,3),np.float32)
+for (cx,cy,rx,ry,col,k) in ((1460,575,190,130,(255,70,150),1.0),(1730,575,190,130,(255,90,170),1.0),(1950,570,150,120,(60,230,210),0.9),(2255,630,90,70,(255,110,170),0.9)):
+    L=Image.new('L',(W,H),0); ImageDraw.Draw(L).ellipse(((cx-rx)*S,(cy-ry)*S,(cx+rx)*S,(cy+ry)*S),fill=255)
+    for r,w in ((40,0.9),(140,0.6),(320,0.35)):
+        g=np.asarray(L.filter(ImageFilter.GaussianBlur(r*S/2))).astype(np.float32)/255
+        gl+=g[...,None]*np.array(col)*w*k
+b=np.asarray(img).astype(np.float32); b=255-(255-b)*(1-np.clip(gl/255,0,1)*0.85)
+img=Image.fromarray(np.clip(b,0,255).astype(np.uint8))
 def glow(layer,r,k=1.0):
     g=layer.filter(ImageFilter.GaussianBlur(r)); return g if k==1 else Image.eval(g,lambda v:min(255,int(v*k)))
 def add(base,over):  # additive RGBA glow
@@ -60,7 +70,7 @@ def word(txt,cx,cy,hpx):
 def cut(box):
     c=sharp.crop(box).convert('RGBA'); a=np.asarray(c).astype(np.float32)
     navy=np.array([31,42,79]); dist=np.linalg.norm(a[...,:3]-navy,axis=2)
-    al=np.clip((dist-45)/45,0,1)*255; c.putalpha(Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))); return c
+    al=np.clip((dist-45)/45,0,1)*255; A0=c.split()[3]; c=ImageEnhance.Color(ImageEnhance.Brightness(ImageEnhance.Contrast(c.convert('RGB')).enhance(0.85)).enhance(1.45)).enhance(1.6).convert('RGBA'); c.putalpha(Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))); return c
 pieces={'pill':(1900,580,2160,820),'plus':(5350,40,5560,260),'heart':(4950,1000,5070,1140),'heart2':(5560,470,5790,720),'pill2':(4260,620,4420,850)}
 P={k:cut(v) for k,v in pieces.items()}
 def place(k,cx,cy,sc,rot,blurr=0):
@@ -74,19 +84,17 @@ def place(k,cx,cy,sc,rot,blurr=0):
 place('plus',540*S,250*S,1.3,10,3*S); place('heart',2700*S,1150*S,2.6,-15,3*S)
 # text
 word('COMING',540*S,675*S,330*S); word('SOON',2700*S,675*S,330*S)
-# logo
+# title at top, big Humane
+word('KMIDS HACK 2027',1620*S,250*S,190*S)
+# logo smaller, closer
 logo=Image.open(R+'public/brand/hack-logo-white.png').convert('RGBA')
-lw=820*S; logo=logo.resize((lw,int(logo.height*lw/logo.width)),Image.LANCZOS)
+lw=600*S; logo=logo.resize((lw,int(logo.height*lw/logo.width)),Image.LANCZOS)
 lm=logo.split()[3]; pad=120*S; M=Image.new('L',(lw+2*pad,logo.height+2*pad),0); M.paste(lm,(pad,pad))
 lx,ly=1620*S-lw//2, 600*S-logo.height//2
-# dark plate glow behind logo for legibility over the cabinet
-pl=Image.new('L',(W,H),0); ImageDraw.Draw(pl).rounded_rectangle((lx-60*S,ly-60*S,lx+lw+60*S,ly+logo.height+60*S),80*S,fill=150); pl=pl.filter(ImageFilter.GaussianBlur(70*S))
+pl=Image.new('L',(W,H),0); ImageDraw.Draw(pl).rounded_rectangle((lx-60*S,ly-60*S,lx+lw+60*S,ly+logo.height+60*S),80*S,fill=110); pl=pl.filter(ImageFilter.GaussianBlur(70*S))
 img=Image.composite(Image.new('RGB',(W,H),(25,12,45)),img,pl)
 styled(M,(lx-pad,ly-pad))
-d=ImageDraw.Draw(img); f1=ImageFont.truetype(R+'src/fonts/upheaval/Upheaval.ttf',68*S); f2=ImageFont.truetype(R+'src/fonts/mn-charcoal/MNCharcoal-Bold.ttf',50*S)
-yb=ly+logo.height+70*S
-for t,f,y,c in (('KMIDS HACK 2027',f1,yb,(255,255,255)),):
-    w=d.textlength(t,font=f); d.text((1620*S-w/2+3*S,y+4*S),t,font=f,fill=(15,15,30)); d.text((1620*S-w/2,y),t,font=f,fill=c)
+yb=ly+logo.height+40*S
 # sharp foreground floaters crossing seams
 place('pill',1080*S,330*S,2.4,25); place('heart',2160*S,1060*S,3.6,12); place('pill2',2160*S,180*S,1.6,-30)
 place('plus',1080*S,1130*S,1.5,30); place('pill',3150*S,1270*S,1.4,-60,4*S); place('plus',90*S,1200*S,1.2,-15,4*S)
@@ -95,11 +103,11 @@ img=img.resize((3240,1350),Image.LANCZOS)
 a=np.asarray(img).astype(np.float32); a+=np.random.default_rng(1).normal(0,7,a.shape[:2])[...,None]
 img=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
 # MedTech line drawn clean after grain: bigger, white, thin rounded border
-dd=ImageDraw.Draw(img); fm=ImageFont.truetype(R+'src/fonts/mn-charcoal/MNCharcoal-Bold.ttf',40)
-t='MedTech & Digital Health'; tw=dd.textlength(t,font=fm); my=int((yb)/S)+82
-bx=(1620-tw/2-30,my-14,1620+tw/2+30,my+58)
-ov=Image.new('L',img.size,0); ImageDraw.Draw(ov).rounded_rectangle(bx,radius=36,fill=150)
-img=Image.composite(Image.new('RGB',img.size,(24,30,62)),img,ov); dd=ImageDraw.Draw(img)
+dd=ImageDraw.Draw(img); fm=ImageFont.truetype(R+'src/fonts/mn-charcoal/MNCharcoal-Bold.ttf',46)
+t='MedTech & Digital Health'; tw=dd.textlength(t,font=fm); my=int(yb/S)
+bx=(1620-tw/2-34,my-14,1620+tw/2+34,my+66)
+ov=Image.new('L',img.size,0); ImageDraw.Draw(ov).rounded_rectangle(bx,radius=36,fill=255)
+img=Image.composite(Image.new('RGB',img.size,(232,86,143)),img,ov); dd=ImageDraw.Draw(img)
 dd.rounded_rectangle(bx,radius=36,outline=(255,255,255),width=2)
 dd.text((1620-tw/2,my),t,font=fm,fill=(255,255,255))
 img.save('panorama.png')
