@@ -61,13 +61,13 @@
 
   // ---------------------------------------------------------------- layers
   const L = {};
-  L.cs1 = line('COMING SOON', 150, 250, 6);
-  const LOGO_W = 560, LOGO_H = LOGO_W * 200 / 477, LOGO_TOP = 96;
+  L.cs1 = line('COMING SOON', 280, 300, 7);
+  const LOGO_W = 430, LOGO_H = LOGO_W * 200 / 477, LOGO_TOP = 200;
   L.logo = el('img', '', textRoot); L.logo.src = '/brand/hack-logo-white.png';
   L.logo.style.cssText = `position:absolute;left:${(W - LOGO_W) / 2}px;top:${LOGO_TOP}px;width:${LOGO_W}px;height:${LOGO_H}px;transform-origin:50% 50%`;
-  L.khk = line('KMIDS HACK 2027', 370, 150, 4);
-  L.med = line('MedTech & Digital Health', 374, 136, 2);
-  L.cs2 = line('COMING SOON', 366, 190, 5);
+  L.khk = line('KMIDS HACK 2027', 415, 178, 4);
+  L.med = line('MedTech & Digital Health', 423, 156, 2);
+  L.cs2 = line('COMING SOON', 411, 236, 6);
   T.done = { cs1: doneAt(T.cs1, 11), khk: doneAt(T.khk, 15), med: doneAt(T.med, 24), cs2: doneAt(T.cs2, 11) };
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -91,14 +91,44 @@
     const y = yawDeg * D2R, p = pitchDeg * D2R;
     return { pos: V().set(target.x + dist * Math.sin(y) * Math.cos(p), target.y + dist * Math.sin(p), target.z + dist * Math.cos(y) * Math.cos(p)), look: target.clone() };
   }
+  // Reference-style travel (see TIMING.md): high wide -> level frontal -> straight push into the middle CRT,
+  // slide right over EQ screen / printer, cross to the desk CRT, then ease back to a wide hero. One continuous
+  // Catmull-Rom path; time inside each segment is a blend of linear and Easy Ease so the camera slows near each
+  // key (AE-style) but never stops dead, except at the very start and end.
+  let KEYS = null;
+  function buildKeys() {
+    const C = (x, y, z) => P.cabinet.localToWorld(V().set(x, y, z));
+    const D = (x, y, z) => P.desk.localToWorld(V().set(x, y, z));
+    const wide = (yaw, pitch, dist, ty) => orbit(V().set(CEN.x + 0.4, CEN.y + ty, CEN.z), yaw, pitch, dist);
+    const k = (f, o) => ({ f, pos: o.pos, look: o.look });
+    KEYS = [
+      k(0, wide(20, 22, 16.5, 1.4)),                                    // high three-quarter wide (ref opening)
+      k(110, wide(4, 12, 13.5, 1.45)),                                  // level, frontal
+      k(200, { pos: C(-0.1, 2.35, 6.2), look: C(0.0, 2.75, 0.4) }),       // push into middle CRT, keypad foreground
+      k(265, { pos: C(0.0, 2.2, 4.6), look: C(0.0, 2.65, 0.4) }),      // close on the HACK screen
+      k(340, { pos: C(0.85, 2.2, 4.3), look: C(0.95, 2.5, 0.4) }),      // slide right: EQ screen, toggles, printer
+      k(410, { pos: D(1.3, 2.75, 3.6), look: D(0.1, 2.35, 0.1) }),    // cross to the desk CRT with crest
+      k(470, { pos: D(0.8, 2.55, 2.9), look: D(0.08, 2.3, 0.12) }),   // gentle push on crest and keyboard
+      k(560, wide(-6, 11, 13.6, 1.5)),                                  // ease back to the hero wide
+      k(599, wide(-9, 11, 13.9, 1.5)),
+    ];
+  }
+  const cr = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return V().set(0, 0, 0).addScaledVector(p1, 2).addScaledVector(p2.clone().sub(p0), t)
+      .addScaledVector(p0.clone().multiplyScalar(2).sub(p1.clone().multiplyScalar(5)).add(p2.clone().multiplyScalar(4)).sub(p3), t2)
+      .addScaledVector(p1.clone().multiplyScalar(3).sub(p0).sub(p2.clone().multiplyScalar(3)).add(p3), t3).multiplyScalar(0.5);
+  };
   function shotAt(f) {
-    const g = IO(f / 599);                    // whole-piece ease-in-out: starts and ends at rest
-    const d = EASY(prog(f, 0, 360));          // dolly settles by the MedTech beat
-    const yaw = lerp(24, -12, g);
-    const pitch = lerp(15, 9, g);
-    const dist = lerp(15.5, 13.2, d) + 0.5 * EASY(prog(f, 360, 599));
-    const tgt = V().set(CEN.x + lerp(0.55, 0.35, g), CEN.y + lerp(1.4, 1.5, g), CEN.z);
-    return { ...orbit(tgt, yaw, pitch, dist), fov: 30 };
+    if (!KEYS) buildKeys();
+    let i = 0; while (i < KEYS.length - 2 && f >= KEYS[i + 1].f) i++;
+    const a = KEYS[i], b = KEYS[i + 1];
+    const lt = clamp((f - a.f) / (b.f - a.f));
+    let t = lerp(lt, EASY(lt), 0.65);
+    if (i === 0) t = IO(lt);                                   // start from rest
+    if (i === KEYS.length - 2) t = OUT(lt);                    // settle at the end
+    const g = (j) => KEYS[clamp(j, 0, KEYS.length - 1)];
+    return { pos: cr(g(i - 1).pos, a.pos, b.pos, g(i + 2).pos, t), look: cr(g(i - 1).look, a.look, b.look, g(i + 2).look, t), fov: 30 };
   }
   let camState = null;
   window.__heroHook = (camera) => {
@@ -130,10 +160,10 @@
     flip(L.cs2, f, T.cs2);
     // hearts: compact, slow ease-out burst around the end line, then a gentle float.
     const hk = OUT(prog(f, T.hearts[0], T.hearts[1]));
-    const cx = 540, cy = 366 + 85;
+    const cx = 540, cy = 411 + 105;
     L.hearts.forEach((h, i) => {
       const o = HEARTS[i], a = o.a * D2R;
-      const r = lerp(40, 330 * o.r, hk);
+      const r = lerp(40, 360 * o.r, hk);
       const bob = 5 * Math.sin((f - T.hearts[0]) * 0.06 + i * 1.7) * hk;
       h.style.display = f >= T.hearts[0] ? 'block' : 'none';
       h.style.opacity = OUT(prog(f, T.hearts[0], T.hearts[0] + 18)) * 0.95;
@@ -154,8 +184,8 @@
     sx.clearRect(0, 0, W / 4, H / 4); sx.filter = 'brightness(1.05) contrast(2) blur(6px)'; sx.drawImage(Bc, 0, 0, W / 4, H / 4); sx.filter = 'none';
     bx.save(); bx.globalCompositeOperation = 'screen'; bx.globalAlpha = 0.22; bx.drawImage(Sm, 0, 0, W, H); bx.restore();
     // slight darkening behind the top text zone for legibility (navy, soft)
-    const gr = bx.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, 'rgba(13,19,48,.38)'); gr.addColorStop(1, 'rgba(13,19,48,0)');
-    bx.fillStyle = gr; bx.fillRect(0, 0, W, 640);
+    const gr = bx.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, 'rgba(13,19,48,.45)'); gr.addColorStop(1, 'rgba(13,19,48,0)');
+    bx.fillStyle = gr; bx.fillRect(0, 0, W, 720);
     px.drawImage(Bc, 0, 0);
     texts(f);
     vig.style.background = 'radial-gradient(ellipse 80% 75% at 50% 50%, rgba(13,19,48,0) 55%, rgba(13,19,48,.18) 85%, rgba(13,19,48,.32) 100%)';
