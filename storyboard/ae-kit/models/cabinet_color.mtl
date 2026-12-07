@@ -1,0 +1,125 @@
+# KMIDS HACK cabinet materials
+
+newmtl mat_1d1b24
+Ka 0 0 0
+Kd 0.1137 0.1059 0.1412
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_2a2633
+Ka 0 0 0
+Kd 0.1647 0.1490 0.2000
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_efe6d2
+Ka 0 0 0
+Kd 0.9373 0.9020 0.8235
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_8f8270
+Ka 0 0 0
+Kd 0.5608 0.5098 0.4392
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_c9c3b8
+Ka 0 0 0
+Kd 0.7882 0.7647 0.7216
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_ffffff
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_e0457b
+Ka 0 0 0
+Kd 0.8784 0.2706 0.4824
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_d9cba9
+Ka 0 0 0
+Kd 0.8510 0.7961 0.6627
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_a92a5c
+Ka 0 0 0
+Kd 0.6627 0.1647 0.3608
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_6f1a40
+Ka 0 0 0
+Kd 0.4353 0.1020 0.2510
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl screen_0
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+map_Kd cabinet_color_screen_0.png
+
+newmtl mat_ffffff_glass
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+d 0.12
+
+newmtl mat_50ffbe_unlit
+Ka 0 0 0
+Kd 0.3137 1.0000 0.7451
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_f6b3cc
+Ka 0 0 0
+Kd 0.9647 0.7020 0.8000
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl screen_1
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+map_Kd cabinet_color_screen_1.png
+
+newmtl screen_2
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+map_Kd cabinet_color_screen_2.png
+
+newmtl mat_f4ecdc
+Ka 0 0 0
+Kd 0.9569 0.9255 0.8627
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_ffffff_unlit
+Ka 0 0 0
+Kd 1.0000 1.0000 1.0000
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_898989_unlit
+Ka 0 0 0
+Kd 0.5371 0.5371 0.5371
+Ks 0.04 0.04 0.04
+Ns 20
+
+newmtl mat_fbf7ee
+Ka 0 0 0
+Kd 0.9843 0.9686 0.9333
+Ks 0.04 0.04 0.04
+Ns 20
