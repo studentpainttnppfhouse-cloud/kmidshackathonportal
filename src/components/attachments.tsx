@@ -269,7 +269,61 @@ export function AttachmentUploader({
           }}
         />
       ) : null}
+
+      {parentType !== "drive" ? (
+        <LinkAdder parentType={parentType} parentId={parentId} onDone={() => router.refresh()} />
+      ) : null}
     </div>
+  );
+}
+
+/** Attach a link instead of a file: a Drive folder, a Canva design, a video. */
+function LinkAdder({
+  parentType,
+  parentId,
+  onDone,
+}: {
+  parentType: string;
+  parentId: string;
+  onDone: () => void;
+}) {
+  const [state, action] = useActionState(linkAttachment, initialLink);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.ok) {
+      formRef.current?.reset();
+      onDone();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.ok]);
+
+  return (
+    <form ref={formRef} action={action} className="space-y-2 border-t border-line pt-3">
+      <input type="hidden" name="parentType" value={parentType} />
+      <input type="hidden" name="parentId" value={parentId} />
+      <p className="hs-label">Or attach a link</p>
+      <input
+        aria-label="Link name"
+        name="name"
+        required
+        maxLength={200}
+        placeholder="Name, e.g. Final poster (Canva)"
+        className="hs-input py-1.5 text-sm"
+      />
+      <input
+        aria-label="Link URL"
+        name="externalUrl"
+        type="url"
+        required
+        placeholder="https://"
+        className="hs-input py-1.5 text-sm"
+      />
+      <Feedback state={state} />
+      <SubmitButton className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs" pendingLabel="Adding…">
+        Add link
+      </SubmitButton>
+    </form>
   );
 }
 
