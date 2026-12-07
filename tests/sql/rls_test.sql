@@ -114,7 +114,10 @@ select pg_temp.reset_role();
 alter table public.comments    disable trigger comments_soft_delete;
 alter table public.assignments disable trigger assignments_soft_delete;
 alter table public.incidents   disable trigger incidents_soft_delete;
+alter table public.assignment_attachments disable trigger assignment_attachments_soft_delete;
 
+delete from public.assignment_attachments
+  where assignment_id in (select id from public.assignments where title like 'RLSTEST%');
 delete from public.comments
   where parent_id in (select id from public.assignments where title like 'RLSTEST%')
      or user_id  in (select id from public.users where email like '%@rlstest.local');
@@ -128,6 +131,7 @@ delete from public.users where email like '%@rlstest.local';
 alter table public.comments    enable trigger comments_soft_delete;
 alter table public.assignments enable trigger assignments_soft_delete;
 alter table public.incidents   enable trigger incidents_soft_delete;
+alter table public.assignment_attachments enable trigger assignment_attachments_soft_delete;
 
 create temp table t_ids (k text primary key, v uuid);
 
@@ -271,6 +275,54 @@ select pg_temp.reset_role();
 select pg_temp.ok(
   (select approved_by from public.assignments where id = :'task_id') = :'head_id',
   'approved_by is stamped automatically by the trigger');
+
+\echo ''
+\echo '=== ASSIGNMENT ATTACHMENTS ===================================='
+
+-- ---------------------------------------------------------------------------
+-- 4b. Files and links on a task. The member is an assignee of task_id (above).
+-- ---------------------------------------------------------------------------
+select pg_temp.act_as(:'member_id');
+select pg_temp.allows(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''submission'', ''RLSTEST canva'', ''https://www.canva.com/design/x'', %L)', :'task_id', :'member_id'),
+  'assignee submits a Canva link');
+select pg_temp.denies(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''resource'', ''RLSTEST brief'', ''https://example.com'', %L)', :'task_id', :'member_id'),
+  'assignee CANNOT add a resource to a task they do not run');
+select pg_temp.denies(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''submission'', ''RLSTEST x'', ''javascript:alert(1)'', %L)', :'task_id', :'member_id'),
+  'a javascript: link is refused');
+select pg_temp.reset_role();
+
+select pg_temp.act_as(:'outsider_id');
+select pg_temp.denies(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''submission'', ''RLSTEST sneaky'', ''https://example.com'', %L)', :'opstask_id', :'outsider_id'),
+  'a non-assignee CANNOT submit to someone else''s task');
+select pg_temp.reads_nothing(
+  format('select 1 from public.assignment_attachments where assignment_id = %L', :'task_id'),
+  'another department cannot see the submission');
+select pg_temp.reset_role();
+
+select pg_temp.act_as(:'advisor_id');
+select pg_temp.denies(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''resource'', ''RLSTEST adv'', ''https://example.com'', %L)', :'task_id', :'advisor_id'),
+  'an Advisor CANNOT attach anything');
+select pg_temp.reset_role();
+
+select pg_temp.act_as(:'head_id');
+select pg_temp.allows(
+  format('insert into public.assignment_attachments (assignment_id, kind, label, url, added_by) values (%L, ''resource'', ''RLSTEST brief'', ''https://1drv.ms/x'', %L)', :'task_id', :'head_id'),
+  'T2 head adds a OneDrive resource');
+select pg_temp.reset_role();
+
+select pg_temp.act_as(:'member_id');
+select pg_temp.denies(
+  format('update public.assignment_attachments set deleted_at = now() where assignment_id = %L and kind = ''resource''', :'task_id'),
+  'assignee CANNOT remove the head''s resource');
+select pg_temp.allows(
+  format('update public.assignment_attachments set deleted_at = now() where assignment_id = %L and kind = ''submission''', :'task_id'),
+  'assignee removes their own submission');
+select pg_temp.reset_role();
 
 \echo ''
 \echo '=== PRIVILEGE ESCALATION ======================================'

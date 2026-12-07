@@ -139,6 +139,20 @@ row's previous status, which a `WITH CHECK` clause cannot see.
 ### `assignment_assignees`
 Join table. Who is on the hook for what.
 
+### `assignment_attachments`
+Files or links on a task. `kind` is `resource` (the brief, templates) or
+`submission` (the finished work). Each row is either an uploaded file
+(`storage_path`) or a pasted link (`url`, http/https only), so a Canva design
+or a OneDrive / Google Drive file can be attached without re-uploading it.
+Nothing is required when the task is created.
+
+- **Read:** anyone who can read the task's department.
+- **Add a resource:** T2+ in the department, or the task's creator
+  (`app.can_manage_assignment()`).
+- **Add a submission:** an assignee, or anyone who can add a resource.
+  Submitting moves a `not_started` or `in_progress` task to `needs_review`.
+- **Remove:** the person who added it, or a head. Removal is a soft delete.
+
 ### `comments`
 Polymorphic — attaches to an assignment, document, spreadsheet, file or
 content item via `parent_type` + `parent_id`. The `anchor` column holds the

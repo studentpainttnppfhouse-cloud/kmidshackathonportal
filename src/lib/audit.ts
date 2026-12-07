@@ -49,6 +49,8 @@ export type AuditAction =
   | 'assignment.status_changed'
   | 'assignment.approved'
   | 'assignment.deleted'
+  | 'assignment.attachment_added'
+  | 'assignment.attachment_removed'
   | 'form.created'
   | 'form.published'
   | 'form.closed'

@@ -8,6 +8,7 @@ import { Board } from './board';
 import { ListView } from './list-view';
 import { CalendarView } from './calendar-view';
 import { TaskDrawer, type DrawerComment } from './task-drawer';
+import type { TaskAttachment } from './attachments';
 import { NewTaskDialog } from './new-task-dialog';
 
 type View = 'board' | 'list' | 'calendar' | 'mine';
@@ -21,6 +22,7 @@ export function AssignmentsClient({
   canApprove,
   canEdit,
   commentsByTask,
+  attachmentsByTask,
   initialTaskId,
   overdueCount,
 }: {
@@ -32,6 +34,7 @@ export function AssignmentsClient({
   canApprove: boolean;
   canEdit: boolean;
   commentsByTask: Record<string, DrawerComment[]>;
+  attachmentsByTask: Record<string, TaskAttachment[]>;
   initialTaskId?: string;
   overdueCount: number;
 }) {
@@ -109,6 +112,8 @@ export function AssignmentsClient({
         <TaskDrawer
           task={open}
           comments={commentsByTask[open.id] ?? []}
+          attachments={attachmentsByTask[open.id] ?? []}
+          currentUserId={currentUserId}
           deptName={open.department_id ? deptNames[open.department_id] ?? 'General' : 'General'}
           canApprove={canApprove}
           canEdit={canEdit}
