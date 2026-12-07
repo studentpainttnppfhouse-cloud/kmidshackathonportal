@@ -8,6 +8,7 @@ import { isOverdue, type AssignmentRow } from '@/lib/rows';
 import { formatDue } from '@/lib/format';
 import { TimeAgo } from '@/components/time-ago';
 import { addCommentAction, deleteAssignmentAction, setAssignmentStatusAction } from './actions';
+import { TaskAttachments, type TaskAttachment } from './attachments';
 
 export interface DrawerComment {
   id: string;
@@ -19,6 +20,8 @@ export interface DrawerComment {
 export function TaskDrawer({
   task,
   comments,
+  attachments,
+  currentUserId,
   deptName,
   canApprove,
   canEdit,
@@ -26,6 +29,8 @@ export function TaskDrawer({
 }: {
   task: AssignmentRow;
   comments: DrawerComment[];
+  attachments: TaskAttachment[];
+  currentUserId: string;
   deptName: string;
   canApprove: boolean;
   canEdit: boolean;
@@ -46,6 +51,9 @@ export function TaskDrawer({
 
   const meta = ASSIGNMENT_STATUS_META[task.status];
   const over = isOverdue(task);
+  // The UI only hides buttons people cannot use; RLS makes the real decision.
+  const isAssignee = task.assignees.some((a) => a.user_id === currentUserId);
+  const canManage = canEdit && (canApprove || task.created_by === currentUserId);
 
   function run(fn: () => Promise<{ ok: boolean; error?: string }>) {
     setError(null);
@@ -150,6 +158,15 @@ export function TaskDrawer({
               {error}
             </p>
           ) : null}
+
+          <TaskAttachments
+            taskId={task.id}
+            attachments={attachments}
+            currentUserId={currentUserId}
+            canAddResource={canManage}
+            canSubmit={canEdit && (isAssignee || canManage)}
+            canManage={canManage}
+          />
 
           <h3 className="mb-3 text-[13px] font-bold">Comments</h3>
           {comments.length === 0 ? (

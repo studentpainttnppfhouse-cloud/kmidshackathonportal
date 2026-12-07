@@ -34,6 +34,8 @@ create role service_role nologin;
 - Advisors (T0) can comment but cannot create, edit or delete
 - Members cannot create assignments; heads cannot create outside their department
 - the approval gate: an assignee can advance their own task but cannot approve it
+- task attachments: an assignee can submit a file or link, but cannot add
+  resources, cannot submit to someone else's task, and `javascript:` links are refused
 - **privilege escalation is impossible** — no student can set their own tier to
   T4, reactivate a suspended account, or have a T3 change tiers
 - suspended accounts read and write nothing
