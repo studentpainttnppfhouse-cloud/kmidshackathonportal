@@ -1,3 +1,4 @@
+import { finalistWindow } from "@/lib/competition/finalist-window";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
@@ -66,7 +67,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   const h = team.submissions.find((s) => s.stage === "H");
   const state = availability(workflow);
   const inactive = team.registrationStatus === "withdrawn" || team.registrationStatus === "rejected";
-  const showH = workflow.stageHActive && team.finalist && !inactive;
+  const showH = fFinal && workflow.stageHActive && team.finalist && !inactive && finalistWindow() === "open";
   const naming = namingFor(team.teamCode, team.teamName);
   const access = reviewerAccessText(settings);
   const fAnswers = ((f?.payload as { answers?: CAnswers } | undefined)?.answers ?? {}) as CAnswers;
@@ -129,6 +130,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
             ) : null}
             <CompetitionForm
               mode="F"
+              draft={Object.fromEntries(Object.entries(fAnswers).map(([key, value]) => ["c_"+key, value]))}
               formId={form.id}
               token={token}
               team={teamSummary}

@@ -12,7 +12,7 @@ export const STAFF_COOKIE = "hs_session";
 
 export const APPLICANT_SESSION_DAYS = 30;
 export const APPLICANT_RESET_MINUTES = 60;
-export const MAX_APPLICATIONS_PER_ACCOUNT = 5;
+export const MAX_APPLICATIONS_PER_ACCOUNT = 1;
 /** A submit attempt that has not finished after this long may be retried. */
 export const SUBMIT_CLAIM_STALE_MS = 5 * 60 * 1000;
 
@@ -79,8 +79,7 @@ export type DraftAnswers = Record<string, string>;
 
 /**
  * Keeps only the typed text answers of a form post: fields named c_<id>, with
- * string values. Files are dropped, so a draft never holds an uploaded
- * document, and anything else in the post (honeypot, ids) is ignored.
+ * string values. Draft files are validated and stored separately from answers.
  */
 export function sanitizeDraft(entries: Iterable<[string, unknown]>): DraftAnswers {
   const out: DraftAnswers = {};
@@ -161,7 +160,7 @@ export function claimIsStale(claimedAt: Date | null, now = Date.now()): boolean 
 export function canStartApplication(existing: number, formState: FormState): Gate {
   if (formState !== "open") return { ok: false, error: closedMessage[formState] };
   if (existing >= MAX_APPLICATIONS_PER_ACCOUNT) {
-    return { ok: false, error: `An account can hold up to ${MAX_APPLICATIONS_PER_ACCOUNT} applications.` };
+    return { ok: false, error: `Each account can register one team. Continue your existing application.` };
   }
   return { ok: true };
 }

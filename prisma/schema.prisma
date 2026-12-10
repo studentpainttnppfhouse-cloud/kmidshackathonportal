@@ -1554,7 +1554,7 @@ model ApplicantReset {
 }
 
 /// One registration an applicant is working on. Drafts keep the typed answers
-/// only (no files). Submitting runs the ordinary registration, which creates
+/// separately from private draft file chunks. Submitting creates
 /// the CompetitionTeam this row then points at.
 model ApplicantApplication {
   id          String    @id @default(cuid())
@@ -1576,4 +1576,16 @@ model ApplicantApplication {
 
   @@index([accountId])
   @@map("applicant_applications")
+}
+
+/// Private, application-scoped uploads. No staff attachment route serves draft documents.
+model ApplicantDraftChunk {
+  applicationId String @db.VarChar(64)
+  question      String @db.VarChar(64)
+  idx           Int
+  name          String @db.VarChar(255)
+  mime          String @db.VarChar(120)
+  bytes         Bytes  @db.MediumBlob
+  @@id([applicationId, question, idx])
+  @@map("applicant_draft_chunks")
 }

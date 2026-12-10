@@ -12,7 +12,7 @@ import { csvCell } from "@/lib/forms-schema";
 export const JUDGING_YEAR = 2027;
 
 /** Top entries overall that get the "finalist zone" marker. Visual only. */
-export const FINALIST_ZONE = 23;
+export const FINALIST_ZONE = 25;
 
 export type JudgingTrack = "internal" | "external";
 

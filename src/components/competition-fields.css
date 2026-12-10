@@ -1,0 +1,156 @@
+/* The same questions appear in the applicant workspace and the organizer preview.
+   Use the same self-hosted Inter face as the event website. */
+.cp-form {
+  --cp-reading: var(--f-sans);
+  --cp-control: #7c859b;
+  --cp-accent: var(--hs-brand-deep, #a82a58);
+  min-width: 0;
+  scroll-margin-top: 5.5rem;
+  font-family: var(--cp-reading);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--hs-ink);
+  overflow-wrap: anywhere;
+}
+.cp-form :is(fieldset, legend, label, .hs-input, dd) { min-width: 0; max-width: 100%; }
+.cp-form fieldset { margin-inline: 0; }
+.cp-form legend { white-space: normal; }
+.cp-form .text-xs,
+.cp-form .text-sm,
+.cp-form .hs-prose-compact,
+.cp-form .hs-feedback,
+.cp-form .hs-chip-toggle,
+.cp-form .hs-btn,
+.cp-form .hs-input { font: inherit; line-height: 1.5; }
+.cp-form .text-xs { font-size: 1rem; }
+.cp-form .font-semibold { font-weight: 600; }
+.cp-form .font-bold,
+.cp-form .hs-btn { font-weight: 700; }
+.cp-form .cp-section-title,
+.cp-shell .cp-form > fieldset > legend.cp-section-title {
+  margin: 0 0 1rem;
+  font: 700 clamp(1.7rem, 1.45rem + 1vw, 2rem)/1.2 var(--f-label);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.cp-form fieldset fieldset > legend,
+.cp-shell .cp-form fieldset fieldset > legend {
+  margin: 0;
+  font-family: var(--cp-reading);
+  font-size: inherit;
+  line-height: 1.4;
+}
+.cp-form .cp-question,
+.cp-form .cp-confirm > p,
+.cp-shell .cp-form .cp-question.font-semibold.text-ink {
+  color: var(--hs-ink);
+  font: 700 clamp(1.125rem, 1rem + .4vw, 1.25rem)/1.4 var(--cp-reading);
+  letter-spacing: -.01em;
+}
+.cp-form .cp-help { color: var(--hs-muted); margin-top: .3rem; line-height: 1.55; }
+.cp-form .hs-input {
+  min-height: 3.15rem;
+  border: 1.5px solid var(--cp-control);
+  padding: .7rem .85rem;
+  border-radius: .72rem;
+  font: 400 1.0625rem/1.45 var(--cp-reading);
+}
+.cp-form :is(button, a, input, select, textarea):focus-visible,
+.cp-form .cp-file:focus-within > label,
+.cp-form .cp-choice:focus-within {
+  outline: 3px solid var(--hs-brand-deep);
+  outline-offset: 3px;
+}
+.cp-form .cp-file:focus-within > label { border-style: solid; }
+.cp-form .cp-file > label { border-color: var(--cp-control); }
+.cp-form :is(button, .hs-chip-toggle, label:has(input)) {
+  min-height: 2.875rem;
+  cursor: pointer;
+}
+.cp-form button:disabled { cursor: not-allowed; }
+.cp-form input:is([type=checkbox], [type=radio]) {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+  accent-color: var(--hs-brand-solid);
+}
+.cp-form .cp-confirm { padding: 1rem 1.1rem .75rem; }
+.cp-form .cp-confirm > p { font-weight: 500; }
+.cp-form .cp-confirm label { width: fit-content; }
+.cp-form .cp-choice-row { display: flex; gap: .65rem; flex-wrap: wrap; }
+.cp-form .cp-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .65rem 1rem;
+  min-width: 6rem;
+  border: 1px solid var(--cp-control);
+  border-radius: .75rem;
+  color: var(--hs-ink);
+  font-weight: 500;
+}
+.cp-form .cp-choice:has(input:checked) {
+  color: var(--cp-accent);
+  border-color: var(--cp-accent);
+  box-shadow: inset 0 0 0 1px var(--cp-accent);
+  background-color: var(--hs-tint);
+  font-weight: 650;
+}
+.cp-form .cp-form-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0 0 1.35rem;
+  padding: 0;
+  list-style: none;
+}
+.cp-form .cp-form-steps li { display: flex; align-items: center; gap: .5rem; }
+.cp-form .cp-form-steps li + li::before { content: ""; width: clamp(.5rem, 1.75vw, 1.75rem); height: 2px; background: var(--hs-line); }
+.cp-form .cp-form-steps button {
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  color: var(--hs-muted);
+  background: var(--hs-surface);
+  border: 1px solid var(--cp-control);
+  font: 650 1.075rem/1 var(--cp-reading);
+}
+.cp-form .cp-form-steps button[aria-current] {
+  background: var(--hs-brand-solid);
+  color: var(--hs-on-brand);
+  border-color: var(--hs-brand-solid);
+}
+.cp-form .cp-form-actions {
+  gap: .65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hs-line);
+}
+.cp-form .cp-form-actions .hs-btn {
+  min-height: 3.1rem;
+  padding: .65rem 1.35rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.cp-form .cp-form-actions .hs-btn-primary { margin-inline-start: auto; order: 1; }
+.cp-form .cp-form-actions .hs-btn-primary:only-child { margin-inline-start: 0; }
+.cp-form .hs-chip-toggle { max-width: 100%; padding: .55rem .9rem; white-space: normal; }
+.cp-form .hs-feedback { overflow-wrap: anywhere; }
+.cp-form .hs-btn { max-width: 100%; white-space: normal; }
+@media (max-width: 35rem) {
+  .cp-form .cp-form-steps { justify-content: space-between; gap: .25rem; }
+  .cp-form .cp-form-steps li { gap: 0; }
+  .cp-form .cp-form-steps li + li::before { display: none; }
+  .cp-form .cp-choice { min-width: 4.3rem; justify-content: center; flex: 1 1 auto; padding-inline: .6rem; }
+  .cp-form .cp-form-actions .hs-btn { flex-grow: 1; padding: .65rem .9rem; }
+  .cp-form .cp-confirm { padding: .9rem .95rem .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-form *, .cp-form *::before, .cp-form *::after { scroll-behavior: auto; transition: none; }
+}
+
+.cp-form .cp-invalid .hs-input { border-color: var(--hs-danger-strong); }
+.cp-form .cp-invalid .hs-feedback { margin-top: .65rem; }
+.cp-form .cp-question { text-wrap: pretty; }
+.cp-form .cp-form-steps { padding-top: .25rem; }
+.cp-form .cp-file input[type="file"] { min-width: 0; }

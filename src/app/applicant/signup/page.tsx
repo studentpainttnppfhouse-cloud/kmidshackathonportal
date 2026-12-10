@@ -8,19 +8,21 @@ import { ApplicantSignUpForm } from "../forms";
 export const metadata: Metadata = { title: "Create an applicant account · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function ApplicantSignUpPage() {
-  if (await getApplicant()) redirect("/applications");
+export default async function ApplicantSignUpPage({searchParams}: {searchParams: Promise<{track?:string}>}) {
+  const {track} = await searchParams;
+  const query = track === "internal" || track === "external" ? "?track=" + track : "";
+  if (await getApplicant()) redirect("/applications" + query);
   return (
     <AuthShell
       title="Create an applicant account"
-      subtitle="Save your team's registration as a draft and finish it later"
+      subtitle="One account per team. Save your registration and submit your project here."
       footer={
-        <Link href="/applicant/login" className="font-semibold text-brand-deep">
+        <Link href={"/applicant/login"+query} className="font-semibold text-brand-deep">
           Already have an account? Sign in
         </Link>
       }
     >
-      <ApplicantSignUpForm />
+      <ApplicantSignUpForm track={track} />
     </AuthShell>
   );
 }

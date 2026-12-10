@@ -1,0 +1,104 @@
+.cp-time-toggle.hs-input {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-time-format {
+  margin-left: auto;
+  color: var(--hs-muted);
+  font-size: 1rem;
+}
+.cp-clock {
+  --wheel-row: 2.875rem;
+  color-scheme: light;
+  margin: auto;
+  padding: 0;
+  width: min(24rem, calc(100% - 2rem));
+  max-width: 100%;
+  max-height: 94dvh;
+  border: none;
+  border-radius: 1.4rem;
+  background: #fffaf0;
+  color: #1b2340;
+  font-family: var(--f-sans);
+  text-align: center;
+  box-shadow: 0 20px 60px #11234233;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cp-clock::backdrop { background-color: #11193780; }
+.cp-clock-body { padding: 1.4rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
+.cp-clock h2 { font: 700 1.8rem/1.15 var(--f-label); }
+.cp-clock p { margin: .3rem 0 1.15rem; font-size: 1rem; color: #525d73; }
+.cp-wheels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  margin-bottom: 1.25rem;
+}
+.cp-wheels::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--wheel-row) * 2);
+  height: var(--wheel-row);
+  background: #faeaf0;
+  border-radius: .75rem;
+  pointer-events: none;
+}
+.cp-wheels > span {
+  position: relative;
+  margin-bottom: calc(var(--wheel-row) * 2);
+  font: 700 1.5rem/var(--wheel-row) var(--f-sans);
+  color: #a82a58;
+}
+.cp-wheel-column > span { font-size: 1rem; color: #434c61; font-weight: 600; }
+.cp-wheel {
+  position: relative;
+  margin-top: .4rem;
+  height: calc(var(--wheel-row) * 5);
+  padding-block: calc(var(--wheel-row) * 2);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  border-radius: .65rem;
+}
+.cp-wheel::-webkit-scrollbar { display: none; }
+.cp-wheel > div {
+  display: grid;
+  place-items: center;
+  height: var(--wheel-row);
+  scroll-snap-align: center;
+  color: #59637a;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.cp-wheel > div[data-selected="true"] { color: #a82a58; font-size: 1.65rem; font-weight: 750; }
+.cp-clock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.cp-clock-actions button {
+  min-height: 3rem;
+  border-radius: 1.6rem;
+  font: 650 1.0625rem/1.25 var(--f-sans);
+  cursor: pointer;
+  border: 1px solid #768399;
+}
+.cp-clock-actions button:last-child { color: white; background: #c2346a; border-color: #c2346a; }
+.cp-clock :focus-visible { outline: 3px solid #155e9d; outline-offset: 2px; }
+@media (max-width: 38rem) {
+  .cp-clock { width: 100%; margin: auto auto 0; border-radius: 1.35rem 1.35rem 0 0; }
+}
+@media (max-height: 32rem) {
+  .cp-wheel { height: calc(3 * var(--wheel-row)); padding-block: var(--wheel-row); }
+  .cp-wheels::before { bottom: var(--wheel-row); }
+  .cp-wheels > span { margin-bottom: var(--wheel-row); }
+  .cp-clock-body { padding-block: .75rem; }
+  .cp-clock p, .cp-wheels { margin-bottom: .5rem; }
+}

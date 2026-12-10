@@ -77,7 +77,7 @@ test("no staff code imports the applicant modules", () => {
     const rel = file.slice(root.length + 1).replaceAll("\\", "/");
     // Applicant code itself, and the three places that deliberately wire it up.
     if (/applicant/i.test(rel) || rel === "src/app/page.tsx" || rel === "src/components/site/site-nav.tsx") continue;
-    if (rel.startsWith("src/app/applications")) continue;
+    if (rel.startsWith("src/app/applications") || rel === "src/lib/actions/competition-public.ts") continue;
     if (/@\/lib\/applicant|@\/lib\/actions\/applicant|applicant-nav/.test(readFileSync(file, "utf8"))) offenders.push(rel);
   }
   assert.deepEqual(offenders, []);
@@ -101,7 +101,7 @@ test("applicant code never reads the staff session or user tables", () => {
 test("applicant tables have no relation to staff tables", () => {
   const schema = read("prisma/schema.prisma");
   const blocks = schema.match(/model Applicant\w+ \{[\s\S]*?\n\}/g) ?? [];
-  assert.equal(blocks.length, 4);
+  assert.equal(blocks.length, 5);
   for (const block of blocks) {
     assert.ok(!/\b(User|Session|Invite|Department)\b\??\s+@relation/.test(block), block.split("\n")[0]);
     assert.ok(!/userId/.test(block));

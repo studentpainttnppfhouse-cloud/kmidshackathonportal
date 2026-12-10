@@ -26,26 +26,15 @@ function confirm(id: string, label: string, confirmLabel = "I confirm"): CQuesti
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-/** Every member supplies ID. External teams also provide a school certificate. */
-function memberDocuments(p: "I" | "E"): CQuestion[] {
-  const enabled = p === "E";
+/** Only external members need one proof of identity. */
+export function memberDocuments(p: "I" | "E"): CQuestion[] {
+  if (p === "I") return [];
   return [
-    {
-      id: `${p}-C{n}-06`,
-      type: "document",
-      label: "Upload a copy of Member {n}'s national ID card, or passport if they do not hold a Thai ID card.",
-      help: "A clear photo or PDF. Only the organizing admins can open it, and it is used to check eligibility.",
-      required: true,
-      enabled: true,
-    },
-    {
-      id: `${p}-C{n}-07`,
-      type: "document",
-      label: "Upload Member {n}'s ปพ.7 (student status certificate) issued by their school.",
-      help: "A clear photo or PDF of the school-issued certificate. Only the organizing admins can open it.",
-      required: true,
-      enabled,
-    },
+    { id: "E-C{n}-idtype", type: "radio", label: "Which ID will Member {n} use?",
+      options: ["Student ID card", "National ID card", "Passport"], required: true, locked: true },
+    { id: "E-C{n}-06", type: "document", label: "Upload Member {n}’s chosen ID.",
+      help: "One clear photo or PDF. No school certificate or additional ID is needed.",
+      required: true, enabled: true, locked: true },
   ];
 }
 
@@ -291,11 +280,11 @@ function stageH(track: Track): CStage {
 // Internal track (section 6)
 // ---------------------------------------------------------------------------
 
-const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload ID. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 23 teams overall advance to the final at KMIDS on 21-22 March 2027.
+const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027.
 
 Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF pitch deck, and a one-page PDF Impact Brief (minimum 10 pt). All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
-Read the published prompt, Rules & Information, rubric and privacy notice before registering. The published deadline and time appear above this form. Registration does not guarantee a finalist place.`;
+Read the published prompt, Rules & Information, judging weights and privacy notice before registering. The published deadline and time appear above this form. Registration does not guarantee a finalist place.`;
 
 function internalSections(): CSection[] {
   return [
@@ -390,7 +379,7 @@ function internalSections(): CSection[] {
         confirm("I-D02", "Our team meets the KMIDS-only eligibility rules, and every member is entering on this team only."),
         confirm(
           "I-D03",
-          "We understand that this is an online qualifier and the top 23 teams overall advance to the on-site final.",
+          "We understand that this is an online qualifier and the top 25 teams overall advance to the on-site final.",
           "I understand",
         ),
         confirm(
@@ -423,11 +412,11 @@ function internalSections(): CSection[] {
 // External track (section 7)
 // ---------------------------------------------------------------------------
 
-const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload ID. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
+const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload one student ID card, national ID card or passport. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
 
-The Round 1 registration fee is 599 THB per team. The top 23 teams overall advance to the final at KMIDS on 21-22 March 2027. Paying the fee does not guarantee a finalist place.
+The Round 1 registration fee is 599 THB per team. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027. Paying the fee does not guarantee a finalist place.
 
-After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work must be in English. Read the published prompt, rules, rubric, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
+After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work must be in English. Read the published prompt, rules, judging weights, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
 
 function externalSections(): CSection[] {
   return [
@@ -593,7 +582,7 @@ function externalSections(): CSection[] {
         ),
         confirm(
           "E-D03",
-          "We understand that this is an online qualifier and the top 23 teams overall advance to the final.",
+          "We understand that this is an online qualifier and the top 25 teams overall advance to the final.",
           "I understand",
         ),
         confirm(

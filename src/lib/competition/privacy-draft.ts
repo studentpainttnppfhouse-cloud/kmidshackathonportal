@@ -5,11 +5,11 @@ The KMIDS Hackathon 2027 organizing team at KMIDS in Lat Krabang, Bangkok, manag
 
 ## What we collect and why
 
-- **Registration and eligibility.** We use team details, names, school, grade or graduation information, class, email, optional LINE and supervisor details, ID or passport copies and any requested school certificates to check eligibility and contact teams.
+- **Registration and eligibility.** We use team details, names, school, grade or graduation information, class, email, optional LINE and supervisor details, and one student ID card, national ID card or passport per external member to check eligibility and contact teams. KMIDS students do not upload ID. No school certificate is needed.
 - **Payment.** For external teams we check the payer’s name, amount, date, time, reference and receipt. Never send a PIN, password or bank login.
 - **Competition.** We use your submission links, video, slides, summary, corrections and judging records to assess entries, announce results and issue certificates. Keep identity documents and payment slips out of the project folder. Use fictional or anonymous patient examples.
 - **Safety and consent.** We record participant and guardian permissions, contact information and, for finalists, emergency contacts and support needs. Share only what staff need to arrange safe participation. Ask us for a private way to discuss health, allergy or accessibility information.
-- **Portal security.** Accounts, saved drafts, sign-in cookies, access logs and support messages help us save your work, secure the portal and respond to questions.
+- **Portal security.** Accounts, saved answers and draft uploads, sign-in cookies, access logs and support messages help us save your work, secure the portal and respond to questions.
 
 Required details let us verify and process your entry. Missing documents or permissions may prevent participation. Optional fields may be left blank. Each member must complete the separate participant consent form. Please involve a parent or guardian if you are a minor. Reading this notice does not grant permission for other uses.
 

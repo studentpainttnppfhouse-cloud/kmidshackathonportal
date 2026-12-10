@@ -36,8 +36,7 @@ export default function PrivacyPage() {
         <li>A supervisor or teacher contact, if you add one: name, role, school, email and phone number.</li>
         <li>A LINE ID for the representative, if you give one.</li>
         <li>
-          For every member, a copy of their national ID card or passport. External teams also provide a
-          student status certificate (ปพ.7), uploaded as image or PDF files.
+          Each external member provides one student ID card, national ID card or passport. KMIDS members do not upload identification. No school certificate is required.
         </li>
         <li>
           For external teams, payment details: the payer&apos;s name, amount, date, time, transaction
@@ -59,7 +58,7 @@ export default function PrivacyPage() {
       <p>
         <strong>Applicant accounts.</strong> If you create an account to prepare a registration, we
         store your name, email address and a one-way hash of your password (never the password
-        itself), your saved draft answers, and failed sign-in counts so we can lock an account after
+        itself), your saved draft answers and the documents and payment evidence you choose to save, and failed sign-in counts so we can lock an account after
         repeated failures.
       </p>
       <p>

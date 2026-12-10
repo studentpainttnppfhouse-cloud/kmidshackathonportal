@@ -9,7 +9,8 @@ import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { availability, bangkokTimestamp, loadPublicWorkflow } from "@/lib/competition/server";
 import { CompetitionForm } from "@/components/competition-form";
 import { InfoButtons } from "@/components/competition-info";
-import { EventLinks, Markdown, PublicShell, buildInfoDocs } from "@/components/competition-public";
+import { draftNames } from "@/lib/applicant/draft-files";
+import { Markdown, buildInfoDocs } from "@/components/competition-public";
 
 export const metadata: Metadata = { title: "Application · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
  * while registration is open. Once submitted it is read-only: submitting
  * creates the team's registration, which is never edited in place.
  */
-export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ApplicationPage({ params, searchParams }: { searchParams: Promise<{step?:string}>; params: Promise<{ id: string }> }) {
   const applicant = await getApplicant();
   if (!applicant) redirect(APPLICANT_LOGIN_PATH);
   const { id } = await params;
@@ -30,13 +31,13 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
 
   const workflow = await db.competitionWorkflow.findUnique({ where: { id: app.workflowId }, select: { formId: true } });
   const loaded = workflow ? await loadPublicWorkflow(workflow.formId) : null;
-  if (!loaded || loaded.workflow.track !== "external") notFound();
+  if (!loaded) notFound();
   const { form, definition, settings } = loaded;
   const state = availability(loaded.workflow);
 
   const back = (
     <Link href="/applications" className="text-sm font-semibold text-brand-deep">
-      ← All applications
+      ← My application
     </Link>
   );
 
@@ -48,7 +49,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
         })
       : null;
     return (
-      <PublicShell>
+      <div className="ad-page">
         {back}
         <h1 className="mt-4 text-2xl font-bold text-ink">{definition.title}</h1>
         <div role="status" className="mt-5 rounded-2xl border border-line bg-tint/40 p-5">
@@ -63,18 +64,17 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
             </dl>
           ) : null}
           <p className="mt-3 text-sm text-muted">
-            A submitted application cannot be edited here. We emailed your private team link to Member 1. Use it for Round 1
-            submissions. If you lost it, use &ldquo;Get your team link again&rdquo; on the registration page.
+            Return to My application to check payment and manage your Round 1 entry.
           </p>
         </div>
-      </PublicShell>
+      </div>
     );
   }
 
   const editable = canEditDraft(app, state);
   if (!editable.ok) {
     return (
-      <PublicShell>
+      <div className="ad-page">
         {back}
         <h1 className="mt-4 text-2xl font-bold text-ink">{definition.title}</h1>
         <p className="mt-2 text-xs font-bold text-brand-deep">{statusLabel(app.status)}</p>
@@ -82,7 +82,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
         {loaded.workflow.opensAt && state === "not_yet_open" ? (
           <p className="mt-3 text-sm text-muted">Registration opens {bangkokTimestamp(loaded.workflow.opensAt)}.</p>
         ) : null}
-      </PublicShell>
+      </div>
     );
   }
 
@@ -96,27 +96,19 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
     paymentInstructions: settings.paymentInstructions,
     paymentImages: settings.paymentImages,
   };
-  const info = buildInfoDocs(form.id, settings, "external");
-
+  const external = loaded.workflow.track === "external";
+  const info = buildInfoDocs(form.id, settings, loaded.workflow.track);
+  const draft = parseDraft(app.answers);
+  const { step } = await searchParams;
+  const hasMembers = draft[external ? "c_E-A05" : "c_I-A04"];
   return (
-    <PublicShell>
+    <div className="ad-page">
       {back}
-      <h1 className="mt-4 text-2xl font-bold text-ink">{definition.title}</h1>
-      {loaded.workflow.closesAt ? (
-        <p className="mt-2 rounded-xl bg-tint px-3 py-2 text-sm font-semibold text-brand-deep">
-          Registration closes {bangkokTimestamp(loaded.workflow.closesAt)}
-        </p>
-      ) : null}
-      <p className="mt-3 rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-muted">
-        This is a draft. Use <strong>Save draft</strong> to keep your answers and come back later. Uploaded files and payment
-        proof are not kept in a draft, so attach them again before you submit. Once you submit, you cannot edit the application.
-      </p>
-      <Markdown source={definition.intro} className="mt-4" />
-      <div className="mt-4 space-y-2">
-        <InfoButtons info={info} show={["rules", "privacy"]} />
-        <EventLinks settings={settings} />
-      </div>
-      <div className="mt-8">
+      <h1>{external ? "External" : "KMIDS internal"} registration</h1>
+      <p className="ad-caption">Save your draft to keep answers and attachments. After registration, return to My application to submit your Round 1 project.</p>
+      <InfoButtons info={info} show={["rules","privacy"]}/>
+      <details><summary>Eligibility and deadlines</summary><Markdown source={definition.intro}/></details>
+      <div className="ad-panel">
         <CompetitionForm
           mode="register"
           formId={form.id}
@@ -124,13 +116,15 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           maxBytes={MAX_UPLOAD_BYTES}
           submitLabel={definition.registerLabel}
           action={submitApplication}
-          payment={payment}
+          payment={external ? payment : null}
           info={info}
-          draft={parseDraft(app.answers)}
+          draft={draft}
+          savedFiles={await draftNames(app.id)}
+          initialStep={step === "C" && !hasMembers ? "A" : step}
           draftAction={saveApplicationDraft}
           hidden={{ applicationId: app.id }}
         />
       </div>
-    </PublicShell>
+    </div>
   );
 }

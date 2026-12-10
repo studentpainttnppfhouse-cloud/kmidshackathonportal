@@ -89,8 +89,8 @@ export async function installCompetitionTemplates(
 // The organizers' agreed defaults
 // ---------------------------------------------------------------------------
 
-/** 11 December 2026, 09:09:00 Bangkok (UTC+7, no daylight saving). */
-export const AGREED_OPENS_AT = new Date("2026-12-11T09:09:00+07:00");
+/** 11 December 2026, 12:00:00 Bangkok (UTC+7, no daylight saving). */
+export const AGREED_OPENS_AT = new Date("2026-12-11T12:00:00+07:00");
 /** 14 February 2027, 17:00:00 Bangkok. */
 export const AGREED_CLOSES_AT = new Date("2027-02-14T17:00:00+07:00");
 export const AGREED_CAPACITY = "150";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CompetitionTabs } from "@/components/competition-register";
 import { notFound } from "next/navigation";
 import { requireViewer } from "@/lib/authorize";
 import { canCompetition } from "@/lib/policy";
@@ -32,12 +32,10 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="hs-enter space-y-5">
-      <Link href={`/forms/${form.id}`} className="text-sm font-semibold text-brand-deep">
-        ← Back to the form
-      </Link>
+      <CompetitionTabs formId={form.id} title={form.title} active="preview" mayEdit={canCompetition(viewer, "edit")} />
       <Banner tone="warn">Staff preview. Nothing you submit here is saved.</Banner>
 
-      <div className="hs-card mx-auto max-w-2xl p-5 sm:p-8">
+      <div className="hs-card mx-auto max-w-4xl p-5 sm:p-8">
         <h1 className="text-2xl font-bold text-ink">{definition.title}</h1>
         <Markdown source={definition.intro} className="mt-4" />
         <div className="mt-4 space-y-2">
@@ -71,7 +69,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
-      <div className="hs-card mx-auto max-w-2xl space-y-4 p-5 sm:p-8">
+      <div className="hs-card mx-auto max-w-4xl space-y-4 p-5 sm:p-8">
         <p className="hs-eyebrow">Stage F, as a team with ID {sample.code} sees it</p>
         <h2 className="text-xl font-bold text-ink">{definition.f.title}</h2>
         <Markdown source={definition.f.intro} />
@@ -87,7 +85,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         />
       </div>
 
-      <div className="hs-card mx-auto max-w-2xl space-y-4 p-5 sm:p-8">
+      <div className="hs-card mx-auto max-w-4xl space-y-4 p-5 sm:p-8">
         <p className="hs-eyebrow">Stage H · private draft{workflow.stageHActive ? " (switched on)" : ", not visible to anyone outside staff"}</p>
         <h2 className="text-xl font-bold text-ink">{definition.h.title}</h2>
         <Markdown source={definition.h.intro} />

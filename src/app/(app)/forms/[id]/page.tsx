@@ -19,13 +19,13 @@ import { guardPage } from "@/lib/page-guard";
 export const metadata: Metadata = { title: "Form" };
 export const dynamic = "force-dynamic";
 
-export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function FormPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   await guardPage();
   const viewer = await requireViewer();
   const { id } = await params;
 
   const competition = await loadWorkflow(id);
-  if (competition) return <CompetitionManage loaded={competition} viewer={viewer} />;
+  if (competition) return <CompetitionManage loaded={competition} viewer={viewer} settingsOpen={(await searchParams).tab === "settings"} />;
 
   const form = await db.form.findUnique({
     where: { id },

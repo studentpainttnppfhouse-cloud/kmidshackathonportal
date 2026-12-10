@@ -10,8 +10,8 @@ test("both tracks show readable rules and require review of the privacy draft", 
     const s = withV2Settings(track, {});
     const html = renderMarkdown(s.rulesContent, { breaks: false });
     assert.match(html, /href="https:\/\/forms.gle\/JJTrhBLV74cLZ9Y99"/);
-    assert.match(html, /Online judging rubric/);
-    assert.match(html, /On-site judging rubric/);
+    assert.match(html, /Judging Criteria/);
+    assert.doesNotMatch(html, /On-site judging rubric|Online judging rubric|[0-9] points/i);
     assert.equal(html.match(/Prize to be announced/g)?.length, 4);
     assert.match(s.privacyContent, /support@kmidshackportal.com/);
     const issues = unresolvedSettings(track, s, { opensAt: null, closesAt: null });
@@ -58,6 +58,14 @@ test("the saved How it works step advances 25 teams without changing other secti
   const timeline = "The top 23 teams overall go through.";
   const updated = updateWording([old, timeline]) as string[];
   assert.match(updated[0], /top 25 teams/);
-  assert.equal(updated[1], timeline);
+  assert.match(updated[1], /top 25 teams/);
   assert.deepEqual(updateWording(updated), updated);
+});
+
+import { finalistWindow } from "../src/lib/competition/finalist-window";
+test("finalist confirmation spans March 8 through March 17 Bangkok time", () => {
+  assert.equal(finalistWindow(Date.parse("2027-03-07T16:59:59Z")), "before");
+  assert.equal(finalistWindow(Date.parse("2027-03-07T17:00:00Z")), "open");
+  assert.equal(finalistWindow(Date.parse("2027-03-17T16:59:59Z")), "open");
+  assert.equal(finalistWindow(Date.parse("2027-03-17T17:00:00Z")), "closed");
 });

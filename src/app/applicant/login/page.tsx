@@ -8,8 +8,10 @@ import { ApplicantSignInForm } from "../forms";
 export const metadata: Metadata = { title: "Applicant sign-in · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function ApplicantLoginPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
-  if (await getApplicant()) redirect("/applications");
+export default async function ApplicantLoginPage({ searchParams }: { searchParams: Promise<{ reset?: string; track?: string }> }) {
+  const {track} = await searchParams;
+  const query = track === "internal" || track === "external" ? "?track=" + track : "";
+  if (await getApplicant()) redirect("/applications" + query);
   const { reset } = await searchParams;
   return (
     <AuthShell
@@ -18,7 +20,7 @@ export default async function ApplicantLoginPage({ searchParams }: { searchParam
       footer={
         <>
           New here?{" "}
-          <Link href="/applicant/signup" className="font-semibold text-brand-deep">
+          <Link href={"/applicant/signup"+query} className="font-semibold text-brand-deep">
             Create an applicant account
           </Link>
           {" · "}
@@ -28,7 +30,7 @@ export default async function ApplicantLoginPage({ searchParams }: { searchParam
         </>
       }
     >
-      <ApplicantSignInForm resetDone={reset === "1"} />
+      <ApplicantSignInForm track={track} resetDone={reset === "1"} />
     </AuthShell>
   );
 }

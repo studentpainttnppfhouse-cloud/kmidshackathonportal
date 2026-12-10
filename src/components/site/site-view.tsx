@@ -4,7 +4,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { safeHref } from "@/lib/url";
 import {
   HELP_EMAIL,
-  REGISTER_EXTERNAL,
+  REGISTER_EXTERNAL, REGISTER_INTERNAL,
   SECTION_ANCHOR,
   SUPPORT_EMAIL,
   siteImageUrl,
@@ -144,7 +144,7 @@ function Hero({ s }: { s: SectionOf<"hero"> }) {
       subtitle={s.subtitle}
       facts={s.facts}
       countdown={<Countdown targetIso={OPENS_AT_ISO} variant="reel" />}
-      registerHref={REGISTER_EXTERNAL}
+      registerHref="/applications"
     />
   );
 }
@@ -219,8 +219,9 @@ function Price({ value }: { value: string }) {
 }
 
 function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
-  // Only the external track is promoted here; KMIDS students register through school.
+
   const cards = [
+    { card: s.internal, href: REGISTER_INTERNAL, cta: "Register: KMIDS students", key: "internal" },
     { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
   ];
   return (
@@ -330,7 +331,7 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale kh-judging">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        {s.items.length ? <JudgingChart items={s.items} /> : null}
+        {s.items.length ? <JudgingChart items={s.items.map(({ title }) => ({ title, body: "" }))} /> : null}
       </div>
     </section>
   );
@@ -482,7 +483,7 @@ export function SiteView({
     const type = types.find((t) => sections.some((s) => s.type === t));
     return type ? [{ href: `#${SECTION_ANCHOR[type]}`, label }] : [];
   });
-  const registerHref = REGISTER_EXTERNAL;
+  const registerHref = "/applications";
 
   const render = (s: Section): ReactNode => {
     switch (s.type) {

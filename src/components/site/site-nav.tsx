@@ -25,7 +25,7 @@ export function SiteNav({
   // "Login" for visitors, "Applications" once signed in as an applicant.
   const signedIn = useApplicantSignedIn();
   const accountHref = signedIn ? "/applications" : "/applicant/login";
-  const accountLabel = signedIn ? "Applications" : "Login";
+  const accountLabel = signedIn ? "Applications" : "Sign in";
 
   // Underline the link whose section is in the middle of the screen.
   const hrefs = links.map((l) => l.href).join(" ");
@@ -76,14 +76,12 @@ export function SiteNav({
                   </a>
                 </li>
               ))}
-              <li>
-                <a href={accountHref}>{accountLabel}</a>
-              </li>
+              {!signedIn && <li><a href={accountHref}>{accountLabel}</a></li>}
             </ul>
           </nav>
           <div className="kh-nav-end">
             <a className="kh-pill" href={registerHref} onClick={() => setOpen(false)}>
-              Register
+              {signedIn ? "My application" : "Register"}
             </a>
             <button
               type="button"

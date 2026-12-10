@@ -14,11 +14,12 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/constants";
 
 const initial: ApplicantFormState = {};
 
-export function ApplicantSignInForm({ resetDone }: { resetDone: boolean }) {
+export function ApplicantSignInForm({ resetDone, track }: { resetDone: boolean; track?: string }) {
   const [state, action] = useActionState(signInApplicant, initial);
   return (
     <form action={action} className="space-y-4">
       <BotFields />
+      <input type="hidden" name="track" value={track ?? ""} />
       {resetDone ? <Feedback state={{ ok: "Password changed. Sign in with the new one." }} /> : null}
       <div>
         <label className="hs-label" htmlFor="email">
@@ -38,11 +39,12 @@ export function ApplicantSignInForm({ resetDone }: { resetDone: boolean }) {
   );
 }
 
-export function ApplicantSignUpForm() {
+export function ApplicantSignUpForm({track}: {track?: string}) {
   const [state, action] = useActionState(signUpApplicant, initial);
   return (
     <form action={action} className="space-y-4">
       <BotFields />
+      <input type="hidden" name="track" value={track ?? ""} />
       <div>
         <label className="hs-label" htmlFor="name">
           Your name

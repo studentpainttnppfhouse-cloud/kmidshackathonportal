@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Modal } from "@/components/modal";
+import { useEffect, useId, useRef, useState } from "react";
+import "./competition-info.css";
 import { renderMarkdown } from "@/lib/markdown";
 
 /**
@@ -24,45 +24,62 @@ export type InfoDocs = { rules: InfoDoc | null; privacy: InfoDoc | null; refund:
 
 export function InfoButton({ doc, label, className }: { doc: InfoDoc; label?: string; className?: string }) {
   const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const isRules = doc.title === "Rules & Information" || doc.pageHref?.endsWith("/rules");
+  useEffect(() => {
+    if (!open) return;
+    const node = dialog.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    node?.showModal();
+    return () => {
+      document.body.style.overflow = overflow;
+      node?.close();
+    };
+  }, [open]);
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={className ?? "hs-btn hs-btn-secondary px-3 py-1.5 text-xs"}
+        className={className ?? "cp-info-button hs-btn hs-btn-secondary"}
         aria-haspopup="dialog"
       >
         {label ?? doc.title}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={doc.title} size="lg">
-        {doc.content ? (
-          <div
-            className="hs-prose hs-prose-compact max-h-[60vh] overflow-y-auto pr-1"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(doc.content, { breaks: false }) }}
-          />
-        ) : (
-          <p className="text-sm text-muted">The full text is published as a link.</p>
+      <dialog
+        ref={dialog}
+        aria-labelledby={titleId}
+        className={isRules ? "cp-info cp-info-rules" : "cp-info"}
+        onClose={() => setOpen(false)}
+        onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+      >
+        {open && (
+          <div className="cp-info-body">
+            <header>
+              <h2 id={titleId}>{doc.title}</h2>
+              <button type="button" onClick={() => dialog.current?.close()} aria-label="Close">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 5L19 19M5 19L19 5" strokeLinecap="round" />
+                </svg>
+              </button>
+            </header>
+            <div className="cp-info-scroll" tabIndex={0} role="region" aria-labelledby={titleId}>
+              {doc.content ? (
+                <div className="hs-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(isRules ? doc.content.replace(/^Rules & Information\s*\n/i, "") : doc.content, { breaks: false }) }} />
+              ) : (
+                <p>The full text is published as a link.</p>
+              )}
+            </div>
+            <footer>
+              {doc.url && <a href={doc.url} target="_blank" rel="noreferrer noopener">Open the published document ↗</a>}
+              {doc.pageHref && <a href={doc.pageHref} target="_blank" rel="noreferrer noopener">Open as a page ↗</a>}
+              <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+            </footer>
+          </div>
         )}
-        {doc.url || doc.pageHref ? (
-          <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {doc.url ? (
-              <a href={doc.url} target="_blank" rel="noreferrer noopener" className="font-semibold text-brand-deep">
-                Open the published document ↗
-              </a>
-            ) : null}
-            {doc.pageHref ? (
-              <a href={doc.pageHref} target="_blank" rel="noreferrer noopener" className="font-semibold text-brand-deep">
-                Open as a page ↗
-              </a>
-            ) : null}
-          </p>
-        ) : null}
-        <div className="mt-5 flex justify-end">
-          <button type="button" className="hs-btn hs-btn-primary" onClick={() => setOpen(false)}>
-            Close
-          </button>
-        </div>
-      </Modal>
+      </dialog>
     </>
   );
 }
