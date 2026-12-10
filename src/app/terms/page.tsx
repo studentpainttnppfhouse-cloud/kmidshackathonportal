@@ -30,10 +30,10 @@ export default function TermsPage() {
 
       <h2>Who can enter</h2>
       <ul>
-        <li>Entrants must be secondary school students in Thailand.</li>
+        <li>Entrants must be in grades 9–12 in Thailand or eligible recent graduates under rule 3.5.</li>
         <li>KMIDS students enter the Internal track. Students from other schools enter the External track.</li>
         <li>Each student can be on one team only.</li>
-        <li>External teams may mix schools. KMIDS teams may not mix with other schools.</li>
+        <li>Teams normally come from one school. Ask the organizers about exceptions. Up to three teams per school may compete.</li>
         <li>The team in the final must be the same as in Round 1, with no substitutions.</li>
         <li>
           Students under 18 need a parent or guardian to give the consent the organisers ask for.
@@ -43,10 +43,10 @@ export default function TermsPage() {
 
       <h2>Teams and original work</h2>
       <ul>
-        <li>A team has 1 to 4 students.</li>
+        <li>A team has 2 to 4 students.</li>
         <li>Your project must be your team&apos;s own original idea and work.</li>
-        <li>Using AI to generate or help generate ideas is prohibited and leads to disqualification.</li>
-        <li>Only registered team members and official mentors may help with your work.</li>
+        <li>See rules 4.2 and 5.5 for AI use. Ask the organizers before using AI if the rules are unclear.</li>
+        <li>Only registered members may do the work. Mentors and supervisors may offer technical guidance.</li>
         <li>Everything you submit must be true and complete. False information may lead to disqualification.</li>
       </ul>
 

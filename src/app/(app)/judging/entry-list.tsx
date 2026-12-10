@@ -93,7 +93,7 @@ export function EntryList({
                   </td>
                   <td className="py-2">
                     {isJudge ? (
-                      <span className="mr-2 text-muted">{e.myTotal === null ? "Not scored" : `${e.myTotal} / ${max}`}</span>
+                      <span className="mr-2 text-muted">{e.myTotal === null ? "Not scored" : `${Number(e.myTotal.toFixed(2))} / ${max}`}</span>
                     ) : null}
                     <Link href={`/judging/${e.submissionId}`} className="font-semibold text-brand-deep underline">
                       {canScore ? (e.myTotal === null ? "Score" : "Edit") : "View"}

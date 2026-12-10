@@ -46,6 +46,7 @@ function internalForm(members: number, extra: (fd: FormData) => void = () => {})
   fd.set("c_I-A03", "CareBridge");
   fd.set("c_I-A04", String(members));
   for (let n = 1; n <= 4; n += 1) {
+    fd.set(`c_I-C${n}-06`, pdf());
     // Always fill four, as a browser would after the count was lowered.
     fd.set(`c_I-C${n}-01`, `Student ${n}`);
     fd.set(`c_I-C${n}-03`, "11");
@@ -115,14 +116,15 @@ test("member counts 1 to 4 render exactly that many member blocks", () => {
   }
 });
 
-test("a solo team registers, and lowering 4 to 1 drops members 2 to 4 entirely", () => {
-  const result = register(internal.sections, internalForm(1));
+test("solo teams are refused, lowering 4 to 2 drops extra documents", () => {
+  assert.equal(register(internal.sections, internalForm(1)).ok, false);
+  const result = register(internal.sections, internalForm(2));
   assert.equal(result.ok, true);
   if (!result.ok) return;
-  assert.equal(result.memberCount, 1);
+  assert.equal(result.memberCount, 2);
   assert.ok(result.answers["I-C1-01"]);
-  assert.equal(result.answers["I-C2-01"], undefined);
-  assert.deepEqual(result.files, {});
+  assert.equal(result.answers["I-C3-01"], undefined);
+  assert.deepEqual(Object.keys(result.files), ["I-C1-06", "I-C2-06"]);
 });
 
 test("a missing member is refused; external teams must send an ID and a ปพ.7", () => {
@@ -134,18 +136,18 @@ test("a missing member is refused; external teams must send an ID and a ปพ.7
   assert.equal(register(external.sections, noPp7).ok, false);
 });
 
-test("internal teams are not asked for documents, but an admin can switch them on", () => {
+test("internal teams supply IDs but school certificates are disabled by default", () => {
   const c = internal.sections.find((s) => s.key === "C")!;
-  assert.equal(expandSection(c, 4).some((q) => q.type === "document"), false);
+  assert.equal(expandSection(c, 4).filter((q) => q.type === "document").length, 4);
   const edited = structuredClone(internal);
   for (const q of edited.sections.find((s) => s.key === "C")!.memberQuestions!) {
     if (q.type === "document") q.enabled = true;
   }
-  assert.equal(register(edited.sections, internalForm(1)).ok, false);
+  assert.equal(register(edited.sections, internalForm(2)).ok, false);
 });
 
 test("eligibility answers stop the form", () => {
-  const notKmids = register(internal.sections, internalForm(1, (fd) => fd.set("c_I-A01", "No")));
+  const notKmids = register(internal.sections, internalForm(2, (fd) => fd.set("c_I-A01", "No")));
   assert.equal(notKmids.ok, false);
   const mixed = register(external.sections, externalForm((fd) => fd.set("c_E-A02", "Yes")));
   assert.equal(mixed.ok, false);
@@ -199,7 +201,7 @@ test("an executable is not a document", () => {
   assert.equal(exe.ok, false);
 });
 
-test("stage F takes one Drive folder link and a video of at most 04:00", () => {
+test("stage F takes one Drive folder link and flags videos over 04:00 for a deduction", () => {
   const f = (folder: string, length = "03:59") => {
     const fd = new FormData();
     fd.set("c_I-F03", "CareBridge");
@@ -216,7 +218,8 @@ test("stage F takes one Drive folder link and a video of at most 04:00", () => {
   assert.equal(f("https://drive.google.com/open?id=1AbCdEfGhIjKlMnOp").ok, false);
   assert.equal(f("http://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp").ok, false);
   assert.equal(f("https://drive.google.com.evil.example/drive/folders/1AbCdEfGhIjKlMnOp").ok, false);
-  assert.equal(f("https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp", "04:01").ok, false);
+  const long = f("https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp", "04:01");
+  assert.ok(long.ok && long.flags.length === 1);
   assert.equal(f("https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp", "04:00").ok, true);
   // No G essays, no extra uploads.
   const ids = internal.f.sections.flatMap((s) => s.questions.map((q) => q.type));
@@ -310,7 +313,7 @@ test("agreed defaults fill only what is empty and apply once", () => {
   assert.equal(external.opensAt?.toISOString(), AGREED_OPENS_AT.toISOString());
   assert.equal(external.closesAt?.toISOString(), AGREED_CLOSES_AT.toISOString());
   assert.equal(external.opensAt?.toISOString(), "2026-12-11T02:09:00.000Z");
-  assert.equal(external.closesAt?.toISOString(), "2027-02-14T16:59:59.000Z");
+  assert.equal(external.closesAt?.toISOString(), "2027-02-14T10:00:00.000Z");
   assert.equal(external.settings.capacity, "150");
   assert.equal(external.settings.capacityDecided, true);
   assert.equal(external.settings.closeTimeConfirmed, true);

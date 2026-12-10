@@ -22,13 +22,13 @@ const entry = (id: string, track: "internal" | "external", code: string, totals:
   title: `Project ${code}`,
   agg: aggregate(
     DEFAULT_RUBRIC,
-    totals.map((t) => ({ scores: { problem: t / 5 }, total: t })),
+    totals.map((t) => ({ scores: { novelty: t / 5 }, total: t })),
   ),
 });
 
-test("default rubric is valid with five criteria out of 50", () => {
+test("default rubric is valid with five criteria out of 100", () => {
   assert.equal(parseRubric(DEFAULT_RUBRIC)?.length, 5);
-  assert.equal(maxTotal(DEFAULT_RUBRIC), 50);
+  assert.equal(maxTotal(DEFAULT_RUBRIC), 100);
 });
 
 test("parseRubric rejects empty, too long, duplicate and bad max", () => {
@@ -43,24 +43,24 @@ test("parseRubric rejects empty, too long, duplicate and bad max", () => {
 });
 
 test("validateScores needs every criterion as an integer within range", () => {
-  const ok = validateScores(DEFAULT_RUBRIC, { problem: "10", solution: 0, feasibility: 5, impact: "7", pitch: 3 });
+  const ok = validateScores(DEFAULT_RUBRIC, { novelty: "9", business: 0, technology: 5, impact: "7", pitch: 3 });
   assert.equal(ok.ok, true);
-  if (ok.ok) assert.equal(totalOf(DEFAULT_RUBRIC, ok.scores), 25);
-  assert.equal(validateScores(DEFAULT_RUBRIC, { problem: 1 }).ok, false);
-  assert.equal(validateScores(DEFAULT_RUBRIC, { problem: 11, solution: 0, feasibility: 0, impact: 0, pitch: 0 }).ok, false);
-  assert.equal(validateScores(DEFAULT_RUBRIC, { problem: -1, solution: 0, feasibility: 0, impact: 0, pitch: 0 }).ok, false);
-  assert.equal(validateScores(DEFAULT_RUBRIC, { problem: 1.5, solution: 0, feasibility: 0, impact: 0, pitch: 0 }).ok, false);
+  if (ok.ok) assert.ok(Math.abs(totalOf(DEFAULT_RUBRIC, ok.scores) - 515 / 9) < 1e-9);
+  assert.equal(validateScores(DEFAULT_RUBRIC, { novelty: 1 }).ok, false);
+  assert.equal(validateScores(DEFAULT_RUBRIC, { novelty: 11, business: 0, technology: 0, impact: 0, pitch: 0 }).ok, false);
+  assert.equal(validateScores(DEFAULT_RUBRIC, { novelty: -1, business: 0, technology: 0, impact: 0, pitch: 0 }).ok, false);
+  assert.equal(validateScores(DEFAULT_RUBRIC, { novelty: 1.5, business: 0, technology: 0, impact: 0, pitch: 0 }).ok, false);
   assert.equal(validateScores(DEFAULT_RUBRIC, null).ok, false);
 });
 
 test("aggregate averages totals and criteria", () => {
   const a = aggregate(DEFAULT_RUBRIC, [
-    { scores: { problem: 10, solution: 5 }, total: 30 },
-    { scores: { problem: 6, solution: 5 }, total: 20 },
+    { scores: { novelty: 10, business: 5 }, total: 30 },
+    { scores: { novelty: 6, business: 5 }, total: 20 },
   ]);
   assert.equal(a.judgeCount, 2);
   assert.equal(a.meanTotal, 25);
-  assert.equal(a.means.problem, 8);
+  assert.equal(a.means.novelty, 8);
   assert.equal(aggregate(DEFAULT_RUBRIC, []).meanTotal, 0);
 });
 

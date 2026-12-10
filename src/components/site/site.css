@@ -2938,3 +2938,11 @@ html:has(.kh-site) {
 .kh-site .kh-jc-bar[data-on="true"] {
   max-width: 560px;
 }
+
+/* Keep the full amount and currency together on narrow screens. */
+.kh-pod-value, .kh-award-value {
+  font: 800 clamp(0.8rem, 3.45vw, 1.6rem)/1.25 var(--f-body, sans-serif);
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+.kh-award-value { color: #ffdc72; }

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import "./competition-public.css";
 import { fontVars } from "@/components/site/hero-fonts";
 
-export const LEGAL_UPDATED = "30 November 2026";
+export const LEGAL_UPDATED = "10 December 2026";
 
 /** Privacy and Terms share the poster frame of the auth pages, with a wider card of prose. */
 export function LegalPage({

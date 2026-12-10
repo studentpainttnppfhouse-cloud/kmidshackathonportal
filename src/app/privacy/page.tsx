@@ -36,7 +36,7 @@ export default function PrivacyPage() {
         <li>A supervisor or teacher contact, if you add one: name, role, school, email and phone number.</li>
         <li>A LINE ID for the representative, if you give one.</li>
         <li>
-          For external teams, copies of each member&apos;s national ID card or passport and their
+          For every member, a copy of their national ID card or passport. External teams also provide a
           student status certificate (ปพ.7), uploaded as image or PDF files.
         </li>
         <li>
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
       </ul>
       <p>
         <strong>For Round 1 and the final.</strong> The work your team submits, such as links to your
-        video pitch, pitch deck and Impact Brief. For finalists we also collect an on-site contact
+        MP4 pitch, PDF slides and one-page summary. Each participant also completes a separate Google consent form. For finalists we also collect an on-site contact
         number, an emergency contact name and phone number for each member, dietary restrictions or
         food allergies, accessibility needs, and certificate spelling corrections.
       </p>

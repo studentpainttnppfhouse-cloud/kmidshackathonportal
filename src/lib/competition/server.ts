@@ -83,7 +83,7 @@ export function availability(workflow: LoadedWorkflow["workflow"], now = new Dat
   if (workflow.status !== "published") return "draft";
   if (!workflow.opensAt || !workflow.closesAt) return "not_yet_open";
   if (now.getTime() < workflow.opensAt.getTime()) return "not_yet_open";
-  if (now.getTime() > workflow.closesAt.getTime()) return "closed";
+  if (now.getTime() >= workflow.closesAt.getTime()) return "closed";
   return "open";
 }
 

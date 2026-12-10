@@ -11,8 +11,8 @@ import { csvCell } from "@/lib/forms-schema";
 
 export const JUDGING_YEAR = 2027;
 
-/** Top entries per track that get the "finalist zone" marker. Visual only. */
-export const FINALIST_ZONE = { internal: 3, external: 20 } as const;
+/** Top entries overall that get the "finalist zone" marker. Visual only. */
+export const FINALIST_ZONE = 23;
 
 export type JudgingTrack = "internal" | "external";
 
@@ -20,6 +20,7 @@ export const criterionSchema = z.object({
   id: z.string().regex(/^[a-z0-9_-]{1,40}$/, "Criterion ids use lowercase letters, numbers, - and _."),
   label: z.string().trim().min(1, "Every criterion needs a name.").max(120),
   description: z.string().trim().max(600).default(""),
+  weight: z.number().int().min(1).max(100).optional(),
   max: z.number().int("Maximum score must be a whole number.").min(1).max(100),
 });
 
@@ -27,21 +28,19 @@ export const rubricSchema = z
   .array(criterionSchema)
   .min(1, "Add at least one criterion.")
   .max(10, "Use at most 10 criteria.")
+  .refine((list) => list.every((c) => c.weight == null) || (list.every((c) => c.weight != null) && list.reduce((sum, c) => sum + (c.weight ?? 0), 0) === 100), "Assign weights totaling 100% to all criteria or leave all weights empty.")
   .refine((list) => new Set(list.map((c) => c.id)).size === list.length, "Criterion ids must be unique.");
 
 export type Criterion = z.infer<typeof criterionSchema>;
 export type Rubric = Criterion[];
 
-/**
- * PLACEHOLDER rubric. Replace it with the published judging rubric on the
- * Judging management page before judging opens.
- */
+/** 2027 online judging rubric, in display order. */
 export const DEFAULT_RUBRIC: Rubric = [
-  { id: "problem", label: "Problem and who it affects", description: "Is the problem clear, real and worth solving?", max: 10 },
-  { id: "solution", label: "Solution and originality", description: "Is the idea a fresh and sensible answer to the problem?", max: 10 },
-  { id: "feasibility", label: "Feasibility and use of technology", description: "Could this be built and does it use technology well?", max: 10 },
-  { id: "impact", label: "Impact and evidence", description: "Is there evidence the solution would help people?", max: 10 },
-  { id: "pitch", label: "Pitch quality: video, deck and brief", description: "Is the entry clear, organised and convincing?", max: 10 },
+  { id: "novelty", label: "Novelty & Innovation", description: "Original thinking and evidence of a clinical need.", weight: 30, max: 9 },
+  { id: "business", label: "Business Model & Commercial Viability", description: "Revenue, funding, regulation and route to market.", weight: 25, max: 9 },
+  { id: "impact", label: "Effectiveness & Impact", description: "Measurable patient or health system benefits and potential to scale.", weight: 20, max: 9 },
+  { id: "technology", label: "Technology Use", description: "Technical understanding and suitability for clinical deployment.", weight: 15, max: 9 },
+  { id: "pitch", label: "Presentation", description: "A clear, well-paced video explaining the problem and solution within four minutes.", weight: 10, max: 9 },
 ];
 
 /** A valid rubric or null. */
@@ -85,11 +84,11 @@ export function validateScores(
 }
 
 export function totalOf(rubric: Rubric, scores: Scores): number {
-  return rubric.reduce((sum, c) => sum + (Number.isFinite(scores[c.id]) ? scores[c.id] : 0), 0);
+  return rubric.reduce((sum, c) => sum + (Number.isFinite(scores[c.id]) ? scores[c.id] : 0) * (c.weight ?? c.max) / c.max, 0);
 }
 
 export function maxTotal(rubric: Rubric): number {
-  return rubric.reduce((sum, c) => sum + c.max, 0);
+  return rubric.reduce((sum, c) => sum + (c.weight ?? c.max), 0);
 }
 
 export type Aggregate = {
@@ -122,11 +121,15 @@ export type RankEntry = {
   agg: Aggregate;
 };
 
-function compareEntries(a: RankEntry, b: RankEntry): number {
+export function compareEntries(a: RankEntry, b: RankEntry): number {
   const unscoredA = a.agg.judgeCount === 0;
   const unscoredB = b.agg.judgeCount === 0;
   if (unscoredA !== unscoredB) return unscoredA ? 1 : -1;
   if (b.agg.meanTotal !== a.agg.meanTotal) return b.agg.meanTotal - a.agg.meanTotal;
+  for (const key of ["novelty", "business"]) {
+    const difference = (b.agg.means[key] ?? 0) - (a.agg.means[key] ?? 0);
+    if (difference) return difference;
+  }
   return a.teamCode.localeCompare(b.teamCode, "en", { numeric: true });
 }
 
@@ -139,9 +142,9 @@ export function rankByTrack(entries: RankEntry[]): { internal: RankEntry[]; exte
   };
 }
 
-/** True for the top entries of a track that have at least one score. Visual only. */
-export function inFinalistZone(track: JudgingTrack, index: number, entry: RankEntry): boolean {
-  return entry.agg.judgeCount > 0 && index < FINALIST_ZONE[track];
+/** True for the top entries overall that have at least one score. Visual only. */
+export function inFinalistZone(_track: JudgingTrack, index: number, entry: RankEntry): boolean {
+  return entry.agg.judgeCount > 0 && index < FINALIST_ZONE;
 }
 
 // ---------------------------------------------------------------------------
@@ -177,17 +180,16 @@ export function entryDetails(track: JudgingTrack, answers: Record<string, unknow
 
 export type CsvJudge = { id: string; name: string };
 
-/** One row per entry, internal first then external, each ranked. UTF-8 BOM and CRLF. */
+/** One row per entry, ranked across both tracks. UTF-8 BOM and CRLF. */
 export function buildJudgingCsv(
   rubric: Rubric,
   judges: CsvJudge[],
   entries: (RankEntry & { totals: Record<string, number> })[],
 ): string {
-  const ranked = rankByTrack(entries);
-  const byId = new Map(entries.map((e) => [e.submissionId, e]));
+  const ranked = [...entries].sort(compareEntries);
   const header = [
     "Track",
-    "Rank in track",
+    "Overall rank",
     "Team ID",
     "Team name",
     "Project title",
@@ -197,21 +199,18 @@ export function buildJudgingCsv(
     ...judges.map((j) => `Total: ${j.name}`),
   ];
   const rows: string[][] = [];
-  for (const list of [ranked.internal, ranked.external]) {
-    list.forEach((entry, i) => {
-      const full = byId.get(entry.submissionId)!;
-      rows.push([
-        entry.track,
-        entry.agg.judgeCount ? String(i + 1) : "",
-        entry.teamCode,
-        entry.teamName,
-        entry.title,
-        String(entry.agg.judgeCount),
-        entry.agg.judgeCount ? String(entry.agg.meanTotal) : "",
-        ...rubric.map((c) => (entry.agg.judgeCount ? String(entry.agg.means[c.id] ?? 0) : "")),
-        ...judges.map((j) => (j.id in full.totals ? String(full.totals[j.id]) : "")),
-      ]);
-    });
-  }
+  ranked.forEach((entry, i) => {
+    rows.push([
+      entry.track,
+      entry.agg.judgeCount ? String(i + 1) : "",
+      entry.teamCode,
+      entry.teamName,
+      entry.title,
+      String(entry.agg.judgeCount),
+      entry.agg.judgeCount ? String(entry.agg.meanTotal) : "",
+      ...rubric.map((c) => (entry.agg.judgeCount ? String(entry.agg.means[c.id] ?? 0) : "")),
+      ...judges.map((j) => (j.id in entry.totals ? String(entry.totals[j.id]) : "")),
+    ]);
+  });
   return "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

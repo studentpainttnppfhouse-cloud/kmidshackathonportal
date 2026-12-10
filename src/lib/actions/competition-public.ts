@@ -419,7 +419,7 @@ async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageS
   }
 
   const existing = team.submissions.find((s) => s.stage === stage);
-  if (existing && existing.status === "final") {
+  if (stage === "H" && existing?.status === "final") {
     return { error: "Your answers are already submitted and locked." };
   }
 
@@ -441,18 +441,17 @@ async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageS
   const reference = submissionReference(stage, team.teamCode);
   // A reopened entry keeps what it said before, so a staff correction is never
   // a silent overwrite.
-  const previous = existing?.payload as { history?: Prisma.InputJsonValue[] } | undefined;
+  const previous = existing?.payload as { history?: Prisma.InputJsonValue[]; answers?: Prisma.InputJsonValue; shown?: Prisma.InputJsonValue } | undefined;
   const history: Prisma.InputJsonValue[] = existing
-    ? [...(previous?.history ?? []), existing.payload as Prisma.InputJsonValue]
+    ? [...(previous?.history ?? []), { answers: previous?.answers ?? {}, shown: previous?.shown ?? [], reference: existing.reference, submittedAt: existing.finalizedAt?.toISOString() ?? null }]
     : [];
-  const payload = { answers: validated.answers, shown: validated.shown.map((q) => q.id), history };
+  const payload = { answers: validated.answers, flags: validated.flags, shown: validated.shown.map((q) => q.id), history };
 
   try {
     if (existing) {
-      // Only a row staff reopened gets here (status "reopened"). The update is
-      // conditional, so two tabs cannot both turn it final.
+      // Guard against concurrent corrections from two tabs.
       const updated = await db.competitionSubmission.updateMany({
-        where: { id: existing.id, status: "reopened" },
+        where: { id: existing.id, updatedAt: existing.updatedAt, status: stage === "F" ? existing.status : "reopened" },
         data: {
           status: "final",
           payload,
@@ -460,6 +459,7 @@ async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageS
           reference,
           finalizedAt: now,
           archiveStatus: "not_archived",
+          archiveNote: null,
           archivedAt: null,
           archivedById: null,
         },

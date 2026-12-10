@@ -11,7 +11,7 @@ import { extensionOf, formatBytes } from "@/lib/attachments";
  * stages saved against the same team.
  *
  * The browser and the server both call `validateQuestions()` with a FormData,
- * so a solo team is checked for exactly one member block in both places, and a
+ * so a two-person team is checked for exactly two member blocks in both places, and a
  * hidden question is never required in either.
  *
  * Question ids are stable and never depend on the label, the member count or
@@ -44,7 +44,7 @@ export const C_TYPES = [
   "proof",
   /** An identity or school document: one image or PDF. */
   "document",
-  /** How many members (1 to 4). Drives the repeated member block. */
+  /** How many members (2 to 4). Drives the repeated member block. */
   "member_count",
   /** Pick one registered member (stage H). */
   "member_select",
@@ -137,6 +137,8 @@ const httpsUrl = z
   .refine((value) => value === "" || /^https:\/\/[^\s"'<>]+$/i.test(value), "Links must start with https://");
 
 export const settingsSchema = z.object({
+  v2Applied: z.boolean().default(false),
+  privacyPending: z.boolean().default(false),
   rulesUrl: httpsUrl.default(""),
   privacyUrl: httpsUrl.default(""),
   promptUrl: httpsUrl.default(""),
@@ -159,7 +161,7 @@ export const settingsSchema = z.object({
     .max(1_500_000)
     .refine(
       (value) =>
-        value === "" ||
+        value === "" || value === "/kmids-scb-2027.jpg" ||
         /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ||
         /^https:\/\/[^\s"'<>]+$/.test(value),
       "The QR has to be an image.",
@@ -181,7 +183,7 @@ export const settingsSchema = z.object({
   // --- Shown inside the site (pop-ups and their own pages) -----------------
   /** Rules & Information, as Markdown, shown in a pop-up and on its own page. */
   rulesContent: z.string().trim().max(30000).default(""),
-  /** The approved PDPA privacy notice, as Markdown. Never pre-filled. */
+  /** The approved PDPA privacy notice, as Markdown. Draft text requires approval. */
   privacyContent: z.string().trim().max(30000).default(""),
   /** External payment instructions, as Markdown, above Part E. */
   paymentInstructions: z.string().trim().max(5000).default(""),
@@ -251,7 +253,7 @@ export function unresolvedSettings(
     "Rules & Information (a link, or text shown in the pop-up)",
   );
   need(
-    settings.privacyUrl !== "" || settings.privacyContent !== "",
+    !settings.privacyPending && (settings.privacyUrl !== "" || settings.privacyContent !== ""),
     "privacy",
     "Approved privacy notice (a link, or text shown in the pop-up)",
   );
@@ -326,7 +328,7 @@ export function memberCountFrom(sections: CSection[], read: (name: string) => st
     for (const q of section.questions) {
       if (q.type !== "member_count") continue;
       const n = Number.parseInt(read(fieldName(q.id)), 10);
-      return Number.isInteger(n) && n >= 1 && n <= MAX_MEMBERS ? n : 0;
+      return Number.isInteger(n) && n >= 2 && n <= MAX_MEMBERS ? n : 0;
     }
   }
   return 0;
@@ -510,7 +512,6 @@ export function namingFor(code: string, teamName: string) {
     video: `${base}_VideoPitch.mp4`,
     deck: `${base}_PitchDeck.pdf`,
     brief: `${base}_ImpactBrief.pdf`,
-    videoLink: `${base}_VideoPitchLink.pdf`,
   };
 }
 
@@ -575,7 +576,7 @@ export function validateQuestions(
   const read = (name: string) => readEntry(raw, name);
   const members = options.members ?? memberCountFrom(sections, read);
   if (options.members === null && members === 0) {
-    return { ok: false, error: "Choose how many members are on your team." };
+    return { ok: false, error: "Choose 2 to 4 team members." };
   }
 
   const answers: CAnswers = {};
@@ -646,7 +647,7 @@ export function validateQuestions(
       switch (q.type) {
         case "radio":
         case "member_count": {
-          const allowed = q.type === "member_count" ? ["1", "2", "3", "4"] : (q.options ?? []);
+          const allowed = q.type === "member_count" ? ["2", "3", "4"] : (q.options ?? []);
           if (!allowed.includes(value)) return fail(`"${q.label}" got an answer that is not one of its options.`);
           if (q.stop && value === q.stop.value) return fail(q.stop.message);
           break;
@@ -687,9 +688,8 @@ export function validateQuestions(
         case "duration": {
           const seconds = durationSeconds(value);
           if (seconds === null) return fail(`"${q.label}" needs minutes and seconds, like 03:45.`);
-          if (seconds <= 0 || seconds > MAX_VIDEO_SECONDS) {
-            return fail("The video pitch can be at most 04:00 long.");
-          }
+          if (seconds <= 0) return fail("Enter a video duration greater than zero.");
+          if (seconds > MAX_VIDEO_SECONDS) flags.push("Video exceeds 04:00. Apply the published score deduction.");
           break;
         }
         case "drive_folder": {
