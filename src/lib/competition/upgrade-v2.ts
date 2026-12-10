@@ -84,10 +84,10 @@ export async function upgradeV2(db: PrismaClient, launch = false) {
       settings.privacyPending = true;
     }
     settings.applicationPortalApplied = true;
-    const oldClose = row.closesAt?.toISOString();
+    const oldClose = row.closesAt;
     const opensAt = row.installKey ? new Date("2026-12-11T12:00:00+07:00") : row.opensAt;
-    const closesAt = !oldClose || oldClose.startsWith("2027-02-14T16:59:")
-      ? new Date("2027-02-14T17:00:00+07:00") : row.closesAt;
+    const closesAt = !oldClose || oldClose.toISOString().startsWith("2027-02-14T16:59:")
+      ? new Date("2027-02-14T17:00:00+07:00") : oldClose;
     const approved = launch && row.track === definition.track &&
       approvedLaunch(definition.track, row.installKey, settings.privacyContent) &&
       !settings.privacyUrl && Date.now() < closesAt.getTime();
