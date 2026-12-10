@@ -4,7 +4,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { safeHref } from "@/lib/url";
 import {
   HELP_EMAIL,
-  REGISTER_EXTERNAL, REGISTER_INTERNAL,
+  REGISTER_EXTERNAL,
   SECTION_ANCHOR,
   SUPPORT_EMAIL,
   siteImageUrl,
@@ -220,20 +220,15 @@ function Price({ value }: { value: string }) {
 
 function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
 
-  const cards = [
-    { card: s.internal, href: REGISTER_INTERNAL, cta: "Register: KMIDS students", key: "internal" },
-    { card: s.external, href: REGISTER_EXTERNAL, cta: externalCta, key: "external" },
-  ];
+  const card = s.external;
   return (
     <section id={SECTION_ANCHOR.tracks} className="kh-section kh-pale">
       <div className="kh-wrap">
-        <Heading intro={s.intro}>{s.heading}</Heading>
+        <Heading intro="Teams of 2 to 4 students can apply. Each student may join one team only.">Registration</Heading>
         <div className="kh-tracks kh-tracks--panels">
-          {cards.map(({ card, href, cta, key }) => (
-            <article key={key} className="kh-track-panel">
-              <div className="kh-track-main">
-                <span className="kh-tag">{key === "external" ? "External track" : "Internal track"}</span>
-                <h3>{card.name}</h3>
+              <article className="kh-track-panel">
+                <div className="kh-track-main">
+                  <h3>{card.name}</h3>
                 <p className="kh-track-desc">{card.audience}</p>
                 <Price value={card.price} />
               </div>
@@ -243,16 +238,11 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
                     <li key={i}>{point}</li>
                   ))}
                 </ul>
-                {href ? (
-                  <div className="kh-actions kh-track-cta">
-                    <a className="kh-pill" href={href}>
-                      {cta}
-                    </a>
+                <div className="kh-actions kh-track-cta">
+                    <a className="kh-pill" href={REGISTER_EXTERNAL}>{externalCta}</a>
                   </div>
-                ) : null}
-              </div>
-            </article>
-          ))}
+                </div>
+              </article>
         </div>
       </div>
     </section>
@@ -308,6 +298,15 @@ function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   );
 }
 
+// Keep saved homepage copy in sync with the public, external-only entry point.
+function publicRegistrationCopy(text: string) {
+  return englishOnly(text)
+    .replace("Choose your track and save your progress.", "Save your progress and return to finish registration.")
+    .replace(" KMIDS teams are free and need no ID uploads.", "")
+    .replace("KMIDS students enter the Internal track. Students from other schools enter the External track.", "This registration is for students from other schools.")
+    .replace("The Internal track is free. The External track costs", "Registration costs");
+}
+
 function How({ s }: { s: SectionOf<"how"> }) {
   return (
     <section id={SECTION_ANCHOR.how} className="kh-section kh-light kh-how">
@@ -317,7 +316,7 @@ function How({ s }: { s: SectionOf<"how"> }) {
           {s.items.map((item, i) => (
             <li key={i} className="kh-card kh-step">
               <h3>{item.title}</h3>
-              <p>{englishOnly(item.body)}</p>
+              <p>{publicRegistrationCopy(item.body)}</p>
             </li>
           ))}
         </ol>
@@ -346,7 +345,7 @@ function Faq({ s }: { s: SectionOf<"faq"> }) {
           {s.items.map((item, i) => (
             <details key={i}>
               <summary>{item.question}</summary>
-              <Markdown source={englishOnly(item.answer)} />
+              <Markdown source={publicRegistrationCopy(item.answer)} />
             </details>
           ))}
         </div>

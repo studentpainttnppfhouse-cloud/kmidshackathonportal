@@ -46,6 +46,8 @@ function Application({r}:{r:RecordView}){
   </section>;
 }
 export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start}:Props) {
+  const track = selected ?? "external";
+  const enabled = track === "internal" ? internalOpen : externalOpen;
   return <>
     <div className="ad-heading"><div className="ad-kicker">KMIDS Hackathon 2027</div><h1>My application</h1></div>
     {notice && <p role="status" className="ad-notice">{notice}</p>}
@@ -56,13 +58,11 @@ export function Dashboard({name,email,records,selected,internalOpen,externalOpen
     </dl>
     <div className="ad-grid"><div>
       {records.length ? records.map(r=><Application key={r.id} r={r}/>) : <section className="ad-panel ad-choose">
-        <h2>Choose your track</h2><p>One account can register one team. Save your progress and return here to finish registration, then submit your Round 1 project.</p>
-        {([selected??"external",selected==="internal"?"external":"internal"] as Track[]).map(track=>{
-          const enabled=track==="internal"?internalOpen:externalOpen;
-          return <form key={track} action={start}><input type="hidden" name="track" value={track}/>
+        <h2>Team registration</h2><p>One account can register one team. Save your progress and return here to finish registration, then submit your Round 1 project.</p>
+        <form action={start}><input type="hidden" name="track" value={track}/>
             <div><h3>{titles[track]} track</h3><p>{track==="internal"?"KMIDS students only · Free · No ID uploads":"Other schools · 599 THB per team · One ID per member"}</p></div>
-            <button className="ad-button" disabled={!enabled}>{enabled?"Start application":"Not open"}</button></form>;
-        })}
+            <button className="ad-button" disabled={!enabled}>{enabled?"Start application":"Not open"}</button>
+        </form>
       </section>}
       <p className="ad-help"><Link href="/rules">Rules &amp; information</Link> · <Link href="/privacy">Privacy notice</Link></p>
     </div>
