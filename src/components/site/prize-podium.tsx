@@ -13,18 +13,6 @@ export type PodiumPrize = { title: string; value: string; body: string };
  */
 type Stage = "idle" | "rise" | "dim" | "lit" | "award" | "done";
 
-/** Amounts are not public yet: every place shows a glitching XXXX. */
-function Redacted() {
-  return (
-    <>
-      <span className="kh-glitch" data-text="XXXX" aria-hidden="true">
-        XXXX
-      </span>
-      <span className="kh-sr-only">Amount to be announced</span>
-    </>
-  );
-}
-
 const ORDINAL = ["1ST", "2ND", "3RD"];
 /** Podium order on screen: 2nd, 1st, 3rd. */
 const ORDER = [1, 0, 2];
@@ -97,7 +85,7 @@ export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: P
           return (
             <li key={idx} className="kh-pod" data-rank={idx + 1}>
               <p className="kh-pod-value">
-                <Redacted />
+                {prize.value}
               </p>
               <div className="kh-pod-bar">
                 <span className="kh-pod-rank">{ORDINAL[idx] ?? prize.title}</span>
@@ -139,7 +127,7 @@ export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: P
             {award.body ? <p>{award.body}</p> : null}
           </div>
           <p className="kh-award-value">
-            <Redacted />
+            {award.value}
           </p>
         </div>
       ) : null}

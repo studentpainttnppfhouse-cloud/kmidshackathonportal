@@ -122,9 +122,9 @@ export function SettingsForm({
       {hint ? <p className="mt-1 text-xs text-faint">{hint}</p> : null}
     </div>
   );
-  const tick = (name: keyof CompetitionSettings, label: string) => (
+  const tick = (name: keyof CompetitionSettings | "approvePrivacy", label: string) => (
     <label className="flex items-start gap-2 text-sm text-ink">
-      <input type="checkbox" name={name} defaultChecked={Boolean(settings[name])} className="mt-1 accent-pink-500" />
+      <input type="checkbox" name={name} defaultChecked={name !== "approvePrivacy" && Boolean(settings[name])} className="mt-1 accent-pink-500" />
       {label}
     </label>
   );
@@ -171,8 +171,9 @@ export function SettingsForm({
           "privacyContent",
           "Privacy notice text",
           8,
-          "Paste only the approved PDPA notice. Markdown. Shown in a pop-up and on its own page. Needs either this text or a link before publishing.",
+          "Review this notice with the school before approval. Markdown. Shown in a pop-up and on its own page. Needs either this text or a link before publishing.",
         )}
+        {settings.privacyPending && tick("approvePrivacy", "The school has approved the privacy notice above for publication.")}
       </fieldset>
 
       {track === "external" ? (

@@ -1,3 +1,4 @@
+import { durationSeconds, MAX_VIDEO_SECONDS } from "@/lib/competition/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -52,7 +53,7 @@ export default async function ScorePage({ params }: { params: Promise<{ submissi
           </div>
           <div>
             <dt className="hs-label">Video length</dt>
-            <dd className="text-ink">{d.videoLength || "-"}</dd>
+            <dd className="text-ink">{d.videoLength || "-"}{(durationSeconds(d.videoLength) ?? 0) > MAX_VIDEO_SECONDS && " · Over 4 minutes. Verify the duration and apply the V2 score deduction."}</dd>
           </div>
           <div>
             <dt className="hs-label">Entry folder</dt>

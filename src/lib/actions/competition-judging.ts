@@ -141,5 +141,5 @@ export async function saveScore(submissionId: string, _prev: JudgingState, formD
   });
   await audit(viewer.id, "judging.scored", { type: "competition_submission", id: submissionId, detail: `Scored an entry: ${total}` });
   revalidatePath("/judging", "layout");
-  return { ok: `Saved. Your total is ${total}.` };
+  return { ok: `Saved. Your total is ${Number(total.toFixed(2))}.` };
 }

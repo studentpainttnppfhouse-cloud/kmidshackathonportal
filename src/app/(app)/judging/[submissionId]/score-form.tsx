@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Feedback, SubmitButton } from "@/components/form-bits";
 import { saveScore, type JudgingState } from "@/lib/actions/competition-judging";
-import type { Rubric } from "@/lib/competition/judging";
+import { maxTotal, totalOf, type Rubric } from "@/lib/competition/judging";
 
 const initial: JudgingState = {};
 
@@ -24,18 +24,15 @@ export function ScoreForm({
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(rubric.map((c) => [c.id, initialScores[c.id] !== undefined ? String(initialScores[c.id]) : ""])),
   );
-  const total = rubric.reduce((sum, c) => {
-    const n = Number(values[c.id]);
-    return sum + (values[c.id] !== "" && Number.isFinite(n) ? n : 0);
-  }, 0);
-  const max = rubric.reduce((s, c) => s + c.max, 0);
+  const total = Number(totalOf(rubric, Object.fromEntries(rubric.map(c => [c.id, Number(values[c.id])]))).toFixed(2));
+  const max = maxTotal(rubric);
 
   return (
     <form action={action} className="space-y-5">
       {rubric.map((c) => (
         <div key={c.id}>
           <label className="hs-label" htmlFor={`score-${c.id}`}>
-            {c.label} (0 to {c.max})
+            {c.label} {c.weight ? "· " + c.weight + "%" : ""} (0 to {c.max})
           </label>
           {c.description ? (
             <p id={`help-${c.id}`} className="mb-1 text-sm text-muted">

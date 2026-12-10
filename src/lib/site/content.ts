@@ -256,7 +256,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   meta: {
     title: "KMIDS Hackathon 2027 | MedTech & Digital Health",
     description:
-      "KMIDS Hackathon 2027 is a MedTech & Digital Health competition for secondary school students in Thailand, with an online Round 1 and a two-day final on 20 to 21 March 2027.",
+      "KMIDS Hackathon 2027 is a MedTech & Digital Health competition for secondary school students in Thailand, with an online Round 1 and a two-day final on 21 to 22 March 2027.",
     ogImage: none(),
     rulesUrl: "",
   },
@@ -267,10 +267,10 @@ export const DEFAULT_CONTENT: SiteContent = {
       eyebrow: "KMIDS Hackathon 2027",
       lines: ["MEDTECH", "& DIGITAL", "HEALTH"],
       subtitle:
-        "The third KMIDS hackathon, for secondary school students in Thailand. Bring an idea that could make healthcare better. Build it with a team of 1 to 4.",
+        "The third KMIDS hackathon, for secondary school students in Thailand. Bring an idea that could make healthcare better. Build it with a team of 2 to 4.",
       facts: [
-        { label: "Final", value: "20 to 21 March 2027" },
-        { label: "Team size", value: "1 to 4 students" },
+        { label: "Final", value: "21 to 22 March 2027" },
+        { label: "Team size", value: "2 to 4 students" },
         { label: "Where", value: "Round 1 online. Final at KMIDS Building, 7th floor." },
       ],
       internalCta: "Register: KMIDS students",
@@ -281,7 +281,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "stats",
       type: "stats",
       items: [
-        { value: "1 to 4", label: "team size" },
+        { value: "2 to 4", label: "team size" },
         { value: "150", label: "external team places" },
         { value: "23", label: "finalist teams" },
         { value: "2 days", label: "on-site final" },
@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The top **20 external** and top **3 KMIDS** teams meet at the on-site final on **20 to 21 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. **Using AI to generate ideas is prohibited.**",
+        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The **top 23 teams overall** meet at the on-site final on **21 to 22 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. See the rules for limits on AI and outside assistance.",
       image: none(),
     },
     {
@@ -323,15 +323,15 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: "tracks",
       type: "tracks",
       heading: "Tracks",
-      intro: "Pick the track that fits your team. Every team has 1 to 4 students, and each student joins one team only.",
+      intro: "Pick the track that fits your team. Every team has 2 to 4 students, and each student joins one team only.",
       internal: {
         name: "Internal",
         audience: "KMIDS students",
         price: "Free",
         points: [
           "Teams made entirely of KMIDS students.",
-          "KMIDS teams may not mix with other schools.",
-          "The top 3 KMIDS teams advance to the final.",
+          "Up to three teams per school.",
+          "The top 23 teams overall advance to the final.",
         ],
         image: none(),
       },
@@ -340,10 +340,10 @@ export const DEFAULT_CONTENT: SiteContent = {
         audience: "Other schools in Thailand",
         price: "599 BAHT per team",
         points: [
-          "Secondary school students in Thailand.",
-          "Teams may mix schools.",
+          "Grades 9 to 12 and eligible recent graduates in Thailand.",
+          "One school per team unless granted an exception. Up to three teams per school.",
           "Up to 150 teams.",
-          "The top 20 external teams advance to the final.",
+          "The top 23 teams overall advance to the final.",
         ],
         image: none(),
       },
@@ -354,12 +354,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       heading: "Timeline",
       intro: "",
       items: [
-        { date: "11 December 2026", title: "Registration opens", body: "Register a team of 1 to 4 students online." },
-        { date: "14 February 2027", title: "Round 1 closes", body: "Submit your video pitch, pitch deck and Impact Brief, in English, by 23:59." },
+        { date: "11 December 2026", title: "Registration opens", body: "Register a team of 2 to 4 students online." },
+        { date: "14 February 2027", title: "Round 1 closes", body: "Complete registration and submit your MP4 pitch, PDF slides and one-page PDF summary before 17:00 Bangkok time." },
         { date: "17 to 28 February 2027", title: "Round 1 judging", body: "Judges score every entry against the published criteria." },
-        { date: "8 March 2027", title: "Finalists announced", body: "The top 20 external teams and the top 3 KMIDS teams go through." },
+        { date: "8 March 2027", title: "Finalists announced", body: "The top 23 teams overall go through." },
         { date: "17 March 2027", title: "Team confirmation", body: "Finalists confirm their full team will attend." },
-        { date: "20 to 21 March 2027", title: "On-site final", body: "Two days at KMIDS: a new prompt on Saturday, pitches on Sunday." },
+        { date: "21 to 22 March 2027", title: "On-site final", body: "Develop your project on 21 March. Pitch and attend the awards on 22 March." },
       ],
     },
     {
@@ -367,12 +367,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "prizes",
       heading: "Prizes and awards",
       intro:
-        "Every finalist receives a Bronze, Silver or Gold medal (10 / 8 / 5 medals). A Start-Up Excellence Award goes to one team from any tier. Every Round 1 entrant gets a certificate.",
+        "The top five teams earn Gold, the next eight Silver and the remaining ten Bronze. The three highest-scoring Gold teams earn Excellence Awards. Non-finalists with complete entries receive participation e-certificates.",
       items: [
-        { title: "1st place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
-        { title: "2nd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
-        { title: "3rd place", value: "XXXX", body: "Cash prize and a plaque.", image: none() },
-        { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier.", image: none() },
+        { title: "1st place", value: "7,000 THB", body: "Excellence Award", image: none() },
+        { title: "2nd place", value: "3,500 THB", body: "Excellence Award", image: none() },
+        { title: "3rd place", value: "2,000 THB", body: "Excellence Award", image: none() },
+        { title: "Start-Up Innovation Award", value: "1,000 THB", body: "Most commercially viable project across all tiers.", image: none() },
       ],
     },
     {
@@ -383,19 +383,19 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [
         {
           title: "Register your team",
-          body: "Registration opens 11 December 2026. Choose your track and register a team of 1 to 4 students. External teams pay 599 THB per team. KMIDS teams are free.",
+          body: "Registration opens 11 December 2026. Choose your track and register a team of 2 to 4 students. Each member submits ID and completes the consent form. External teams pay 599 THB per team. KMIDS teams are free.",
         },
         {
           title: "Round 1, online",
-          body: "Round 1 closes on 14 February 2027. Send a video pitch of up to 4 minutes (unlisted YouTube or Google Drive link), a pitch deck of 6 to 10 slides as one PDF, and a one-page Impact Brief PDF (problem, who it affects, solution, intended impact). All work is in English. No prototype is required.",
+          body: "By 17:00 Bangkok time on 14 February 2027, submit a four-minute MP4 pitch or shorter, PDF slides and a one-page PDF summary in at least 10-point type. Use English. No prototype is required.",
         },
         {
           title: "Finalists are chosen",
-          body: "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 20 external teams and the top 3 KMIDS teams advance.",
+          body: "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 23 teams overall advance.",
         },
         {
           title: "The final, on site",
-          body: "On 20 to 21 March 2027 at KMIDS. A new, narrower prompt is revealed on Saturday morning. Submit a PDF through a Google Form by 17:00 on Saturday. There are no late or edited submissions. On Sunday each team pitches for 6 minutes, then 4 minutes of Q&A. The final is in English. The team must be the same as in Round 1, with no substitutions.",
+          body: "On 21 March, develop your project at KMIDS using the extended prompt. Submit your final PDF by 17:00. No edits or late slides are allowed. On 22 March, pitch for five minutes and answer questions for five minutes in English.",
         },
       ],
     },
@@ -404,12 +404,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "judging",
       heading: "Judging criteria",
       intro:
-        `Four judges score each team independently on a 0 to 5 scale. Judges: ${TBA}.`,
+        `Four judges score each team independently on a 0 to 9 scale. Judges: ${TBA}.`,
       items: [
         { title: "Novelty & Innovation (30%)", body: "How new and original the idea is." },
         { title: "Business Model & Commercial Viability (25%)", body: "Whether the idea could work as a real product or service." },
         { title: "Effectiveness & Impact (20%)", body: "How well it solves the problem and who it helps." },
-        { title: "Technology (15%)", body: "How well the technology fits and works." },
+        { title: "Technology Use (15%)", body: "How well the technology fits and works." },
         { title: "Presentation (10%)", body: "How clearly the team pitches and answers questions." },
       ],
     },
@@ -421,12 +421,12 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "Who can enter?",
           answer:
-            "Secondary school students in Thailand. KMIDS students enter the Internal track. Students from other schools enter the External track.",
+            "Grades 9 to 12 and eligible recent graduates in Thailand. KMIDS students enter the Internal track. Students from other schools enter the External track.",
         },
         {
           question: "How big can a team be?",
           answer:
-            "A team has 1 to 4 students. Each student can be in one team only. External teams may mix schools. KMIDS teams may not mix with other schools.",
+            "A team has 2 to 4 students. Each student can be in one team only. Teams normally come from one school. Ask the organizers about exceptions. Up to three teams per school may compete.",
         },
         {
           question: "Does it cost anything?",
@@ -436,11 +436,11 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "Can we use AI to come up with our idea?",
           answer:
-            "No. Using AI to generate or help generate ideas is prohibited and leads to disqualification.",
+            "See rules 4.2 and 5.5 for AI use. Ask the organizers before using AI if the rules are unclear.",
         },
         {
           question: "Who can help us?",
-          answer: "Only registered team members and official mentors may help with your work.",
+          answer: "Only registered members may do the work. Mentors and supervisors may offer technical guidance.",
         },
         {
           question: "Do we need to build a prototype?",
@@ -454,7 +454,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "What do teams receive?",
           answer:
-            "Every Round 1 entrant gets a certificate. Every finalist gets a medal. See Prizes and awards for details.",
+            "Non-finalists with complete entries receive participation e-certificates. Every finalist gets a medal. See Prizes and awards for details.",
         },
         {
           question: "Can I get a refund or withdraw?",

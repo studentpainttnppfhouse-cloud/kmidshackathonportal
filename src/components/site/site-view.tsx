@@ -291,7 +291,7 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
 }
 
 /** Shown under the podium when the published content has no fourth item yet. */
-const DEFAULT_AWARD = { title: "Start-Up Excellence Award", value: "XXXX", body: "One team from any tier." };
+const DEFAULT_AWARD = { title: "Start-Up Innovation Award", value: "1,000 THB", body: "Most commercially viable project across all tiers." };
 
 function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   // The first three items are 1st, 2nd and 3rd. The next one is the Start-Up award.
@@ -476,7 +476,7 @@ export function SiteView({
   const sections = visibleSections(content).filter((s) => SHOW_HOSTED_BY || s.type !== "partners");
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
-  const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? null) : null;
+  const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
   const links: SiteNavLink[] = NAV_GROUPS.flatMap(({ label, types }) => {
     const type = types.find((t) => sections.some((s) => s.type === t));

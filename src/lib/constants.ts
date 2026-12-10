@@ -14,9 +14,9 @@ export const ALLOWED_EMAIL_DOMAIN = (process.env.ALLOWED_EMAIL_DOMAIN || "kmids.
   .replace(/^@/, "")
   .toLowerCase();
 
-/** 20 March 2027, 08:00 ICT — the countdown target on every dashboard. */
-export const EVENT_START = new Date("2027-03-20T01:00:00.000Z");
-export const EVENT_DAYS = ["2027-03-19", "2027-03-20", "2027-03-21"] as const;
+/** 21 March 2027, 08:00 ICT — the countdown target on every dashboard. */
+export const EVENT_START = new Date("2027-03-21T01:00:00.000Z");
+export const EVENT_DAYS = ["2027-03-20", "2027-03-21", "2027-03-22"] as const;
 
 /**
  * Sessions last six months and slide forward on use. Combined with opaque

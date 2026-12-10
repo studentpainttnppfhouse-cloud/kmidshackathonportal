@@ -1,3 +1,4 @@
+import { withV2Settings } from "./upgrade-v2";
 import type { PrismaClient } from "@prisma/client";
 import { TRACKS, parseCompetitionDefinition, parseSettings, type CompetitionDefinition, type CompetitionSettings, type Track } from "./schema";
 import { TEMPLATE_KEY, TEMPLATE_YEAR, buildTemplate } from "./templates";
@@ -67,7 +68,7 @@ export async function installCompetitionTemplates(
             templateKey: TEMPLATE_KEY,
             installKey,
             status: "draft",
-            settings: {},
+            settings: withV2Settings(track, {}),
             definition,
             version: 1,
           },
@@ -90,8 +91,8 @@ export async function installCompetitionTemplates(
 
 /** 11 December 2026, 09:09:00 Bangkok (UTC+7, no daylight saving). */
 export const AGREED_OPENS_AT = new Date("2026-12-11T09:09:00+07:00");
-/** 14 February 2027, 23:59:59 Bangkok. */
-export const AGREED_CLOSES_AT = new Date("2027-02-14T23:59:59+07:00");
+/** 14 February 2027, 17:00:00 Bangkok. */
+export const AGREED_CLOSES_AT = new Date("2027-02-14T17:00:00+07:00");
 export const AGREED_CAPACITY = "150";
 export const AGREED_CAPACITY_NOTE = "External teams only. Rejected or withdrawn teams free their place.";
 export const AGREED_REFUND_POLICY = [

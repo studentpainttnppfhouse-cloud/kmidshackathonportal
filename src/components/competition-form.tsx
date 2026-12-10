@@ -220,6 +220,7 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
       <div role="status" className="space-y-4">
         <p className="text-4xl" aria-hidden="true">✓</p>
         <div className="hs-prose hs-prose-compact" dangerouslySetInnerHTML={md(stageState.done.receipt)} />
+        {props.mode === "F" && <button type="button" className="hs-btn hs-btn-secondary" onClick={() => window.location.reload()}>Review or correct your entry</button>}
       </div>
     );
   }
@@ -271,7 +272,7 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
       {sections.map((section, index) => (
         <fieldset key={section.key} hidden={index !== step || reviewing} className="space-y-6">
           <legend className="text-lg font-bold text-ink">{section.title}</legend>
-          {section.intro ? <p className="text-sm text-muted">{section.intro}</p> : null}
+          {section.intro ? <div className="hs-prose hs-prose-compact text-sm text-muted" dangerouslySetInnerHTML={md(section.intro)} /> : null}
           {register && section.key === "E" && (props as RegisterProps).payment ? (
             <PaymentDetails payment={(props as RegisterProps).payment!} info={props.info} />
           ) : null}
@@ -523,7 +524,7 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
     }
     case "radio":
     case "member_count": {
-      const options = q.type === "member_count" ? ["1", "2", "3", "4"] : (q.options ?? []);
+      const options = q.type === "member_count" ? ["2", "3", "4"] : (q.options ?? []);
       return (
         <fieldset>
           <legend>
@@ -884,7 +885,7 @@ function PaymentDetails({ payment, info }: { payment: PaymentPanel; info?: InfoD
                 key={i}
                 src={src}
                 alt={`Payment detail ${i + 1}`}
-                className="max-h-72 max-w-full rounded-lg border border-line bg-white object-contain p-1"
+                className="max-h-[36rem] max-w-full rounded-lg border border-line bg-white object-contain p-1"
               />
             ))}
         </div>
@@ -938,8 +939,7 @@ function ReviewPanel({
         ) : null}
       </dl>
       <p className="hs-feedback hs-feedback-error">
-        <span aria-hidden="true">🔒</span> Once you submit, your answers are locked and cannot be edited. Do not
-        change, rename or remove anything in the folder, or its sharing, after you submit.
+        You may resubmit corrections before the deadline. Keep the folder and sharing settings unchanged after that.
       </p>
     </div>
   );

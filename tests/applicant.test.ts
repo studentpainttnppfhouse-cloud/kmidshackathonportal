@@ -74,7 +74,7 @@ test("the staff app shell resolves viewers only through getViewer and never impo
 test("no staff code imports the applicant modules", () => {
   const offenders: string[] = [];
   for (const file of walk(join(root, "src"))) {
-    const rel = file.slice(root.length + 1);
+    const rel = file.slice(root.length + 1).replaceAll("\\", "/");
     // Applicant code itself, and the three places that deliberately wire it up.
     if (/applicant/i.test(rel) || rel === "src/app/page.tsx" || rel === "src/components/site/site-nav.tsx") continue;
     if (rel.startsWith("src/app/applications")) continue;
@@ -93,7 +93,7 @@ test("applicant code never reads the staff session or user tables", () => {
     const text = readFileSync(file, "utf8");
     assert.ok(!/db\.(user|session)\b/.test(text), `${file} touches staff tables`);
     // rules.ts only names the staff cookie so the guard can tell the two apart.
-    if (file.endsWith("applicant/rules.ts")) continue;
+    if (file.endsWith(join("applicant", "rules.ts"))) continue;
     assert.ok(!/getViewer|STAFF_COOKIE|SESSION_COOKIE/.test(text), `${file} touches staff auth`);
   }
 });

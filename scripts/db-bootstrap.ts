@@ -1,3 +1,4 @@
+import { upgradeV2 } from "../src/lib/competition/upgrade-v2";
 /**
  * Makes a database usable — at build time, and again on every boot.
  *
@@ -339,6 +340,7 @@ async function main(): Promise<boolean> {
         say(`applied the agreed defaults to: ${defaults.updated.join(", ")}.`);
       }
       const english = await applyEnglishOnly(db);
+      await upgradeV2(db);
       if (english > 0) say(`made ${english} competition form(s) English only.`);
     } catch (error) {
       complain(`could not install the competition form drafts: ${error instanceof Error ? error.message : String(error)}`);

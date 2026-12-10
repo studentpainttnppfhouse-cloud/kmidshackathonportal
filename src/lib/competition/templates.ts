@@ -26,13 +26,7 @@ function confirm(id: string, label: string, confirmLabel = "I confirm"): CQuesti
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-/**
- * Member documents, requested to match the information booklet: a national ID
- * card (or passport) and a ปพ.7 student status certificate for every member.
- * External teams are asked for both. Internal (KMIDS) teams are not, so the
- * internal copy starts with both switched off; an admin can switch either on
- * from "Edit wording" without touching the code.
- */
+/** Every member supplies ID. External teams also provide a school certificate. */
 function memberDocuments(p: "I" | "E"): CQuestion[] {
   const enabled = p === "E";
   return [
@@ -42,7 +36,7 @@ function memberDocuments(p: "I" | "E"): CQuestion[] {
       label: "Upload a copy of Member {n}'s national ID card, or passport if they do not hold a Thai ID card.",
       help: "A clear photo or PDF. Only the organizing admins can open it, and it is used to check eligibility.",
       required: true,
-      enabled,
+      enabled: true,
     },
     {
       id: `${p}-C{n}-07`,
@@ -87,9 +81,9 @@ function afterMembers(p: "I" | "E"): CQuestion[] {
 
 const F_INTRO = `Prepare **one Google Drive folder** containing all three required items:
 
-1. Your video pitch, no longer than 4 minutes.
-2. Your pitch deck as one PDF containing 6-10 slides.
-3. Your Impact Brief as a one-page PDF explaining the problem, who it affects, your solution and the intended impact.
+1. Your MP4 video pitch, no longer than 4 minutes.
+2. Your pitch deck as one PDF.
+3. Your Impact Brief as a one-page PDF in at least 10-point type explaining the problem, who it affects, your solution and the intended impact.
 
 Your Round 1 work must be in English. A physical prototype is not required.
 
@@ -103,16 +97,16 @@ Your Round 1 work must be in English. A physical prototype is not required.
 
 Use the exact issued team ID. For the folder and file name version of your team name, replace spaces with underscores and remove characters such as / \\ : * ? " < > |. Your own names are shown above, ready to copy.
 
-An MP4 file is the simplest way to include the video. If you use an unlisted YouTube video instead, put a PDF named \`{TeamID}_{TeamName}_VideoPitchLink.pdf\` in the same folder containing a clickable unlisted YouTube URL. Use either the MP4 or the link PDF, not both. A YouTube URL on its own does not replace the folder link below.
+Keep IDs and payment slips out of this folder. Upload them only in the registration form.
 
 **How to share and check your folder:**
 
 1. Create a folder containing only the competition work listed above. Do not include payment slips, guardian forms, real patient records or private identity documents.
 2. Add the three required items and give them the correct names.
 3. Use the reviewer access method shown by the organizers. If "Anyone with the link: Viewer" is allowed by your school, apply it and test the folder and each file while signed out. If your school blocks link sharing, share Viewer access with the exact reviewer account the organizers give you and ask for an access check before final submission. Do not guess the reviewer email.
-4. Confirm that every file can be opened, downloaded or played as appropriate, including the video and any YouTube link.
+4. Confirm that every file can be opened, downloaded or played as appropriate, including the MP4.
 5. Copy the Google Drive **folder link**, not the link to one file. Paste that one link below.
-6. Check your files carefully before pressing **Submit final Round 1 entry**. After final submission, do not replace, rename, remove or edit the submitted work or change its access. Late or edited work is not accepted under the published rules.`;
+6. To correct an error, resubmit through the portal before 17:00 Bangkok time on 14 February 2027. Keep the folder and its permissions unchanged after the deadline.`;
 
 function stageF(p: "I" | "E"): CStage {
   return {
@@ -139,13 +133,13 @@ function stageF(p: "I" | "E"): CStage {
             id: `${p}-F06`,
             type: "duration",
             label: "How long is your video pitch?",
-            help: "Minutes and seconds, like 03:45. At most 04:00. Staff check the real length.",
+            help: "Minutes and seconds, like 03:45. The limit is 04:00. Longer videos receive a score deduction.",
             required: true,
             locked: true,
           },
           confirm(
             `${p}-F07`,
-            "Our folder contains the required video pitch, the 6-10 slide PDF deck and the one-page PDF Impact Brief, with the required names.",
+            "Our folder contains the required MP4 pitch, the PDF deck and the one-page PDF Impact Brief (minimum 10 pt), with the required names.",
           ),
           confirm(
             `${p}-F08`,
@@ -157,7 +151,7 @@ function stageF(p: "I" | "E"): CStage {
           ),
           confirm(
             `${p}-F10`,
-            "We understand this is our final Round 1 submission, it cannot be edited after submission, and we must not change the submitted folder contents or access.",
+            "We understand that corrections must be resubmitted before the Round 1 deadline. After the deadline, we will keep the folder and access unchanged.",
             "I understand",
           ),
         ],
@@ -165,7 +159,7 @@ function stageF(p: "I" | "E"): CStage {
     ],
     submitLabel: "Submit final Round 1 entry",
     receipt:
-      "Your final Round 1 entry for **{teamId}** was received on **{BangkokTimestamp}**. Your submission reference is **{submissionReference}**. Your answers are now locked. Keep your submitted folder and access unchanged. Finalist results are scheduled for 8 March 2027.",
+      "Your final Round 1 entry for **{teamId}** was received on **{BangkokTimestamp}**. Your submission reference is **{submissionReference}**. You can resubmit corrections before the deadline. Finalist results are scheduled for 8 March 2027.",
   };
 }
 
@@ -201,7 +195,7 @@ function stageH(track: Track): CStage {
     key: "H",
     title: "Finalist confirmation and onboarding",
     intro:
-      "Congratulations on being selected for the KMIDS Hackathon 2027 final. Please confirm your full team's attendance for 20-21 March 2027 at KMIDS by 17 March 2027. Your registered roster must remain unchanged. The final is conducted in English and uses a new prompt revealed on Day 1.",
+      "Congratulations on being selected for the KMIDS Hackathon 2027 final. Please confirm your full team's attendance for 21-22 March 2027 at KMIDS by 17 March 2027. Your registered roster must remain unchanged. The final is conducted in English and uses a new prompt revealed on Day 1.",
     sections: [
       {
         key: "H",
@@ -211,7 +205,7 @@ function stageH(track: Track): CStage {
           {
             id: `${p}-H02`,
             type: "radio",
-            label: "Will your complete registered team attend on both 20 and 21 March 2027?",
+            label: "Will your complete registered team attend on both 21 and 22 March 2027?",
             required: true,
             options: ["Yes", "No", "Need organizer assistance"],
           },
@@ -274,10 +268,10 @@ function stageH(track: Track): CStage {
           },
         ],
         after: [
-          confirm(`${p}-H09`, "We understand the final presentation is 6 minutes plus 4 minutes of Q&A in English.", "I understand"),
+          confirm(`${p}-H09`, "We understand the final presentation is 5 minutes plus 5 minutes of Q&A in English.", "I understand"),
           confirm(
             `${p}-H10`,
-            "We understand that the final PDF is due by 17:00 on Saturday 20 March 2027, with no late submissions or edits.",
+            "We understand that the final PDF is due by 17:00 on 21 March 2027, with no late submissions or edits.",
             "I understand",
           ),
           confirm(
@@ -297,9 +291,9 @@ function stageH(track: Track): CStage {
 // Internal track (section 6)
 // ---------------------------------------------------------------------------
 
-const INTERNAL_INTRO = `Welcome to KMIDS Hackathon 2027: MedTech & Digital Health. This registration is for teams made entirely of KMIDS students. You may enter with 1-4 members, and entry is free. Any number of KMIDS teams may join the online qualifier. The top 3 KMIDS teams will advance to the final at KMIDS on 20-21 March 2027.
+const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload ID. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 23 teams overall advance to the final at KMIDS on 21-22 March 2027.
 
-Round 1 requires a video pitch of no more than 4 minutes, a 6-10 slide PDF pitch deck, and a one-page PDF Impact Brief. All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
+Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF pitch deck, and a one-page PDF Impact Brief (minimum 10 pt). All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
 Read the published prompt, Rules & Information, rubric and privacy notice before registering. The published deadline and time appear above this form. Registration does not guarantee a finalist place.`;
 
@@ -312,13 +306,13 @@ function internalSections(): CSection[] {
         {
           id: "I-A01",
           type: "radio",
-          label: "Are all members currently KMIDS secondary school students?",
+          label: "Are all members KMIDS students in grades 9–12 or eligible recent KMIDS graduates?",
           required: true,
           options: yesNo,
           stop: {
             value: "No",
             message:
-              "The internal track is for teams made entirely of current KMIDS secondary school students. Teams with students from other schools should use the external registration, and cannot include any KMIDS student.",
+              "The internal track is for teams made entirely of eligible KMIDS students or recent graduates. Teams with students from other schools should use the external registration, and cannot include any KMIDS student.",
           },
           locked: true,
         },
@@ -347,7 +341,7 @@ function internalSections(): CSection[] {
           type: "member_count",
           label: "How many members are on your team?",
           required: true,
-          options: ["1", "2", "3", "4"],
+          options: ["2", "3", "4"],
           locked: true,
         },
       ],
@@ -371,7 +365,7 @@ function internalSections(): CSection[] {
           id: "I-C{n}-03",
           type: "short_text",
           label: "What is Member {n}'s grade level?",
-          help: "Current secondary-school grade",
+          help: "Grade 9–12 or recent graduate with graduation date",
           required: true,
         },
         { id: "I-C{n}-04", type: "short_text", label: "What is Member {n}'s KMIDS class?", required: true },
@@ -390,18 +384,18 @@ function internalSections(): CSection[] {
     {
       key: "D",
       title: "D. Team acknowledgements",
-      intro: "Once for the whole team.",
+      intro: "Each participant must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). The representative confirms below for the team.",
       questions: [
-        confirm("I-D01", "All listed members know they have been registered and agree to join this team."),
+        confirm("I-D01", "Each member has completed the participant consent form. We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
         confirm("I-D02", "Our team meets the KMIDS-only eligibility rules, and every member is entering on this team only."),
         confirm(
           "I-D03",
-          "We understand that this is an online qualifier and only the top 3 KMIDS teams advance to the on-site final.",
+          "We understand that this is an online qualifier and the top 23 teams overall advance to the on-site final.",
           "I understand",
         ),
         confirm(
           "I-D04",
-          "We understand that Round 1 requires a video pitch of no more than 4 minutes, a 6-10 slide PDF deck and a one-page PDF Impact Brief, submitted together through Part F by the published deadline.",
+          "We understand that Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF deck and a one-page PDF Impact Brief (minimum 10 pt), submitted together through Part F by the published deadline.",
           "I understand",
         ),
         confirm(
@@ -411,12 +405,12 @@ function internalSections(): CSection[] {
         ),
         confirm(
           "I-D06",
-          "We understand that the final is on 20-21 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
+          "We understand that the final is on 21-22 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
           "I understand",
         ),
         confirm(
           "I-D07",
-          "We have read the published Rules & Information, including the prohibition on AI-generated or AI-assisted ideas and its stated disqualification consequences.",
+          "We have read the published Rules & Information, including the rules on originality, outside help and AI use.",
         ),
         confirm("I-D08", "Our representative will check event messages and share them with the whole team."),
         confirm("I-D09", "We confirm that these registration details are accurate and have read the event privacy notice."),
@@ -429,9 +423,9 @@ function internalSections(): CSection[] {
 // External track (section 7)
 // ---------------------------------------------------------------------------
 
-const EXTERNAL_INTRO = `Welcome to KMIDS Hackathon 2027: MedTech & Digital Health. This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 1-4 members from the same or different schools. Teams containing KMIDS students are not eligible for the external track.
+const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload ID. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
 
-The Round 1 registration fee is 599 THB per team. The top 20 external teams advance to the final at KMIDS on 20-21 March 2027. Paying the fee does not guarantee a finalist place.
+The Round 1 registration fee is 599 THB per team. The top 23 teams overall advance to the final at KMIDS on 21-22 March 2027. Paying the fee does not guarantee a finalist place.
 
 After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work must be in English. Read the published prompt, rules, rubric, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
 
@@ -444,12 +438,12 @@ function externalSections(): CSection[] {
         {
           id: "E-A01",
           type: "radio",
-          label: "Are all members currently secondary school students studying in Thailand?",
+          label: "Are all members in grades 9–12 in Thailand or eligible recent graduates under rule 3.5?",
           required: true,
           options: yesNo,
           stop: {
             value: "No",
-            message: "KMIDS Hackathon 2027 is open to secondary school students studying in Thailand.",
+            message: "KMIDS Hackathon 2027 is open to grades 9–12 and eligible recent graduates under rule 3.5.",
           },
           locked: true,
         },
@@ -491,7 +485,7 @@ function externalSections(): CSection[] {
           type: "member_count",
           label: "How many members are on your team?",
           required: true,
-          options: ["1", "2", "3", "4"],
+          options: ["2", "3", "4"],
           locked: true,
         },
       ],
@@ -499,7 +493,7 @@ function externalSections(): CSection[] {
     {
       key: "B",
       title: "B. Supervisor information",
-      intro: "A supervisor is not required to register for the online qualifier.",
+      intro: "One supervisor is optional. Tell us here or by email at least two weeks before the final if they will attend.",
       questions: [
         {
           id: "E-B01",
@@ -550,7 +544,7 @@ function externalSections(): CSection[] {
     {
       key: "C",
       title: "C. Member details",
-      intro: "One block per member. Member 1 is the team representative. Members may come from different schools.",
+      intro: "One block per member. Member 1 is the team representative. Use the same school for all members unless granted an exception.",
       questions: [],
       memberQuestions: [
         {
@@ -566,13 +560,13 @@ function externalSections(): CSection[] {
           id: "E-C{n}-03",
           type: "short_text",
           label: "Which school does Member {n} attend?",
-          help: "Mixed external schools are allowed",
+          help: "Use the official school name. Mixed schools require an exception.",
           required: true,
         },
         {
           id: "E-C{n}-04",
           type: "short_text",
-          label: "What is Member {n}'s grade level or secondary-school equivalent?",
+          label: "What is Member {n}'s grade (9–12 or equivalent) or graduation date?",
           required: true,
         },
         {
@@ -590,21 +584,21 @@ function externalSections(): CSection[] {
     {
       key: "D",
       title: "D. Team acknowledgements",
-      intro: "Once for the whole team.",
+      intro: "Each participant must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). The representative confirms below for the team.",
       questions: [
-        confirm("E-D01", "All listed members know they have been registered and agree to join this team."),
+        confirm("E-D01", "Each member has completed the participant consent form. We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
         confirm(
           "E-D02",
           "All members meet the external eligibility rules, none is a KMIDS student, and every member is entering on this team only.",
         ),
         confirm(
           "E-D03",
-          "We understand that this is an online qualifier and the top 20 external teams advance to the final.",
+          "We understand that this is an online qualifier and the top 23 teams overall advance to the final.",
           "I understand",
         ),
         confirm(
           "E-D04",
-          "We understand that Round 1 requires a video of no more than 4 minutes, a 6-10 slide PDF deck and a one-page PDF Impact Brief, submitted together through Part F by the published deadline.",
+          "We understand that Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF deck and a one-page PDF Impact Brief (minimum 10 pt), submitted together through Part F by the published deadline.",
           "I understand",
         ),
         confirm(
@@ -614,12 +608,12 @@ function externalSections(): CSection[] {
         ),
         confirm(
           "E-D06",
-          "We understand that the final is on 20-21 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
+          "We understand that the final is on 21-22 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
           "I understand",
         ),
         confirm(
           "E-D07",
-          "We have read the published Rules & Information, including the prohibition on AI-generated or AI-assisted ideas and its stated disqualification consequences.",
+          "We have read the published Rules & Information, including the rules on originality, outside help and AI use.",
         ),
         confirm("E-D08", "Our representative will check event messages and share them with the whole team."),
         confirm("E-D09", "We confirm that these registration details are accurate and have read the event privacy notice."),

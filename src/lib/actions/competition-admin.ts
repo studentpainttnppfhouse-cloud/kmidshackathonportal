@@ -187,6 +187,7 @@ export async function saveCompetitionSettings(_prev: AdminState, formData: FormD
     promptUrl: text("promptUrl"),
     rubricUrl: text("rubricUrl"),
     rulesContent: text("rulesContent"),
+    privacyPending: current.privacyPending && !tick("approvePrivacy"),
     privacyContent: text("privacyContent"),
     closeTimeConfirmed: tick("closeTimeConfirmed"),
     internalDeadlineConfirmed: external ? current.internalDeadlineConfirmed : tick("internalDeadlineConfirmed"),

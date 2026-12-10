@@ -148,6 +148,10 @@ export function RubricEditor({ rubric, hasScores }: { rubric: Rubric; hasScores:
               onChange={(e) => update(i, { description: e.target.value })}
             />
           </div>
+          <label className="hs-label">Weight (%)
+            <input type="number" className="hs-input" min={1} max={100} value={c.weight ?? ""}
+              onChange={(e) => update(i, { weight: e.target.value ? Number(e.target.value) : undefined })} />
+          </label>
           <button
             type="button"
             className="hs-btn hs-btn-secondary"

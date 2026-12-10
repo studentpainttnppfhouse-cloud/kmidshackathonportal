@@ -1,0 +1,45 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderMarkdown } from "../src/lib/markdown";
+import { withV2Settings, updateWording } from "../src/lib/competition/upgrade-v2";
+import { unresolvedSettings } from "../src/lib/competition/schema";
+import { DEFAULT_RUBRIC, compareEntries, totalOf, type RankEntry } from "../src/lib/competition/judging";
+
+test("both tracks show readable rules and require review of the privacy draft", () => {
+  for (const track of ["internal", "external"] as const) {
+    const s = withV2Settings(track, {});
+    const html = renderMarkdown(s.rulesContent, { breaks: false });
+    assert.match(html, /href="https:\/\/forms.gle\/JJTrhBLV74cLZ9Y99"/);
+    assert.match(html, /Online judging rubric/);
+    assert.match(html, /On-site judging rubric/);
+    assert.match(html, /7,000 THB/);
+    assert.match(s.privacyContent, /support@kmidshackportal.com/);
+    const issues = unresolvedSettings(track, s, { opensAt: null, closesAt: null });
+    assert.ok(issues.some(i => i.key === "privacy" && i.blocksPublish));
+    assert.ok(!issues.some(i => ["rules", "paymentMethod", "rubricUrl"].includes(i.key)));
+    assert.equal(s.accountNumber, track === "external" ? "088-260770-1" : "");
+    assert.equal(s.paymentQr, track === "external" ? "/kmids-scb-2027.jpg" : "");
+    const approved = { ...s, privacyPending: false, privacyContent: "Reviewed text" };
+    assert.deepEqual(withV2Settings(track, approved), approved);
+  }
+});
+
+test("the upgrade preserves custom copy and never mixes payment destinations", () => {
+  const s = withV2Settings("external", { accountNumber: "existing", privacyUrl: "https://example.com/privacy" });
+  assert.equal(s.paymentQr, "");
+  assert.equal(s.privacyPending, false);
+  const upgraded = updateWording({ title: "School event", size: "1 to 4", type: "member_count", options: ["1", "2", "3", "4"] });
+  assert.deepEqual(upgraded, { title: "School event", size: "2 to 4", type: "member_count", options: ["2", "3", "4"] });
+  assert.deepEqual(updateWording(upgraded), upgraded);
+});
+
+test("V2 scores use percentages and break ties by novelty then business", () => {
+  assert.equal(totalOf(DEFAULT_RUBRIC, { novelty: 9 }), 30);
+  assert.equal(totalOf(DEFAULT_RUBRIC, { novelty: 9, business: 9, technology: 9, impact: 9, pitch: 9 }), 100);
+  const entry = (teamCode: string, novelty: number, business: number): RankEntry => ({
+    submissionId: teamCode, teamCode, teamName: teamCode, track: "internal", title: "",
+    agg: { judgeCount: 4, meanTotal: 80, means: { novelty, business } },
+  });
+  const ranked = [entry("A", 7, 9), entry("B", 8, 5), entry("C", 8, 6)].sort(compareEntries);
+  assert.deepEqual(ranked.map(e => e.teamCode), ["C", "B", "A"]);
+});

@@ -95,7 +95,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {fFinal ? (
           <div className="space-y-2 rounded-2xl border border-line p-4 text-sm">
             <p className="font-semibold text-ink">
-              <span aria-hidden="true">🔒 </span>Submitted and locked
+              Round 1 entry received
             </p>
             <Markdown
               source={fillReceipt(definition.f.receipt, {
@@ -107,7 +107,8 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
             <p className="text-muted">Project: {fAnswers[`${p}-F03`] ?? ""}</p>
             <p className="break-all text-muted">Folder: {fAnswers[`${p}-F05`] ?? ""}</p>
           </div>
-        ) : inactive ? null : state === "open" ? (
+        ) : null}
+        {inactive ? null : state === "open" ? (
           <>
             <div className="space-y-2 rounded-2xl border border-brand bg-tint/40 p-4 text-sm">
               <p className="font-semibold text-ink">Your names, ready to copy</p>
@@ -119,10 +120,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                 <li className="break-all rounded-lg bg-surface px-3 py-1.5">{naming.deck}</li>
                 <li className="break-all rounded-lg bg-surface px-3 py-1.5">{naming.brief}</li>
               </ul>
-              <p className="text-xs text-faint">
-                Using an unlisted YouTube video instead of the MP4? Name the link PDF{" "}
-                <span className="font-mono">{naming.videoLink}</span>.
-              </p>
+
               {access ? <p className="text-xs font-semibold text-brand-deep">{access}</p> : null}
             </div>
             <Markdown source={definition.f.intro} />
@@ -136,12 +134,12 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
               team={teamSummary}
               sections={definition.f.sections}
               maxBytes={MAX_UPLOAD_BYTES}
-              submitLabel={definition.f.submitLabel}
+              submitLabel={fFinal ? "Resubmit corrected entry" : definition.f.submitLabel}
               action={submitRoundOne}
               deadlineText={workflow.closesAt ? bangkokTimestamp(workflow.closesAt) : undefined}
             />
           </>
-        ) : (
+        ) : fFinal ? null : (
           <p className="text-sm text-muted">
             {state === "closed"
               ? "The Round 1 deadline has passed. No entry was submitted for this team."

@@ -170,7 +170,7 @@ export const DRAFT_ROUND2 = `DRAFT: to be approved by the organizers.
 
 I am the parent or legal guardian of the student named below. By signing, I confirm that:
 
-- I allow the student to attend the on-site final of the KMIDS Hackathon 2027 at KMIDS on 20-21 March 2027.
+- I allow the student to attend the on-site final of the KMIDS Hackathon 2027 at KMIDS on 21-22 March 2027.
 - I understand the student will be supervised by the organizers while on site.
 - The organizers may use the emergency contact details I give here if they need to reach me during the event.
 

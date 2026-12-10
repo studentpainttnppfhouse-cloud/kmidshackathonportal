@@ -80,10 +80,10 @@ const INK = "#fff4e0";
 export type Card = { kicker: string; big: string; small?: string };
 export const CARDS: Card[] = [
   { kicker: "WHO CAN JOIN", big: "GRADES 9 TO 12" },
-  { kicker: "ENTRY FEE", big: "599 THB", small: "PER TEAM" },
+  { kicker: "ENTRY FEE", big: "599 THB", small: "PER EXTERNAL TEAM" },
   { kicker: "ROUND 1", big: "ONLINE", small: "QUALIFIER" },
   { kicker: "ROUND 2", big: "FINAL ON-SITE", small: "KMIDS BUILDING" },
-  { kicker: "EVENT DATES", big: "20 TO 21 MARCH", small: "2027" },
+  { kicker: "EVENT DATES", big: "21 TO 22 MARCH", small: "2027" },
   { kicker: "REGISTRATION", big: "11 DEC TO 14 FEB", small: "2026 TO 2027" },
 ];
 
@@ -163,11 +163,11 @@ function paintContent(ctx: CanvasRenderingContext2D, w: number, h: number, c: Co
       ctx.fillStyle = INK;
       fitFont(ctx, "TOTAL PRIZE", f.pixel, h * 0.13, w * 0.8);
       ctx.fillText("TOTAL PRIZE", w / 2, h * 0.27);
-      const size = fitFont(ctx, "XX,XXX+", f.pixel, h * 0.5, w * 0.94);
+      const size = fitFont(ctx, "13,500", f.pixel, h * 0.5, w * 0.94);
       ctx.fillStyle = "rgba(150,20,70,0.55)";
-      ctx.fillText("XX,XXX+", w / 2 + size * 0.05, h * 0.74 + size * 0.05);
+      ctx.fillText("13,500", w / 2 + size * 0.05, h * 0.74 + size * 0.05);
       ctx.fillStyle = INK;
-      ctx.fillText("XX,XXX+", w / 2, h * 0.74);
+      ctx.fillText("13,500", w / 2, h * 0.74);
       break;
     }
     case "eq": {

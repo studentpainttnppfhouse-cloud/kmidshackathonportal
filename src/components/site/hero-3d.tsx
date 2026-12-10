@@ -13,12 +13,12 @@ const THEME = "MedTech & Digital Health";
 /** Real text for what the machine screens show while scrolling. */
 const SCREEN_FACTS = [
   "Grades 9 to 12",
-  "599 THB per team",
+  "599 THB per external team",
   "Round 1 online",
   "Final on-site at KMIDS",
-  "Event: 20 to 21 March 2027",
+  "Event: 21 to 22 March 2027",
   "Registration: 11 December 2026 to 14 February 2027",
-  "Total prize: XX,XXX+ THB",
+  "Total prize: 13,500 THB",
 ];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -232,11 +232,11 @@ export function Hero3D({
             <ul className="h3d-chips">
               <li>
                 <i className="h3d-sh h3d-sh-o" aria-hidden="true" />
-                Final 20 to 21 Mar 2027
+                Final 21 to 22 Mar 2027
               </li>
               <li>
                 <i className="h3d-sh h3d-sh-t" aria-hidden="true" />
-                Teams of 1 to 4
+                Teams of 2 to 4
               </li>
               <li>
                 <i className="h3d-sh h3d-sh-s" aria-hidden="true" />

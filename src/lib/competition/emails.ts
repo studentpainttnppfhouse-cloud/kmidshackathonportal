@@ -7,7 +7,7 @@ function esc(s: string): string {
 }
 
 export function consentEmail(part: ConsentPart, team: { teamCode: string; teamName: string }, url: string, due?: string) {
-  const what = part === 1 ? "Round 1" : "Round 2 (the on-site final, 20-21 March 2027 at KMIDS)";
+  const what = part === 1 ? "Round 1" : "Round 2 (the on-site final, 21-22 March 2027 at KMIDS)";
   const subject = `Consent form ready (Round ${part}): ${team.teamCode}`;
   const dueText = due ? `Please sign by ${due}.` : "";
   const text =
