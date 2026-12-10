@@ -84,7 +84,7 @@ export async function CompetitionManage({ loaded, viewer }: { loaded: LoadedWork
           {mayEdit ? (
             <>
               <Link href={`/forms/${form.id}/edit`} className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs">
-                Edit wording
+                Edit form
               </Link>
               <form action={duplicate}>
                 <button type="submit" className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs">
@@ -368,19 +368,19 @@ export function TemplatePicker() {
   const external = createFromTemplate.bind(null, "external");
   return (
     <Card>
-      <SectionTitle>Start from a 2027 competition template</SectionTitle>
+      <SectionTitle>New registration form</SectionTitle>
       <p className="mb-3 text-sm text-muted">
-        Makes a new private draft with the approved questions. The template and existing forms are not changed.
+        Starts a new private draft with the approved questions, ready to edit in the visual builder. Existing forms are not changed.
       </p>
       <div className="flex flex-wrap gap-2">
         <form action={internal}>
           <button type="submit" className="hs-btn hs-btn-secondary">
-            Internal Round 1 2027
+            New internal form
           </button>
         </form>
         <form action={external}>
           <button type="submit" className="hs-btn hs-btn-secondary">
-            External Round 1 2027
+            New external form
           </button>
         </form>
       </div>

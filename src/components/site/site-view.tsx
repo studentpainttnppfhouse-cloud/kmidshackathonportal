@@ -18,11 +18,44 @@ import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
 import { Countdown } from "@/components/site/countdown";
 import { PrizePodium } from "@/components/site/prize-podium";
 import { Hero3D } from "@/components/site/hero-3d";
+import { TimelineZigzag } from "@/components/site/timeline-zigzag";
+import { JudgingChart } from "@/components/site/judging-chart";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
 import { fontVars } from "@/components/site/hero-fonts";
 import type { CSSProperties } from "react";
 
 const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
+
+/**
+ * "Hosted by" (the partners section) is off for now. Flip this to true to put
+ * it back: the section, its editor and its content are all still there.
+ */
+const SHOW_HOSTED_BY = false;
+
+/**
+ * The whole competition runs in English. Published copy written before that
+ * decision may still offer Thai for Round 1; this keeps the public page right
+ * until the content is re-saved.
+ */
+function englishOnly(text: string): string {
+  return text
+    .replace(/Round 1 can be in English or Thai\. The on-site final is in English\./g, "English only. Round 1 and the on-site final are both in English.")
+    .replace(/Use English or Thai\./g, "All work is in English.")
+    .replace(/in English or Thai/g, "in English only");
+}
+
+/** A huge title behind the section, one letter per span (About and Timeline). */
+function Watermark({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span className={`kh-about-mark ${className}`} aria-hidden="true">
+      {Array.from(text).map((ch, i) => (
+        <span key={i} className="kh-about-letter">
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /**
  * The public page. One component renders both the live page and the staff
@@ -136,17 +169,11 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
 function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
     <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
-      <span className="kh-about-mark" aria-hidden="true">
-        {Array.from(s.heading).map((ch, i) => (
-          <span key={i} className="kh-about-letter">
-            {ch}
-          </span>
-        ))}
-      </span>
+      <Watermark text={s.heading} />
       <div className="kh-wrap kh-about-wrap">
         <h2 className="kh-sr-only">{s.heading}</h2>
-        <div className="kh-split">
-          <div>
+        <div className="kh-split kh-about-split">
+          <div className="kh-about-copy">
             <Markdown source={s.body} />
             {rulesUrl ? (
               <a className="kh-rules-link" href={rulesUrl} rel="noopener noreferrer">
@@ -200,27 +227,29 @@ function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: strin
     <section id={SECTION_ANCHOR.tracks} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <div className="kh-tracks">
+        <div className="kh-tracks kh-tracks--panels">
           {cards.map(({ card, href, cta, key }) => (
-            <article key={key} className="kh-card kh-track">
-              <Slot slot={card.image} label={`${key} track`} ratio={[4, 3]} />
-              <div>
-                <span className="kh-tag">{card.audience}</span>
+            <article key={key} className="kh-track-panel">
+              <div className="kh-track-main">
+                <span className="kh-tag">{key === "external" ? "External track" : "Internal track"}</span>
+                <h3>{card.name}</h3>
+                <p className="kh-track-desc">{card.audience}</p>
+                <Price value={card.price} />
               </div>
-              <h3>{card.name}</h3>
-              <Price value={card.price} />
-              <ul className="kh-points">
-                {card.points.map((point, i) => (
-                  <li key={i}>{point}</li>
-                ))}
-              </ul>
-              {href ? (
-                <div className="kh-actions">
-                  <a className="kh-pill" href={href}>
-                    {cta}
-                  </a>
-                </div>
-              ) : null}
+              <div className="kh-track-side">
+                <ul className="kh-points">
+                  {card.points.map((point, i) => (
+                    <li key={i}>{point}</li>
+                  ))}
+                </ul>
+                {href ? (
+                  <div className="kh-actions kh-track-cta">
+                    <a className="kh-pill" href={href}>
+                      {cta}
+                    </a>
+                  </div>
+                ) : null}
+              </div>
             </article>
           ))}
         </div>
@@ -245,22 +274,17 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
     const d = endDay(item.date);
     return d !== null && d >= today;
   });
+  const items = s.items.map((item, i) => ({
+    ...item,
+    state: (next < 0 || i < next ? "past" : i === next ? "next" : "later") as "past" | "next" | "later",
+  }));
   return (
     <section id={SECTION_ANCHOR.timeline} className="kh-section kh-tl">
-      <div className="kh-wrap">
-        <Heading>{s.heading}</Heading>
-        <ol className="kh-route">
-          {s.items.map((item, i) => {
-            const state = next < 0 || i < next ? "past" : i === next ? "next" : "later";
-            return (
-              <li key={i} className="kh-r-item" data-state={state} aria-current={state === "next" ? "step" : undefined}>
-                {state === "next" ? <span className="kh-r-flag">Next</span> : null}
-                <span className="kh-r-date">{item.date}</span>
-                <h3 className="kh-r-title">{item.title}</h3>
-              </li>
-            );
-          })}
-        </ol>
+      <Watermark text={s.heading} className="kh-tl-mark" />
+      <div className="kh-wrap kh-tl-wrap">
+        <h2 className="kh-sr-only">{s.heading}</h2>
+        {s.intro ? <p className="kh-lead">{s.intro}</p> : null}
+        <TimelineZigzag items={items} />
       </div>
     </section>
   );
@@ -285,14 +309,14 @@ function Prizes({ s }: { s: SectionOf<"prizes"> }) {
 
 function How({ s }: { s: SectionOf<"how"> }) {
   return (
-    <section id={SECTION_ANCHOR.how} className="kh-section kh-light">
+    <section id={SECTION_ANCHOR.how} className="kh-section kh-light kh-how">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
         <ol className="kh-steps">
           {s.items.map((item, i) => (
             <li key={i} className="kh-card kh-step">
               <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <p>{englishOnly(item.body)}</p>
             </li>
           ))}
         </ol>
@@ -303,17 +327,10 @@ function How({ s }: { s: SectionOf<"how"> }) {
 
 function Judging({ s }: { s: SectionOf<"judging"> }) {
   return (
-    <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale">
+    <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale kh-judging">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid kh-grid--even">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-card">
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+        {s.items.length ? <JudgingChart items={s.items} /> : null}
       </div>
     </section>
   );
@@ -321,14 +338,14 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
 
 function Faq({ s }: { s: SectionOf<"faq"> }) {
   return (
-    <section id={SECTION_ANCHOR.faq} className="kh-section kh-light">
+    <section id={SECTION_ANCHOR.faq} className="kh-section kh-light kh-faq-section">
       <div className="kh-wrap">
         <Heading>{s.heading}</Heading>
         <div className="kh-faq">
           {s.items.map((item, i) => (
             <details key={i}>
               <summary>{item.question}</summary>
-              <Markdown source={item.answer} />
+              <Markdown source={englishOnly(item.answer)} />
             </details>
           ))}
         </div>
@@ -369,7 +386,7 @@ function Partners({ s }: { s: SectionOf<"partners"> }) {
 
 function Contact({ s, externalCta }: { s: SectionOf<"contact">; externalCta: string }) {
   return (
-    <section id={SECTION_ANCHOR.contact} className="kh-section kh-pale">
+    <section id={SECTION_ANCHOR.contact} className="kh-section kh-pale kh-contact">
       <div className="kh-wrap">
         <Heading>{s.heading}</Heading>
         {s.body ? <p className="kh-lead">{s.body}</p> : null}
@@ -456,7 +473,7 @@ export function SiteView({
   content: SiteContent;
   preview?: boolean;
 }) {
-  const sections = visibleSections(content);
+  const sections = visibleSections(content).filter((s) => SHOW_HOSTED_BY || s.type !== "partners");
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? null) : null;

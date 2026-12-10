@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { TRACKS, parseSettings, type CompetitionSettings, type Track } from "./schema";
+import { TRACKS, parseCompetitionDefinition, parseSettings, type CompetitionDefinition, type CompetitionSettings, type Track } from "./schema";
 import { TEMPLATE_KEY, TEMPLATE_YEAR, buildTemplate } from "./templates";
 
 /**
@@ -161,6 +161,55 @@ export async function applyAgreedDefaults(db: PrismaClient): Promise<{ updated: 
     updated.push(track);
   }
   return { updated };
+}
+
+/** Wording that offered Thai as a Round 1 language, and its English-only form. */
+const LANGUAGE_REWRITES: [RegExp, string][] = [
+  [/Your Round 1 work may be in English or Thai\./g, "Your Round 1 work must be in English."],
+  [/Your work may be in English or Thai\./g, "All work must be in English."],
+  [/Round 1 work may be in English or Thai\./g, "Round 1 work must be in English."],
+  [
+    /We understand that Round 1 may be in English or Thai,? (while|and) the (on-site )?final is conducted in English with the same/g,
+    "We understand that the whole competition, Round 1 and the final, is conducted in English only, with the same",
+  ],
+];
+
+/**
+ * The competition is English only. Pure: rewrites the old "English or Thai"
+ * wording and drops the Round 1 language question (its only purpose was to
+ * choose between the two). Earlier answers keep what they recorded.
+ */
+export function englishOnly(definition: CompetitionDefinition): { definition: CompetitionDefinition; changed: boolean } {
+  let json = JSON.stringify(definition);
+  const before = json;
+  for (const [pattern, replacement] of LANGUAGE_REWRITES) {
+    json = json.replace(pattern, (_m) => JSON.stringify(replacement).slice(1, -1));
+  }
+  const next = JSON.parse(json) as CompetitionDefinition;
+  let dropped = false;
+  for (const section of next.f.sections) {
+    const keep = section.questions.filter(
+      (q) => !(q.type === "radio" && (q.options ?? []).includes("Thai") && /language/i.test(q.label)),
+    );
+    if (keep.length !== section.questions.length) dropped = true;
+    section.questions = keep;
+  }
+  return { definition: next, changed: dropped || json !== before };
+}
+
+/** Applies `englishOnly` to every stored competition form. Idempotent. */
+export async function applyEnglishOnly(db: PrismaClient): Promise<number> {
+  const rows = await db.competitionWorkflow.findMany({ select: { id: true, definition: true } });
+  let updated = 0;
+  for (const row of rows) {
+    const parsed = parseCompetitionDefinition(row.definition);
+    if (!parsed) continue;
+    const result = englishOnly(parsed);
+    if (!result.changed) continue;
+    await db.competitionWorkflow.update({ where: { id: row.id }, data: { definition: result.definition } });
+    updated += 1;
+  }
+  return updated;
 }
 
 async function freeSlug(db: PrismaClient, base: string): Promise<string> {

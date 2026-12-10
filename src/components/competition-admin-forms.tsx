@@ -1,17 +1,16 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useState } from "react";
 import { Feedback, SubmitButton } from "@/components/form-bits";
 import {
   issueTeamLink,
   recordArchive,
   reopenSubmission,
   reviewTeam,
-  saveCompetitionDefinition,
   saveCompetitionSettings,
   type AdminState,
 } from "@/lib/actions/competition-admin";
-import type { CQuestion, CSection, CStage, CompetitionDefinition, CompetitionSettings, Track } from "@/lib/competition/schema";
+import type { CompetitionSettings, Track } from "@/lib/competition/schema";
 
 const initial: AdminState = {};
 
@@ -422,166 +421,6 @@ export function IssueLinkForm({ teamId }: { teamId: string }) {
       <SubmitButton className="hs-btn hs-btn-secondary" pendingLabel="Making…">
         Make a new team link
       </SubmitButton>
-    </form>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Editing the wording
-// ---------------------------------------------------------------------------
-
-type Path = (string | number)[];
-
-function setAt<T>(root: T, path: Path, value: unknown): T {
-  const copy = structuredClone(root) as unknown as Record<string | number, unknown>;
-  let node = copy as Record<string | number, unknown>;
-  for (let i = 0; i < path.length - 1; i += 1) node = node[path[i]] as Record<string | number, unknown>;
-  node[path[path.length - 1]] = value;
-  return copy as unknown as T;
-}
-
-/**
- * Rewording a competition form. Every label, help line, section intro and
- * receipt is a text box. Structure (ids, types, options, the member repeat,
- * stop rules) is shown but not editable here, and the server ignores it even
- * if a hand-made request sends it.
- */
-export function DefinitionEditor({ formId, definition }: { formId: string; definition: CompetitionDefinition }) {
-  const [state, action] = useActionState(saveCompetitionDefinition, initial);
-  const [draft, setDraft] = useState(definition);
-  const json = useMemo(() => JSON.stringify(draft), [draft]);
-  const update = (path: Path, value: unknown) => setDraft((d) => setAt(d, path, value));
-
-  const area = (path: Path, value: string, label: string, rows = 2) => (
-    <div>
-      <label className="hs-label">{label}</label>
-      <textarea value={value} rows={rows} onChange={(e) => update(path, e.target.value)} className="hs-input" />
-    </div>
-  );
-
-  const questionEditor = (q: CQuestion, path: Path) => (
-    <div key={q.id} className="space-y-2 rounded-xl border border-line p-3">
-      <p className="flex flex-wrap items-center gap-2 text-[11px] text-faint">
-        <span className="font-mono font-semibold text-brand-deep">{q.id}</span>
-        <span>{q.type.replace("_", " ")}</span>
-        {q.options ? <span>· {q.options.join(" / ")}</span> : null}
-        {q.showIf ? <span>· shown when {q.showIf.q} is {q.showIf.equals}</span> : null}
-        {q.stop ? <span>· “{q.stop.value}” stops the form</span> : null}
-        {q.locked ? <span>· structure locked</span> : null}
-      </p>
-      <textarea
-        aria-label={`Label for ${q.id}`}
-        value={q.label}
-        rows={2}
-        onChange={(e) => update([...path, "label"], e.target.value)}
-        className="hs-input"
-      />
-      <input
-        aria-label={`Help for ${q.id}`}
-        value={q.help ?? ""}
-        placeholder="Help text (optional)"
-        onChange={(e) => update([...path, "help"], e.target.value)}
-        className="hs-input"
-      />
-      <div className="flex flex-wrap gap-4 text-xs text-muted">
-        {!q.locked ? (
-          <label className="flex items-center gap-1.5">
-            <input
-              type="checkbox"
-              checked={q.required}
-              onChange={(e) => update([...path, "required"], e.target.checked)}
-              className="accent-pink-500"
-            />
-            Required
-          </label>
-        ) : null}
-        {q.type === "document" ? (
-          <label className="flex items-center gap-1.5">
-            <input
-              type="checkbox"
-              checked={q.enabled !== false}
-              onChange={(e) => update([...path, "enabled"], e.target.checked)}
-              className="accent-pink-500"
-            />
-            Ask for this document
-          </label>
-        ) : null}
-      </div>
-    </div>
-  );
-
-  const sectionEditor = (s: CSection, path: Path) => (
-    <details key={s.key} className="hs-disclosure" open={false}>
-      <summary>{s.title}</summary>
-      <div className="space-y-3 pt-3">
-        <input
-          aria-label="Section title"
-          value={s.title}
-          onChange={(e) => update([...path, "title"], e.target.value)}
-          className="hs-input font-semibold"
-        />
-        {area([...path, "intro"], s.intro ?? "", "Section intro")}
-        {s.questions.map((q, i) => questionEditor(q, [...path, "questions", i]))}
-        {s.memberQuestions?.length ? (
-          <p className="text-xs font-semibold text-brand-deep">Repeated once per member ({"{n}"} is the member number)</p>
-        ) : null}
-        {s.memberQuestions?.map((q, i) => questionEditor(q, [...path, "memberQuestions", i]))}
-        {s.after?.length ? <p className="text-xs font-semibold text-brand-deep">Once, after the members</p> : null}
-        {s.after?.map((q, i) => questionEditor(q, [...path, "after", i]))}
-      </div>
-    </details>
-  );
-
-  const stageEditor = (stage: CStage, key: "f" | "h") => (
-    <section className="space-y-3">
-      <h2 className="text-base font-bold text-ink">
-        Stage {stage.key}
-        {stage.key === "H" ? <span className="ml-2 text-xs font-normal text-faint">private draft until the owner opens it</span> : null}
-      </h2>
-      <input value={stage.title} onChange={(e) => update([key, "title"], e.target.value)} className="hs-input font-semibold" />
-      {area([key, "intro"], stage.intro, "Instructions (Markdown)", 10)}
-      {stage.sections.map((s, i) => sectionEditor(s, [key, "sections", i]))}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="hs-label">Button</label>
-          <input value={stage.submitLabel} onChange={(e) => update([key, "submitLabel"], e.target.value)} className="hs-input" />
-        </div>
-      </div>
-      {area([key, "receipt"], stage.receipt, "Receipt ({teamId}, {BangkokTimestamp}, {submissionReference})", 3)}
-    </section>
-  );
-
-  return (
-    <form action={action} className="space-y-8">
-      <input type="hidden" name="formId" value={formId} />
-      <input type="hidden" name="definition" value={json} />
-
-      <section className="space-y-3">
-        <h2 className="text-base font-bold text-ink">Registration</h2>
-        <input
-          aria-label="Form title"
-          value={draft.title}
-          onChange={(e) => update(["title"], e.target.value)}
-          className="hs-input text-lg font-bold"
-        />
-        {area(["intro"], draft.intro, "Introduction (Markdown)", 8)}
-        {draft.sections.map((s, i) => sectionEditor(s, ["sections", i]))}
-        <div>
-          <label className="hs-label">Button</label>
-          <input value={draft.registerLabel} onChange={(e) => update(["registerLabel"], e.target.value)} className="hs-input" />
-        </div>
-        {area(["receipt"], draft.receipt, "Receipt ({teamId})", 3)}
-      </section>
-
-      {stageEditor(draft.f, "f")}
-      {stageEditor(draft.h, "h")}
-
-      <div className="sticky bottom-3 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow">
-        <Feedback state={state} />
-        <SubmitButton className="hs-btn hs-btn-primary" pendingLabel="Saving…">
-          Save wording
-        </SubmitButton>
-      </div>
     </form>
   );
 }

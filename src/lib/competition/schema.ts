@@ -25,6 +25,10 @@ export const C_TYPES = [
   "short_text",
   "long_text",
   "radio",
+  /** Tick any number of options. Stored as one answer, options joined by "; ". */
+  "checkboxes",
+  /** Pick one option from a drop-down list. */
+  "dropdown",
   /** One required tick: "I confirm" / "I understand". */
   "confirm",
   "email",
@@ -328,6 +332,98 @@ export function memberCountFrom(sections: CSection[], read: (name: string) => st
   return 0;
 }
 
+/** How a checkboxes answer joins its ticked options. */
+export const CHECKBOX_SEPARATOR = "; ";
+
+// ---------------------------------------------------------------------------
+// The visual form builder
+// ---------------------------------------------------------------------------
+
+/** Question types an admin can pick in the builder, in menu order. */
+export const BUILDER_TYPES = [
+  "short_text",
+  "long_text",
+  "radio",
+  "checkboxes",
+  "dropdown",
+  "email",
+  "number",
+  "date",
+  "time",
+  "confirm",
+  "document",
+] as const satisfies readonly CType[];
+export type BuilderType = (typeof BUILDER_TYPES)[number];
+
+export const TYPE_LABEL: Record<CType, string> = {
+  short_text: "Short answer",
+  long_text: "Paragraph",
+  radio: "Multiple choice",
+  checkboxes: "Checkboxes",
+  dropdown: "Dropdown",
+  email: "Email",
+  number: "Number",
+  date: "Date",
+  time: "Time",
+  confirm: "Tick to confirm",
+  document: "File upload",
+  duration: "Video length (mm:ss)",
+  drive_folder: "Google Drive folder link",
+  proof: "Payment proof",
+  member_count: "Number of team members",
+  member_select: "Pick a team member",
+  display: "Shown to the team",
+};
+
+export function hasOptions(type: CType): boolean {
+  return type === "radio" || type === "checkboxes" || type === "dropdown";
+}
+
+export function isBuilderType(type: string): type is BuilderType {
+  return (BUILDER_TYPES as readonly string[]).includes(type);
+}
+
+/** Ids the rest of the portal reads by name (team name, member names, Round 1 fields). */
+function systemIds(track: Track): Set<string> {
+  const p = track === "internal" ? "I" : "E";
+  const keys = keyQuestionIds(track);
+  return new Set([
+    keys.teamName,
+    keys.memberCount,
+    `${p}-C{n}-01`,
+    `${p}-C{n}-05`,
+    `${p}-F03`,
+    `${p}-F05`,
+    `${p}-F06`,
+  ]);
+}
+
+/**
+ * Whether a question is part of how the form works, not just what it asks.
+ * Protected questions can be reworded, but not deleted or turned into another
+ * type: the team ID, member repeat, eligibility stops and conditions rely on them.
+ */
+export function isProtectedQuestion(q: CQuestion, definition: CompetitionDefinition): boolean {
+  if (q.locked || q.stop || q.showIf || q.expect || !isBuilderType(q.type)) return true;
+  if (systemIds(definition.track).has(q.id)) return true;
+  const all = [...definition.sections, ...definition.f.sections, ...definition.h.sections].flatMap((s) => [
+    ...s.questions,
+    ...(s.memberQuestions ?? []),
+    ...(s.after ?? []),
+  ]);
+  return all.some((other) => other.showIf?.q === q.id);
+}
+
+/** A fresh, never-reused question id for the builder, e.g. "E-B-q7k2m9". */
+export function newQuestionId(track: Track, sectionKey: string, member: boolean): string {
+  const p = track === "internal" ? "I" : "E";
+  const tail = Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+  return member ? `${p}-${sectionKey}{n}-q${tail}` : `${p}-${sectionKey}-q${tail}`;
+}
+
+/** The shape newQuestionId makes. The server only accepts new ids that match it. */
+export const NEW_ID_PATTERN = /^[IE]-[A-Z]{1,4}(\{n\})?-q[a-z0-9]{6}$/;
+
 export function fieldName(id: string): string {
   return `c_${id}`;
 }
@@ -555,6 +651,17 @@ export function validateQuestions(
           if (q.stop && value === q.stop.value) return fail(q.stop.message);
           break;
         }
+        case "dropdown": {
+          if (!(q.options ?? []).includes(value)) return fail(`"${q.label}" got an answer that is not one of its options.`);
+          break;
+        }
+        case "checkboxes": {
+          const picked = value.split(CHECKBOX_SEPARATOR);
+          if (picked.some((v) => !(q.options ?? []).includes(v))) {
+            return fail(`"${q.label}" got an answer that is not one of its options.`);
+          }
+          break;
+        }
         case "member_select": {
           const names = options.memberNames ?? [];
           if (!names.includes(value)) return fail(`"${q.label}" has to be one of your registered members.`);
@@ -638,7 +745,7 @@ export function checkCompetitionDefinition(definition: CompetitionDefinition): s
   for (const q of all) {
     if (ids.has(q.id)) return `Two questions share the id ${q.id}.`;
     ids.add(q.id);
-    if (q.type === "radio" && (q.options ?? []).length === 0) return `"${q.label}" needs options.`;
+    if (hasOptions(q.type) && (q.options ?? []).length === 0) return `"${q.label}" needs at least one option.`;
     if (q.stop && !(q.options ?? []).includes(q.stop.value)) return `"${q.label}" lost the answer that stops the form.`;
   }
   const counts = definition.sections.flatMap((s) => s.questions).filter((q) => q.type === "member_count");

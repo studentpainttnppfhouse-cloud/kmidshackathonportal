@@ -91,7 +91,7 @@ const F_INTRO = `Prepare **one Google Drive folder** containing all three requir
 2. Your pitch deck as one PDF containing 6-10 slides.
 3. Your Impact Brief as a one-page PDF explaining the problem, who it affects, your solution and the intended impact.
 
-Your Round 1 work may be in English or Thai. A physical prototype is not required.
+Your Round 1 work must be in English. A physical prototype is not required.
 
 **Folder name:** \`{TeamID}_{TeamName}_Round1_2027\`
 
@@ -127,13 +127,6 @@ function stageF(p: "I" | "E"): CStage {
           { id: `${p}-F01`, type: "display", display: "team_code", label: "Team ID", required: false, locked: true },
           { id: `${p}-F02`, type: "display", display: "team_name", label: "Team name", required: false, locked: true },
           { id: `${p}-F03`, type: "short_text", label: "What is your project title?", required: true },
-          {
-            id: `${p}-F04`,
-            type: "radio",
-            label: "What language is your Round 1 work in?",
-            required: true,
-            options: ["English", "Thai"],
-          },
           {
             id: `${p}-F05`,
             type: "drive_folder",
@@ -306,7 +299,7 @@ function stageH(track: Track): CStage {
 
 const INTERNAL_INTRO = `Welcome to KMIDS Hackathon 2027: MedTech & Digital Health. This registration is for teams made entirely of KMIDS students. You may enter with 1-4 members, and entry is free. Any number of KMIDS teams may join the online qualifier. The top 3 KMIDS teams will advance to the final at KMIDS on 20-21 March 2027.
 
-Round 1 requires a video pitch of no more than 4 minutes, a 6-10 slide PDF pitch deck, and a one-page PDF Impact Brief. Your work may be in English or Thai. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
+Round 1 requires a video pitch of no more than 4 minutes, a 6-10 slide PDF pitch deck, and a one-page PDF Impact Brief. All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
 Read the published prompt, Rules & Information, rubric and privacy notice before registering. The published deadline and time appear above this form. Registration does not guarantee a finalist place.`;
 
@@ -413,7 +406,7 @@ function internalSections(): CSection[] {
         ),
         confirm(
           "I-D05",
-          "We understand that Round 1 may be in English or Thai, while the on-site final is conducted in English with the same registered members and no substitutions.",
+          "We understand that the whole competition, Round 1 and the on-site final, is conducted in English only, with the same registered members and no substitutions.",
           "I understand",
         ),
         confirm(
@@ -440,7 +433,7 @@ const EXTERNAL_INTRO = `Welcome to KMIDS Hackathon 2027: MedTech & Digital Healt
 
 The Round 1 registration fee is 599 THB per team. The top 20 external teams advance to the final at KMIDS on 20-21 March 2027. Paying the fee does not guarantee a finalist place.
 
-After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work may be in English or Thai. Read the published prompt, rules, rubric, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
+After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work must be in English. Read the published prompt, rules, rubric, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
 
 function externalSections(): CSection[] {
   return [
@@ -616,7 +609,7 @@ function externalSections(): CSection[] {
         ),
         confirm(
           "E-D05",
-          "We understand that Round 1 may be in English or Thai and the final is conducted in English with the same registered members and no substitutions.",
+          "We understand that the whole competition, Round 1 and the final, is conducted in English only, with the same registered members and no substitutions.",
           "I understand",
         ),
         confirm(
