@@ -197,13 +197,13 @@ Judges’ decisions are final and non-appealable.
 
 2.1.5. More information about Excellence/Innovation Awards can be found below:
 
-**First Place Excellence Award · 7,000 THB** — Highest score based on the grading rubric
+**First Place Excellence Award · Prize to be announced** — Highest score based on the grading rubric
 
-**Second Place Excellence Award · 3,500 THB** — Second-highest score based on the grading rubric
+**Second Place Excellence Award · Prize to be announced** — Second-highest score based on the grading rubric
 
-**Third Place Excellence Award · 2,000 THB** — Third-highest score based on the grading rubric
+**Third Place Excellence Award · Prize to be announced** — Third-highest score based on the grading rubric
 
-**Start-Up Innovation Award · 1,000 THB** — Project deemed most viable for real-world commercial applications
+**Start-Up Innovation Award · Prize to be announced** — Project deemed most viable for real-world commercial applications
 
 ## 3. Team Definitions
 

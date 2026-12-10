@@ -369,10 +369,10 @@ export const DEFAULT_CONTENT: SiteContent = {
       intro:
         "The top five teams earn Gold, the next eight Silver and the remaining ten Bronze. The three highest-scoring Gold teams earn Excellence Awards. Non-finalists with complete entries receive participation e-certificates.",
       items: [
-        { title: "1st place", value: "7,000 THB", body: "Excellence Award", image: none() },
-        { title: "2nd place", value: "3,500 THB", body: "Excellence Award", image: none() },
-        { title: "3rd place", value: "2,000 THB", body: "Excellence Award", image: none() },
-        { title: "Start-Up Innovation Award", value: "1,000 THB", body: "Most commercially viable project across all tiers.", image: none() },
+        { title: "1st place", value: "TBA", body: "Excellence Award", image: none() },
+        { title: "2nd place", value: "TBA", body: "Excellence Award", image: none() },
+        { title: "3rd place", value: "TBA", body: "Excellence Award", image: none() },
+        { title: "Start-Up Innovation Award", value: "TBA", body: "Most commercially viable project across all tiers.", image: none() },
       ],
     },
     {
@@ -503,7 +503,12 @@ export const DEFAULT_CONTENT: SiteContent = {
 /** Validates stored JSON. Anything that does not fit becomes the first draft. */
 export function parseContent(raw: unknown): SiteContent {
   const result = contentSchema.safeParse(raw);
-  return result.success ? result.data : structuredClone(DEFAULT_CONTENT);
+  const content = result.success ? result.data : structuredClone(DEFAULT_CONTENT);
+  // Also cover saved drafts and live copies before their database upgrade runs.
+  for (const section of content.sections) {
+    if (section.type === "prizes") for (const item of section.items) item.value = "TBA";
+  }
+  return content;
 }
 
 /** Same check, but keeps the reason so the editor can show it. */

@@ -291,7 +291,7 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
 }
 
 /** Shown under the podium when the published content has no fourth item yet. */
-const DEFAULT_AWARD = { title: "Start-Up Innovation Award", value: "1,000 THB", body: "Most commercially viable project across all tiers." };
+const DEFAULT_AWARD = { title: "Start-Up Innovation Award", value: "TBA", body: "Most commercially viable project across all tiers." };
 
 function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   // The first three items are 1st, 2nd and 3rd. The next one is the Start-Up award.

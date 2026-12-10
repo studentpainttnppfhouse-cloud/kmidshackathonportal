@@ -12,7 +12,7 @@ test("both tracks show readable rules and require review of the privacy draft", 
     assert.match(html, /href="https:\/\/forms.gle\/JJTrhBLV74cLZ9Y99"/);
     assert.match(html, /Online judging rubric/);
     assert.match(html, /On-site judging rubric/);
-    assert.match(html, /7,000 THB/);
+    assert.equal(html.match(/Prize to be announced/g)?.length, 4);
     assert.match(s.privacyContent, /support@kmidshackportal.com/);
     const issues = unresolvedSettings(track, s, { opensAt: null, closesAt: null });
     assert.ok(issues.some(i => i.key === "privacy" && i.blocksPublish));
@@ -31,6 +31,15 @@ test("the upgrade preserves custom copy and never mixes payment destinations", (
   const upgraded = updateWording({ title: "School event", size: "1 to 4", type: "member_count", options: ["1", "2", "3", "4"] });
   assert.deepEqual(upgraded, { title: "School event", size: "2 to 4", type: "member_count", options: ["2", "3", "4"] });
   assert.deepEqual(updateWording(upgraded), upgraded);
+});
+
+test("existing form rules and saved podium entries hide all prize amounts but preserve the fee", () => {
+  const rulesContent = "599 THB per team. Awards · 7,000 THB, 3,500 THB, 2,000 THB, 1,000 THB. Total 13,500 THB.";
+  const settings = withV2Settings("external", { v2Applied: true, rulesContent });
+  assert.equal(settings.rulesContent.match(/Prize to be announced/g)?.length, 5);
+  assert.match(settings.rulesContent, /599 THB per team/);
+  const saved = { type: "prizes", items: [{ value: "7,000 THB" }, { value: "XXXX" }] };
+  assert.deepEqual(updateWording(saved), { type: "prizes", items: [{ value: "TBA" }, { value: "TBA" }] });
 });
 
 test("V2 scores use percentages and break ties by novelty then business", () => {

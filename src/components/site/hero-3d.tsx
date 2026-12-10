@@ -18,7 +18,7 @@ const SCREEN_FACTS = [
   "Final on-site at KMIDS",
   "Event: 21 to 22 March 2027",
   "Registration: 11 December 2026 to 14 February 2027",
-  "Total prize: 13,500 THB",
+  "Total prize: To be announced",
 ];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));

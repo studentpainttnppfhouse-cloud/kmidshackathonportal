@@ -1,12 +1,12 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { SITE_SLUG, validateContent } from "../site/content";
 import { parseCompetitionDefinition, settingsSchema, type Track } from "./schema";
+import { hidePrizeAmounts } from "./prizes";
 import { RULES_V2 } from "./rules-v2";
 import { PRIVACY_DRAFT } from "./privacy-draft";
 import wording from "./v2-wording.json";
 
 const replacements = new Map(Object.entries(wording));
-const amounts = ["7,000 THB", "3,500 THB", "2,000 THB", "1,000 THB"];
 
 // Only replace text matching a previous default. Retain custom fields, images,
 // ordering, links and organizer copy in both the editor and published version.
@@ -16,8 +16,8 @@ export function updateWording(raw: unknown): unknown {
     if (value?.type === "member_count") value.options = ["2", "3", "4"];
     if (value?.type === "document" && value.id === "I-C{n}-06") value.enabled = true;
     if (value?.type === "prizes" && Array.isArray(value.items)) {
-      value.items.forEach((item: { value: string }, i: number) => {
-        if (item.value === "XXXX" && amounts[i]) item.value = amounts[i];
+      value.items.forEach((item: { value: string }) => {
+        item.value = "TBA";
       });
     }
     return value;
@@ -26,6 +26,7 @@ export function updateWording(raw: unknown): unknown {
 
 export function withV2Settings(track: Track, raw: unknown) {
   const s = settingsSchema.parse(raw);
+  s.rulesContent = hidePrizeAmounts(s.rulesContent);
   if (s.v2Applied) return s;
   if (!s.rulesContent) s.rulesContent = RULES_V2;
   if (!s.rubricUrl) s.rubricUrl = "https://kmidshackportal.com/rules#rubric";
@@ -49,7 +50,17 @@ export async function upgradeV2(db: PrismaClient) {
   const rows = await db.competitionWorkflow.findMany({ where: { year: 2027, templateKey: "round1-2027" } });
   for (const row of rows) {
     const current = settingsSchema.safeParse(row.settings);
-    if (!current.success || current.data.v2Applied) continue;
+    if (!current.success) continue;
+    if (current.data.v2Applied) {
+      const rulesContent = hidePrizeAmounts(current.data.rulesContent);
+      if (rulesContent !== current.data.rulesContent) {
+        await db.competitionWorkflow.updateMany({
+          where: { id: row.id, updatedAt: row.updatedAt },
+          data: { settings: { ...(row.settings as Prisma.JsonObject), rulesContent } },
+        });
+      }
+      continue;
+    }
     const definition = parseCompetitionDefinition(updateWording(row.definition));
     if (!definition) continue;
     const settings = withV2Settings(definition.track, row.settings);

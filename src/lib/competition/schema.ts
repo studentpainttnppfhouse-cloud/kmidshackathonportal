@@ -1,3 +1,4 @@
+import { hidePrizeAmounts } from "./prizes";
 import { z } from "zod";
 import { extensionOf, formatBytes } from "@/lib/attachments";
 
@@ -216,7 +217,8 @@ export type CompetitionSettings = z.infer<typeof settingsSchema>;
 
 export function parseSettings(raw: unknown): CompetitionSettings {
   const parsed = settingsSchema.safeParse(raw ?? {});
-  return parsed.success ? parsed.data : settingsSchema.parse({});
+  if (!parsed.success) return settingsSchema.parse({});
+  return { ...parsed.data, rulesContent: hidePrizeAmounts(parsed.data.rulesContent) };
 }
 
 /** The entry cap as a positive whole number, or null when there is none. */
