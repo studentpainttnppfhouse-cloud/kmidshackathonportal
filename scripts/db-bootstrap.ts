@@ -34,7 +34,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { resolveDatabaseUrl } from "../src/lib/database-url";
-import { applyAgreedDefaults, installCompetitionTemplates } from "../src/lib/competition/install";
+import { applyAgreedDefaults, applyEnglishOnly, installCompetitionTemplates } from "../src/lib/competition/install";
 
 const STRICT = process.argv.includes("--strict");
 const databaseUrl = resolveDatabaseUrl();
@@ -338,6 +338,8 @@ async function main(): Promise<boolean> {
       if (defaults.updated.length > 0) {
         say(`applied the agreed defaults to: ${defaults.updated.join(", ")}.`);
       }
+      const english = await applyEnglishOnly(db);
+      if (english > 0) say(`made ${english} competition form(s) English only.`);
     } catch (error) {
       complain(`could not install the competition form drafts: ${error instanceof Error ? error.message : String(error)}`);
     }

@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "KMIDS Hackathon 2027 is the **third hackathon** at King Mongkut's Institute of Technology Ladkrabang International Demonstration School (KMIDS). The theme is **MedTech & Digital Health**. It is hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. Round 2 is a two-day on-site final: **23 finalist teams**, made up of the **top 20 external teams** and the **top 3 KMIDS teams**.\n\nThe final is on **Saturday 20 and Sunday 21 March 2027**, 8:00 to 17:00 both days, at the **KMIDS Building, 7th floor** (Auditorium and Gymnasium).\n\nIdeas must be the team's own. **Using AI to generate or help generate ideas is prohibited** and leads to disqualification.",
+        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The top **20 external** and top **3 KMIDS** teams meet at the on-site final on **20 to 21 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. **Using AI to generate ideas is prohibited.**",
       image: none(),
     },
     {
@@ -354,12 +354,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       heading: "Timeline",
       intro: "",
       items: [
-        { date: "11 December 2026", title: "Registration opens", body: "" },
-        { date: "14 February 2027", title: "Round 1 closes", body: "" },
-        { date: "17 to 28 February 2027", title: "Round 1 judging", body: "" },
-        { date: "8 March 2027", title: "Finalists announced", body: "" },
-        { date: "17 March 2027", title: "Team confirmation", body: "" },
-        { date: "20 to 21 March 2027", title: "On-site final", body: "" },
+        { date: "11 December 2026", title: "Registration opens", body: "Register a team of 1 to 4 students online." },
+        { date: "14 February 2027", title: "Round 1 closes", body: "Submit your video pitch, pitch deck and Impact Brief, in English, by 23:59." },
+        { date: "17 to 28 February 2027", title: "Round 1 judging", body: "Judges score every entry against the published criteria." },
+        { date: "8 March 2027", title: "Finalists announced", body: "The top 20 external teams and the top 3 KMIDS teams go through." },
+        { date: "17 March 2027", title: "Team confirmation", body: "Finalists confirm their full team will attend." },
+        { date: "20 to 21 March 2027", title: "On-site final", body: "Two days at KMIDS: a new prompt on Saturday, pitches on Sunday." },
       ],
     },
     {
@@ -387,7 +387,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           title: "Round 1, online",
-          body: "Round 1 closes on 14 February 2027. Send a video pitch of up to 4 minutes (unlisted YouTube or Google Drive link), a pitch deck of 6 to 10 slides as one PDF, and a one-page Impact Brief PDF (problem, who it affects, solution, intended impact). Use English or Thai. No prototype is required.",
+          body: "Round 1 closes on 14 February 2027. Send a video pitch of up to 4 minutes (unlisted YouTube or Google Drive link), a pitch deck of 6 to 10 slides as one PDF, and a one-page Impact Brief PDF (problem, who it affects, solution, intended impact). All work is in English. No prototype is required.",
         },
         {
           title: "Finalists are chosen",
@@ -449,7 +449,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           question: "Which language do we use?",
-          answer: "Round 1 can be in English or Thai. The on-site final is in English.",
+          answer: "English only. Round 1 and the on-site final are both in English.",
         },
         {
           question: "What do teams receive?",

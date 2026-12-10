@@ -156,12 +156,15 @@
 }
 .cp-shell .cp-card > h1:first-child,
 .cp-shell .cp-card h1 {
-  font-family: var(--f-title);
-  font-weight: 600;
-  font-size: clamp(48px, 10vw, 72px);
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  /* The event name above the card carries the display face. The form's own
+     heading is set in the reading face so a long title stays easy to read. */
+  font-family: var(--f-sans);
+  font-weight: 700;
+  font-size: clamp(26px, 4.6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
   color: var(--hs-ink);
 }
 .cp-shell .hs-eyebrow {
@@ -275,7 +278,7 @@
 /* The card carries its own h1 on registration pages; on auth pages the title
    sits above the card, so any h1 inside is a section title and stays modest. */
 .cp-shell.cp-auth .cp-card h1 {
-  font-size: clamp(36px, 8vw, 48px);
+  font-size: clamp(24px, 5vw, 32px);
 }
 /* Secondary buttons on the cream card: navy outline. */
 .cp-shell .hs-btn-secondary {

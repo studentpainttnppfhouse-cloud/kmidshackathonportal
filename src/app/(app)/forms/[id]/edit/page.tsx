@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui";
 import { parseDefinition } from "@/lib/forms-schema";
 import { loadWorkflow } from "@/lib/competition/server";
 import { canCompetition } from "@/lib/policy";
-import { DefinitionEditor } from "@/components/competition-admin-forms";
+import { CompetitionFormBuilder } from "@/components/competition-form-builder";
 import { guardPage } from "@/lib/page-guard";
 
 export const metadata: Metadata = { title: "Edit form" };
@@ -27,7 +27,7 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
       <div className="hs-enter space-y-5">
         <PageHeader
           eyebrow="Competition form"
-          title="Edit wording"
+          title="Edit form"
           action={
             <Link href={`/forms/${id}`} className="hs-btn hs-btn-ghost">
               Back
@@ -35,10 +35,11 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
           }
         />
         <p className="text-sm text-muted">
-          Change any question text, help line, intro or receipt. Question IDs, answer options, the member repeat and
-          the eligibility stops are fixed, so answers stay comparable across versions.
+          Click a question to edit it. Add, reorder, retype or delete questions and see the result on the right. Core
+          questions (team name, members, eligibility) can be reworded but stay in place so the form keeps working.
+          Earlier answers keep the version they were given under.
         </p>
-        <DefinitionEditor formId={competition.form.id} definition={competition.definition} />
+        <CompetitionFormBuilder formId={competition.form.id} definition={competition.definition} />
       </div>
     );
   }

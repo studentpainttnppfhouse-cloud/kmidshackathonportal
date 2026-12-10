@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import {
+  CHECKBOX_SEPARATOR,
   expandSection,
   fieldName,
   isVisible,
@@ -499,7 +500,7 @@ function Help({ q }: { q: Concrete }) {
   return q.help ? <p className="mt-1 text-xs text-faint">{q.help}</p> : null;
 }
 
-function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; team: TeamSummary | null }) {
+export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; team: TeamSummary | null }) {
   const name = fieldName(q.id);
   const id = `f-${q.id}`;
 
@@ -545,6 +546,23 @@ function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; team: Tea
         </fieldset>
       );
     }
+    case "dropdown":
+      return (
+        <div>
+          <Label q={q} htmlFor={id} />
+          <Help q={q} />
+          <select id={id} name={name} className="hs-input mt-2.5" defaultValue="">
+            <option value="">Choose…</option>
+            {(q.options ?? []).map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+    case "checkboxes":
+      return <CheckboxesField q={q} name={name} />;
     case "member_select":
       return (
         <div>
@@ -627,6 +645,47 @@ function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; team: Tea
       );
     }
   }
+}
+
+/**
+ * Tick any number. The ticks themselves are not form fields: one hidden input
+ * carries the answer, joined the same way the server reads it.
+ */
+function CheckboxesField({ q, name }: { q: Concrete; name: string }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const hidden = useRef<HTMLInputElement>(null);
+  const options = q.options ?? [];
+  // Written straight away so the form's own change handler reads the new answer.
+  const toggle = (option: string, on: boolean) => {
+    const next = on ? [...picked, option] : picked.filter((o) => o !== option);
+    if (hidden.current) hidden.current.value = options.filter((o) => next.includes(o)).join(CHECKBOX_SEPARATOR);
+    setPicked(next);
+  };
+  return (
+    <fieldset>
+      <legend>
+        <Label q={q} />
+      </legend>
+      <Help q={q} />
+      <input ref={hidden} type="hidden" name={name} defaultValue="" />
+      <div className="mt-2.5 space-y-1.5">
+        {options.map((option) => (
+          <label
+            key={option}
+            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-tint/60"
+          >
+            <input
+              type="checkbox"
+              checked={picked.includes(option)}
+              onChange={(e) => toggle(option, e.target.checked)}
+              className="accent-pink-500"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 function ProofField({ q, id, name, maxBytes }: { q: Concrete; id: string; name: string; maxBytes: number }) {

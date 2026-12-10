@@ -16,6 +16,10 @@ import { installCompetitionTemplates } from "@/lib/competition/install";
 import { buildTemplate } from "@/lib/competition/templates";
 import {
   checkCompetitionDefinition,
+  hasOptions,
+  isBuilderType,
+  isProtectedQuestion,
+  NEW_ID_PATTERN,
   parseCompetitionDefinition,
   parseSettings,
   settingsSchema,
@@ -315,7 +319,7 @@ export async function saveCompetitionDefinition(_prev: AdminState, formData: For
   const incoming = parseCompetitionDefinition(edited);
   if (!incoming) return { error: "Something in those edits is too long or empty. Check the highlighted fields." };
 
-  const merged = mergeWording(loaded.definition, incoming);
+  const merged = mergeEdits(loaded.definition, incoming);
   const problem = checkCompetitionDefinition(merged);
   if (problem) return { error: problem };
   const valid = parseCompetitionDefinition(merged);
@@ -331,14 +335,16 @@ export async function saveCompetitionDefinition(_prev: AdminState, formData: For
   await audit(viewer.id, "competition.definition.saved", {
     type: "form",
     id: formId,
-    detail: `Edited the wording of "${valid.title}"`,
+    detail: `Edited the questions of "${valid.title}"`,
   });
   refresh(formId);
   return { ok: "Saved. New answers use this version; earlier answers keep the version they were given under." };
 }
 
-function mergeQuestion(stored: CQuestion, incoming: CQuestion | undefined): CQuestion {
-  if (!incoming) return stored;
+type ListKey = "questions" | "memberQuestions" | "after";
+
+/** A protected question: only its wording, required flag and document switch change. */
+function mergeProtected(stored: CQuestion, incoming: CQuestion): CQuestion {
   return {
     ...stored,
     label: incoming.label,
@@ -349,22 +355,88 @@ function mergeQuestion(stored: CQuestion, incoming: CQuestion | undefined): CQue
   };
 }
 
-function mergeSection(stored: CSection, incoming: CSection | undefined): CSection {
-  const byId = (list: CQuestion[] | undefined) => new Map((list ?? []).map((q) => [q.id, q]));
-  const q = byId(incoming?.questions);
-  const m = byId(incoming?.memberQuestions);
-  const a = byId(incoming?.after);
+/** An ordinary question, as the builder left it. Only builder fields are taken. */
+function cleanQuestion(id: string, incoming: CQuestion, base?: CQuestion): CQuestion | null {
+  if (!isBuilderType(incoming.type)) return null;
+  const out: CQuestion = {
+    ...(base ?? {}),
+    id,
+    type: incoming.type,
+    label: incoming.label,
+    help: incoming.help || undefined,
+    required: incoming.required,
+  };
+  if (hasOptions(incoming.type)) {
+    const options = Array.from(new Set((incoming.options ?? []).map((o) => o.trim()).filter(Boolean))).slice(0, 12);
+    out.options = options;
+  } else {
+    delete out.options;
+  }
+  if (incoming.type === "confirm") out.confirmLabel = incoming.confirmLabel || "I confirm";
+  else delete out.confirmLabel;
+  if (incoming.type === "document") out.enabled = incoming.enabled !== false;
+  else delete out.enabled;
+  if (out.type !== base?.type) delete out.expect;
+  return out;
+}
+
+/**
+ * One question list, rebuilt in the builder's order. Ordinary questions can be
+ * added, retyped, reordered and deleted. Protected ones keep their structure
+ * and are put back if a request leaves them out.
+ */
+function mergeList(
+  stored: CQuestion[] | undefined,
+  incoming: CQuestion[] | undefined,
+  ctx: { definition: CompetitionDefinition; takenIds: Set<string>; member: boolean },
+): CQuestion[] | undefined {
+  if (!stored && !incoming?.length) return stored;
+  const byId = new Map((stored ?? []).map((q) => [q.id, q]));
+  const out: CQuestion[] = [];
+  const used = new Set<string>();
+  for (const q of incoming ?? []) {
+    if (used.has(q.id)) continue;
+    const old = byId.get(q.id);
+    if (old) {
+      used.add(q.id);
+      if (isProtectedQuestion(old, ctx.definition)) out.push(mergeProtected(old, q));
+      else {
+        const clean = cleanQuestion(old.id, q, old);
+        if (clean) out.push(clean);
+      }
+      continue;
+    }
+    // A new question: the id must be builder-made, unused anywhere, and fit the list.
+    if (!NEW_ID_PATTERN.test(q.id) || ctx.takenIds.has(q.id)) continue;
+    if (q.id.includes("{n}") !== ctx.member) continue;
+    const clean = cleanQuestion(q.id, q);
+    if (clean) {
+      ctx.takenIds.add(q.id);
+      used.add(q.id);
+      out.push(clean);
+    }
+  }
+  (stored ?? []).forEach((q, index) => {
+    if (used.has(q.id) || !isProtectedQuestion(q, ctx.definition)) return;
+    out.splice(Math.min(index, out.length), 0, q);
+  });
+  return out;
+}
+
+function mergeSection(stored: CSection, incoming: CSection | undefined, ctx: { definition: CompetitionDefinition; takenIds: Set<string> }): CSection {
+  const list = (key: ListKey) =>
+    mergeList(stored[key], incoming ? incoming[key] : stored[key], { ...ctx, member: key === "memberQuestions" });
   return {
     ...stored,
     title: incoming?.title ?? stored.title,
-    intro: incoming?.intro || undefined,
-    questions: stored.questions.map((x) => mergeQuestion(x, q.get(x.id))),
-    memberQuestions: stored.memberQuestions?.map((x) => mergeQuestion(x, m.get(x.id))),
-    after: stored.after?.map((x) => mergeQuestion(x, a.get(x.id))),
+    intro: incoming ? incoming.intro || undefined : stored.intro,
+    questions: list("questions") ?? [],
+    memberQuestions: list("memberQuestions"),
+    after: list("after"),
   };
 }
 
-function mergeStage(stored: CStage, incoming: CStage): CStage {
+function mergeStage(stored: CStage, incoming: CStage, ctx: { definition: CompetitionDefinition; takenIds: Set<string> }): CStage {
   const sections = new Map(incoming.sections.map((s) => [s.key, s]));
   return {
     ...stored,
@@ -372,11 +444,21 @@ function mergeStage(stored: CStage, incoming: CStage): CStage {
     intro: incoming.intro,
     submitLabel: incoming.submitLabel,
     receipt: incoming.receipt,
-    sections: stored.sections.map((s) => mergeSection(s, sections.get(s.key))),
+    sections: stored.sections.map((s) => mergeSection(s, sections.get(s.key), ctx)),
   };
 }
 
-function mergeWording(stored: CompetitionDefinition, incoming: CompetitionDefinition): CompetitionDefinition {
+/** Every id the stored form has ever used, so a new question never takes one. */
+function allIds(definition: CompetitionDefinition): Set<string> {
+  return new Set(
+    [...definition.sections, ...definition.f.sections, ...definition.h.sections].flatMap((s) =>
+      [...s.questions, ...(s.memberQuestions ?? []), ...(s.after ?? [])].map((q) => q.id),
+    ),
+  );
+}
+
+function mergeEdits(stored: CompetitionDefinition, incoming: CompetitionDefinition): CompetitionDefinition {
+  const ctx = { definition: stored, takenIds: allIds(stored) };
   const sections = new Map(incoming.sections.map((s) => [s.key, s]));
   return {
     ...stored,
@@ -384,9 +466,9 @@ function mergeWording(stored: CompetitionDefinition, incoming: CompetitionDefini
     intro: incoming.intro,
     registerLabel: incoming.registerLabel,
     receipt: incoming.receipt,
-    sections: stored.sections.map((s) => mergeSection(s, sections.get(s.key))),
-    f: mergeStage(stored.f, incoming.f),
-    h: mergeStage(stored.h, incoming.h),
+    sections: stored.sections.map((s) => mergeSection(s, sections.get(s.key), ctx)),
+    f: mergeStage(stored.f, incoming.f, ctx),
+    h: mergeStage(stored.h, incoming.h, ctx),
   };
 }
 

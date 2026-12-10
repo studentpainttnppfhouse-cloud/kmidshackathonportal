@@ -10,6 +10,7 @@ import { buildTemplate } from "../src/lib/competition/templates";
 import {
   AGREED_CLOSES_AT,
   AGREED_OPENS_AT,
+  englishOnly,
   mergeAgreedDefaults,
 } from "../src/lib/competition/install";
 import {
@@ -474,4 +475,46 @@ test("CSV for Round 1 has the stage's questions and no registration uploads", ()
   assert.ok(csv.includes("2027-02-14 23:00:00 +07:00"));
   assert.ok(csv.includes("drive.google.com/drive/folders"));
   assert.ok(!csv.includes("E-C1-06"));
+});
+
+test("checkboxes and dropdown answers must be among their options", () => {
+  const sections = [
+    {
+      key: "Z",
+      title: "Extra",
+      questions: [
+        { id: "E-Z-qaaaaaa", type: "checkboxes" as const, label: "Topics", required: true, options: ["A", "B", "C"] },
+        { id: "E-Z-qbbbbbb", type: "dropdown" as const, label: "Pick", required: false, options: ["X", "Y"] },
+      ],
+    },
+  ];
+  const run = (topics: string, pick = "") => {
+    const fd = new FormData();
+    fd.set("c_E-Z-qaaaaaa", topics);
+    fd.set("c_E-Z-qbbbbbb", pick);
+    return validateQuestions(sections, fd, { members: 1, maxBytes: MB });
+  };
+  const good = run("A; C", "Y");
+  assert.equal(good.ok, true);
+  if (good.ok) assert.equal(good.answers["E-Z-qaaaaaa"], "A; C");
+  assert.equal(run("A; D").ok, false);
+  assert.equal(run("A", "Z").ok, false);
+  assert.equal(run("").ok, false);
+});
+
+test("englishOnly drops the Round 1 language question and the Thai wording", () => {
+  const before = buildTemplate("external");
+  before.f.sections[0].questions.splice(2, 0, {
+    id: "E-F04",
+    type: "radio",
+    label: "What language is your Round 1 work in?",
+    required: true,
+    options: ["English", "Thai"],
+  });
+  before.f.intro = before.f.intro.replace("must be in English", "may be in English or Thai");
+  const { definition, changed } = englishOnly(before);
+  assert.equal(changed, true);
+  assert.ok(!JSON.stringify(definition).includes("English or Thai"));
+  assert.ok(!definition.f.sections[0].questions.some((q) => q.id === "E-F04"));
+  assert.equal(englishOnly(definition).changed, false);
 });
