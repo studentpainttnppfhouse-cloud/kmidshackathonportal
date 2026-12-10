@@ -7,7 +7,7 @@ import { isPublicForm, parseDefinition } from "@/lib/forms-schema";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { FormFill } from "@/components/form-fill";
 import { formatDateLong } from "@/lib/dates";
-import { availability, bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
+import { availability, bangkokTimestamp, loadPublicWorkflow } from "@/lib/competition/server";
 import { capacityOf } from "@/lib/competition/schema";
 import { registerCompetitionTeam } from "@/lib/actions/competition-public";
 import { CompetitionForm } from "@/components/competition-form";
@@ -26,7 +26,7 @@ export default async function PublicFormPage({ params }: { params: Promise<{ id:
   const { id } = await params;
 
   // Competition registration forms have their own page and their own rules.
-  const competition = await loadWorkflow(id);
+  const competition = await loadPublicWorkflow(id);
   if (competition) return <CompetitionRegistrationPage loaded={competition} />;
 
   const viewer = await getViewer();
@@ -88,7 +88,7 @@ export default async function PublicFormPage({ params }: { params: Promise<{ id:
 async function CompetitionRegistrationPage({
   loaded,
 }: {
-  loaded: NonNullable<Awaited<ReturnType<typeof loadWorkflow>>>;
+  loaded: NonNullable<Awaited<ReturnType<typeof loadPublicWorkflow>>>;
 }) {
   const { form, workflow, definition, settings } = loaded;
   const state = availability(workflow);

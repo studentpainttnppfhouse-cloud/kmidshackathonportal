@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { loadWorkflow } from "@/lib/competition/server";
+import { loadPublicWorkflow } from "@/lib/competition/server";
 import { PublicShell } from "@/components/competition-public";
 import { RecoverForm } from "@/components/competition-recover";
 
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function RecoverPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const loaded = await loadWorkflow(id);
+  const loaded = await loadPublicWorkflow(id);
   if (!loaded || loaded.workflow.status !== "published") notFound();
 
   return (

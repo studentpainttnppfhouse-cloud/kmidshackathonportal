@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { installKeyFor } from "@/lib/competition/install";
-import { loadWorkflow } from "@/lib/competition/server";
+import { loadPublicWorkflow } from "@/lib/competition/server";
 
 /** The installed external-track registration form, or null if it is not set up. */
 export async function loadExternalWorkflow() {
@@ -10,6 +10,6 @@ export async function loadExternalWorkflow() {
     select: { formId: true },
   });
   if (!row) return null;
-  const loaded = await loadWorkflow(row.formId);
+  const loaded = await loadPublicWorkflow(row.formId);
   return loaded && loaded.workflow.track === "external" ? loaded : null;
 }

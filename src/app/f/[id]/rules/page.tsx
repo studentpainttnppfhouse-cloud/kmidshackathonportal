@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { availability, loadWorkflow } from "@/lib/competition/server";
+import { availability, loadPublicWorkflow } from "@/lib/competition/server";
 import { InfoPage } from "@/components/competition-public";
 
 export const metadata: Metadata = { title: "Rules & Information · KMIDS Hackathon 2027" };
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** The rules on their own page. Public once the form is published; a draft has no page. */
 export default async function RulesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const loaded = await loadWorkflow(id);
+  const loaded = await loadPublicWorkflow(id);
   if (!loaded || availability(loaded.workflow) === "draft") notFound();
   const { form, definition, settings } = loaded;
   if (!settings.rulesContent && !settings.rulesUrl) notFound();

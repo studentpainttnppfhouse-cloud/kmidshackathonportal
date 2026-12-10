@@ -21,7 +21,7 @@ import {
   continuationPath,
   fillReceipt,
   hashToken,
-  loadWorkflow,
+  loadPublicWorkflow,
   newContinuationToken,
   storeTeamFile,
   submissionReference,
@@ -115,7 +115,7 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
     return { error: "That did not go through. Please reload the page and try again." };
   }
 
-  const loaded = await loadWorkflow(formId);
+  const loaded = await loadPublicWorkflow(formId);
   if (!loaded) return { error: "This registration form is not available." };
   const { form, workflow, definition } = loaded;
 
@@ -331,7 +331,7 @@ export async function recoverTeamLink(
     return { error: "Email is not set up for this form yet. Please contact the organizers for a new link." };
   }
 
-  const loaded = await loadWorkflow(formId);
+  const loaded = await loadPublicWorkflow(formId);
   if (!loaded || loaded.workflow.status !== "published") return { ok: SAME_ANSWER };
 
   const code = String(formData.get("teamCode") ?? "").trim().toLowerCase();
@@ -392,7 +392,7 @@ async function submitStage(stage: "F" | "H", formData: FormData): Promise<StageS
   const formId = String(formData.get("formId") ?? "");
   const token = String(formData.get("token") ?? "");
 
-  const loaded = await loadWorkflow(formId);
+  const loaded = await loadPublicWorkflow(formId);
   const team = await teamByToken(token);
   // The link has to belong to this very form. A link from the internal track
   // never opens an external team, whatever the URL says.

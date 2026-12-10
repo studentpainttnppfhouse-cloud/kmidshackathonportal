@@ -6,7 +6,7 @@ import { getApplicant } from "@/lib/applicant/session";
 import { APPLICANT_LOGIN_PATH, canEditDraft, parseDraft, statusLabel } from "@/lib/applicant/rules";
 import { saveApplicationDraft, submitApplication } from "@/lib/actions/applicant";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
-import { availability, bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
+import { availability, bangkokTimestamp, loadPublicWorkflow } from "@/lib/competition/server";
 import { CompetitionForm } from "@/components/competition-form";
 import { InfoButtons } from "@/components/competition-info";
 import { EventLinks, Markdown, PublicShell, buildInfoDocs } from "@/components/competition-public";
@@ -29,7 +29,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   if (!app) notFound();
 
   const workflow = await db.competitionWorkflow.findUnique({ where: { id: app.workflowId }, select: { formId: true } });
-  const loaded = workflow ? await loadWorkflow(workflow.formId) : null;
+  const loaded = workflow ? await loadPublicWorkflow(workflow.formId) : null;
   if (!loaded || loaded.workflow.track !== "external") notFound();
   const { form, definition, settings } = loaded;
   const state = availability(loaded.workflow);

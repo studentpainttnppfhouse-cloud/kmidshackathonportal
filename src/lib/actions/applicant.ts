@@ -38,7 +38,7 @@ import {
 } from "@/lib/applicant/rules";
 import { loadExternalWorkflow } from "@/lib/applicant/workflow";
 import { registerCompetitionTeam, type RegisterState } from "@/lib/actions/competition-public";
-import { availability, loadWorkflow } from "@/lib/competition/server";
+import { availability, loadPublicWorkflow } from "@/lib/competition/server";
 import type { DraftState } from "@/components/competition-form";
 
 export type ApplicantFormState = { error?: string; ok?: string };
@@ -277,7 +277,7 @@ export async function saveApplicationDraft(_prev: DraftState, formData: FormData
 
   const app = await ownApplication(applicant.id, formData);
   if (!app) return { error: "That application was not found." };
-  const loaded = await loadWorkflow(await formIdOf(app.workflowId));
+  const loaded = await loadPublicWorkflow(await formIdOf(app.workflowId));
   const gate = canEditDraft(app, loaded ? availability(loaded.workflow) : "draft");
   if (!gate.ok) return { error: gate.error };
 
@@ -308,7 +308,7 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
 
   const app = await ownApplication(applicant.id, formData);
   if (!app) return { error: "That application was not found." };
-  const loaded = await loadWorkflow(await formIdOf(app.workflowId));
+  const loaded = await loadPublicWorkflow(await formIdOf(app.workflowId));
   if (!loaded || loaded.workflow.track !== "external") return { error: "This registration form is not available." };
 
   const gate = canSubmit(app, availability(loaded.workflow));

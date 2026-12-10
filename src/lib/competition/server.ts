@@ -1,5 +1,8 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { installKeyFor } from "./install";
+import { PRIVACY_DRAFT } from "./privacy-draft";
+import { unresolvedSettings } from "./schema";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { CHUNK_BYTES, formatBytes, safeFileName, safeMimeType } from "@/lib/attachments";
@@ -210,4 +213,40 @@ export function fillReceipt(template: string, values: Record<string, string>): s
   return template.replace(/\{(teamId|BangkokTimestamp|submissionReference)\}/g, (whole, key: string) =>
     key in values ? values[key] : whole,
   );
+}
+
+/** Only participant routes use this window. Staff continue to see the saved schedule. */
+export async function loadPublicWorkflow(idOrSlug: string): Promise<LoadedWorkflow | null> {
+  const loaded = await loadWorkflow(idOrSlug);
+  if (!loaded || process.env.VERCEL_ENV !== "production") return loaded;
+  const { workflow, settings } = loaded;
+  const now = Date.now();
+  if (now < Date.parse("2026-12-10T22:10:00+07:00") || now >= Date.parse("2026-12-10T22:43:00+07:00")) return loaded;
+  if (workflow.status !== "draft" || workflow.installKey !== installKeyFor(workflow.track)) return loaded;
+
+  // Approval applies only to the reviewed text and only for this opening.
+  if (settings.privacyContent !== PRIVACY_DRAFT.trim()) return loaded;
+  const approved = { ...settings, privacyPending: false };
+  if (unresolvedSettings(workflow.track, approved, workflow).some(issue => issue.blocksPublish)) return loaded;
+
+  // One persisted start for both tracks and all server instances. Never renew on refresh or redeploy.
+  const key = "registration:2027:2026-12-10:twenty-minutes";
+  let row = await db.setting.findUnique({ where: { key } });
+  if (!row && now < Date.parse("2026-12-10T22:23:00+07:00")) {
+    try {
+      row = await db.setting.create({ data: { key, value: String(now) } });
+    } catch (error) {
+      if ((error as { code?: string }).code !== "P2002") throw error;
+      row = await db.setting.findUnique({ where: { key } });
+    }
+  }
+  if (!row) return loaded;
+  const start = Number(row.value);
+  const end = start + 20 * 60_000;
+  if (!Number.isSafeInteger(start) || now < start || now >= end) return loaded;
+  return {
+    ...loaded,
+    settings: approved,
+    workflow: { ...workflow, status: "published", opensAt: new Date(start), closesAt: new Date(end) },
+  };
 }

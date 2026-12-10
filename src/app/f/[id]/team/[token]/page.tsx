@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MAX_UPLOAD_BYTES } from "@/lib/attachments";
 import { keyQuestionIds, namingFor, type CAnswers } from "@/lib/competition/schema";
-import { availability, bangkokTimestamp, fillReceipt, loadWorkflow, teamByToken } from "@/lib/competition/server";
+import { availability, bangkokTimestamp, fillReceipt, loadPublicWorkflow, teamByToken } from "@/lib/competition/server";
 import { submitFinalistConfirmation, submitRoundOne } from "@/lib/actions/competition-public";
 import { CompetitionForm } from "@/components/competition-form";
 import { ConsentMemberForm } from "@/components/competition-consent";
@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function TeamPage({ params }: { params: Promise<{ id: string; token: string }> }) {
   const { id, token } = await params;
-  const loaded = await loadWorkflow(id);
+  const loaded = await loadPublicWorkflow(id);
   const team = await teamByToken(token);
 
   if (!loaded || !team || team.workflowId !== loaded.workflow.id || loaded.workflow.status !== "published") {
