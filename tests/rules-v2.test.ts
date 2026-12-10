@@ -52,3 +52,12 @@ test("V2 scores use percentages and break ties by novelty then business", () => 
   const ranked = [entry("A", 7, 9), entry("B", 8, 5), entry("C", 8, 6)].sort(compareEntries);
   assert.deepEqual(ranked.map(e => e.teamCode), ["C", "B", "A"]);
 });
+
+test("the saved How it works step advances 25 teams without changing other sections", () => {
+  const old = "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 23 teams overall advance.";
+  const timeline = "The top 23 teams overall go through.";
+  const updated = updateWording([old, timeline]) as string[];
+  assert.match(updated[0], /top 25 teams/);
+  assert.equal(updated[1], timeline);
+  assert.deepEqual(updateWording(updated), updated);
+});

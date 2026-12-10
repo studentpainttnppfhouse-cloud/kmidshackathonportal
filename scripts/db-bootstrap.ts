@@ -35,6 +35,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { resolveDatabaseUrl } from "../src/lib/database-url";
+import { parseSettings, unresolvedSettings } from "../src/lib/competition/schema";
 import { applyAgreedDefaults, applyEnglishOnly, installCompetitionTemplates } from "../src/lib/competition/install";
 
 const STRICT = process.argv.includes("--strict");
@@ -341,6 +342,16 @@ async function main(): Promise<boolean> {
       }
       const english = await applyEnglishOnly(db);
       await upgradeV2(db);
+      const registrations = await db.competitionWorkflow.findMany({
+        where: { year: 2027, installKey: { not: null } },
+        select: { track: true, status: true, settings: true, opensAt: true, closesAt: true },
+      });
+      for (const row of registrations) {
+        const track = row.track === "external" ? "external" : "internal";
+        const blockers = unresolvedSettings(track, parseSettings(row.settings), row)
+          .filter(issue => issue.blocksPublish).map(issue => issue.key);
+        say(`Registration ${track} (${row.status}) publication blockers: ${blockers.join(", ") || "none"}`);
+      }
       if (english > 0) say(`made ${english} competition form(s) English only.`);
     } catch (error) {
       complain(`could not install the competition form drafts: ${error instanceof Error ? error.message : String(error)}`);

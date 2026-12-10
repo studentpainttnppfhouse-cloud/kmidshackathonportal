@@ -391,7 +391,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           title: "Finalists are chosen",
-          body: "Finalists are announced on 8 March 2027 and confirm by 17 March 2027. The top 23 teams overall advance.",
+          body: "The top 25 teams advance to the final. Finalists are announced on 8 March 2027 and must confirm by 17 March 2027.",
         },
         {
           title: "The final, on site",
