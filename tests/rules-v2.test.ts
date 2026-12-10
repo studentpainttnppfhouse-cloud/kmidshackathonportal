@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderMarkdown } from "../src/lib/markdown";
-import { withV2Settings, updateWording } from "../src/lib/competition/upgrade-v2";
+import { approvedLaunch, withV2Settings, updateWording } from "../src/lib/competition/upgrade-v2";
 import { unresolvedSettings } from "../src/lib/competition/schema";
 import { DEFAULT_RUBRIC, compareEntries, totalOf, type RankEntry } from "../src/lib/competition/judging";
 
@@ -68,4 +68,14 @@ test("finalist confirmation spans March 8 through March 17 Bangkok time", () => 
   assert.equal(finalistWindow(Date.parse("2027-03-07T17:00:00Z")), "open");
   assert.equal(finalistWindow(Date.parse("2027-03-17T16:59:59Z")), "open");
   assert.equal(finalistWindow(Date.parse("2027-03-17T17:00:00Z")), "closed");
+});
+
+test("launch approval is restricted to the reviewed notice and installed tracks", () => {
+  for (const track of ["internal","external"] as const) {
+    const text = withV2Settings(track, {}).privacyContent;
+    const key = "2027:" + track + ":round1-2027";
+    assert.equal(approvedLaunch(track, key, text), true);
+    assert.equal(approvedLaunch(track, null, text), false);
+    assert.equal(approvedLaunch(track, key, text + " changed"), false);
+  }
 });

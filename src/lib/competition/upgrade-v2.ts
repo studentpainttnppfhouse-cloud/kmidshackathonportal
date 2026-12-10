@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { SITE_SLUG, validateContent } from "../site/content";
-import { parseCompetitionDefinition, settingsSchema, type Track } from "./schema";
+import { parseCompetitionDefinition, settingsSchema, unresolvedSettings, type Track } from "./schema";
 import { hidePrizeAmounts } from "./prizes";
 import { memberDocuments } from "./templates";
 import { RULES_V2 } from "./rules-v2";
@@ -47,7 +47,12 @@ export function withV2Settings(track: Track, raw: unknown) {
   return settingsSchema.parse(s);
 }
 
-export async function upgradeV2(db: PrismaClient) {
+// The December launch approval covers only the reviewed text on the two installed forms.
+export function approvedLaunch(track: Track, key: string | null, notice: string) {
+  return key === "2027:" + track + ":round1-2027" && notice === PRIVACY_DRAFT;
+}
+
+export async function upgradeV2(db: PrismaClient, launch = false) {
   const rows = await db.competitionWorkflow.findMany({ where: { year: 2027, templateKey: "round1-2027" } });
   for (const row of rows) {
     const current = settingsSchema.safeParse(row.settings);
@@ -80,15 +85,24 @@ export async function upgradeV2(db: PrismaClient) {
     }
     settings.applicationPortalApplied = true;
     const oldClose = row.closesAt?.toISOString();
-    await db.competitionWorkflow.updateMany({
-      where: { id: row.id, updatedAt: row.updatedAt },
-      data: {
-        opensAt: row.installKey ? new Date("2026-12-11T12:00:00+07:00") : row.opensAt,
-        ...(settings.privacyPending && row.status === "published" ? {status:"draft"} : {}),
-        definition, settings, version: { increment: 1 },
-        closesAt: !oldClose || oldClose.startsWith("2027-02-14T16:59:")
-          ? new Date("2027-02-14T17:00:00+07:00") : row.closesAt,
-      },
+    const opensAt = row.installKey ? new Date("2026-12-11T12:00:00+07:00") : row.opensAt;
+    const closesAt = !oldClose || oldClose.startsWith("2027-02-14T16:59:")
+      ? new Date("2027-02-14T17:00:00+07:00") : row.closesAt;
+    const approved = launch && row.track === definition.track &&
+      approvedLaunch(definition.track, row.installKey, settings.privacyContent) &&
+      !settings.privacyUrl && Date.now() < closesAt.getTime();
+    if (approved) settings.privacyPending = false;
+    const publish = approved && !unresolvedSettings(definition.track, settings, { opensAt, closesAt })
+      .some(issue => issue.blocksPublish);
+    const status = publish ? "published" : settings.privacyPending ? "draft" : row.status;
+    await db.$transaction(async tx => {
+      const changed = await tx.competitionWorkflow.updateMany({
+        where: { id: row.id, updatedAt: row.updatedAt },
+        data: { opensAt, closesAt, status, definition, settings, version: { increment: 1 } },
+      });
+      if (changed.count && (publish || status !== row.status)) {
+        await tx.form.update({ where: { id: row.formId }, data: { isOpen: publish } });
+      }
     });
   }
   const page = await db.sitePage.findUnique({ where: { slug: SITE_SLUG } });
