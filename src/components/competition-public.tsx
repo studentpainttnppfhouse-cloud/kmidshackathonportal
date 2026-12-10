@@ -47,7 +47,7 @@ export function Markdown({ source, className = "" }: { source: string; className
 export function EventLinks({ settings }: { settings: CompetitionSettings }) {
   const links = [
     { href: settings.promptUrl, label: "Round 1 prompt" },
-    { href: settings.rubricUrl, label: "Rubric" },
+    { href: settings.rubricUrl, label: "Judging percentages" },
   ].filter((l) => l.href);
   if (links.length === 0) return null;
   return (

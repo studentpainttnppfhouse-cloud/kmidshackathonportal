@@ -1,7 +1,5 @@
-// Transcribed from Hackathon Rules & Info V2, including both scoring tables.
-export const RULES_V2 = `Rules & Information
-
-Last checked – 10 December 2026
+// Transcribed from Hackathon Rules & Info V2, with only category weights shown publicly.
+export const RULES_V2 = `Last checked – 10 December 2026
 
 ## Introduction
 
@@ -11,17 +9,17 @@ The theme for this year’s competition is “MedTech & Digital Health,” focus
 
 ## Timeline (Important Dates)
 
-**Registration Period: December 11, 2026 to February 14, 2027**
+**Registration Period: 11 December 2026 at noon to 14 February 2027 at 17:00 (Bangkok time)**
 
 - Teams must complete the official registration process within this period to be eligible to participate in KMIDS Hackathon 2027.
 
-- Registration is complete only after all team members have submitted the participant consent form, ID copy and the applicable registration fee (599 THB per external team) has been paid in full, and the Phase 1 materials (4-minute pitch video, slides and one-page summary) have been submitted (Refer to “Project Submission” and “Presentation Process – First Phase” for further information.)
+- Create one applicant account per team. Complete registration and individual consent, then submit your Round 1 folder from Applications. External teams pay 599 THB and provide one ID per member. KMIDS teams register for free without ID uploads.
 
 **Online Phase: December 11, 2026 to February 14, 2027**
 
-- Registration and Phase 1 submission are completed together before 5:00PM on February 14, 2027
+- Complete registration first, then submit your Round 1 folder before 17:00 Bangkok time on 14 February 2027. You can resubmit corrections until this deadline.
 
-**List of Top 23 Teams Announced: March 8, 2027**
+**List of Top 25 Teams Announced: March 8, 2027**
 
 - Announcement will be made via post on @kmidshack (Instagram and Facebook)
 
@@ -45,11 +43,11 @@ The theme for this year’s competition is “MedTech & Digital Health,” focus
 
 Phase 1: Online Round
 
-Each team must submit a 4-minute pitching video in mp4 format. The video should present the team’s idea, the problem it solves, and how the solution works. Submissions are sent in the portal. Every submission must also include the pitching slides (submitted as a PDF.) and a one-page summary document (submitted as a PDF.) as attachments. A panel of judges will review all submissions and select 23 teams to advance to the final round.
+Each team must submit a 4-minute pitching video in mp4 format. The video should present the team’s idea, the problem it solves, and how the solution works. Submit one Google Drive folder link through the portal. Include the MP4, pitch slides as a PDF and a one-page summary as a PDF. A panel of judges will review all submissions and select 25 teams to advance to the final round.
 
 Phase 2: Final Round (Two-Day On-Site Hackathon)
 
-On Day 1, the 23 finalist teams receive the extended competition prompt and work exclusively during the event to develop their project and presentation. All project development must take place during this period.
+On Day 1, the 25 finalist teams receive the extended competition prompt and work exclusively during the event to develop their project and presentation. All project development must take place during this period.
 
 On Day 2, teams take part only in formal pitching sessions, where they present their completed projects to the judging panel. No project development or presentation changes are allowed on the presentation day. The final round will be judged by a new set of judges who did not take part in the online round, so every finalist starts with a fresh evaluation.
 
@@ -89,7 +87,7 @@ Teams must also submit a one-page summary document as a .PDF file.
 
 The font size in the document must not be below 10 pt.
 
-All members must submit a photocopy of their ID along with their submission.
+Each external member must provide one student ID card, national ID card or passport during registration. No school certificate is required. KMIDS members do not need to upload ID.
 
 ## Presentation Process – Second Phase
 
@@ -112,10 +110,6 @@ Presentations should be concise, clear, and include only relevant information.
 The presentation order will be finalized on Day 1 and shared with all teams.
 
 ## Judging Criteria
-
-Teams will be evaluated across five categories, each scored on a 0-9 point scale and weighted to produce a final score out of 100%.
-
-Weighting (Out of 100%):
 
 Novelty & Innovation (30%)
 
@@ -151,7 +145,7 @@ Judges’ decisions are final and non-appealable.
 
 1.1. “KMIDS Hackathon 2027” will henceforth be referred to as “Hackathon.”
 
-1.2. This hackathon will have two competition phases. The top 23 teams who scored highest in the Phase 1 will proceed to phase 2.
+1.2. This hackathon will have two competition phases. The top 25 teams who scored highest in the Phase 1 will proceed to phase 2.
 
 1.2.1. Phase 1 – Online: 11 December 2026 -14 February 2027
 
@@ -175,7 +169,7 @@ Judges’ decisions are final and non-appealable.
 
 2.1.1.1. There are three medal categories: gold, silver, and bronze.
 
-2.1.1.1.1. Bronze Medals will be awarded to 10 teams, Silver Medals will be awarded to 8 teams, and Gold Medals will be awarded to 5 teams.
+2.1.1.1.1. Finalists receive medals based on their overall ranking.
 
 2.1.1.2. Only teams in the gold tier will be considered for excellence awards based on their presentation scores, but all teams will be eligible for the start-up innovation awards.
 
@@ -186,14 +180,6 @@ Judges’ decisions are final and non-appealable.
 2.1.3. Participation awards will be given to participants whose teams were not selected to advance to the final round.
 
 2.1.3.1. Teams that did not submit all required documents in the online phase will not receive this award.
-
-2.1.4. More information about Medals for phase 2 can be found below:
-
-**Gold · 5 (22%)** — Awarded to the 5 teams achieving the highest overall scores.
-
-**Silver · 8 (35%)** — Awarded to the next 8 highest-scoring teams, excluding those receiving Gold medals.
-
-**Bronze · 10 (43%)** — Awarded to the next 10 highest-scoring teams, excluding those receiving Gold or Silver medals.
 
 2.1.5. More information about Excellence/Innovation Awards can be found below:
 
@@ -325,37 +311,9 @@ Judges’ decisions are final and non-appealable.
 
 7.8.1. This means that judges will not have follow-up questions or discussions with teams once they have completed their presentation.
 
-7.9. A copy of the judges’ rubric for both the online and onsite phases of the competition is provided in the appendix of this document
+## 8. Judging weights
 
-## 8. Judging Criteria & Scoring
-
-8.1. Teams will be scored by judges based on the following five categories, each of which is weighted differently.
-
-8.1.1. Each category and its corresponding weight can be found in the table below:
-
-- Novelty & Innovation — 30%
-
-- Technology Use — 15%
-
-- Business Model & Commercial Viability — 25%
-
-- Effectiveness & Impact — 20%
-
-- Presentation — 10%
-
-- Total — 100%
-
-8.2. Each judge's score will be weighted equally.
-
-8.3. The judging process occurs as follows:
-
-8.3.1. Judges will assign scores up to nine points per rubric category to evaluate team presentations.
-
-8.3.2. After each team concludes their presentation, each judge’s weighted scores will be calculated using the category weightings outlined in the table above.
-
-8.3.3. The weighted scores from all judges will be combined and divided by four to produce a final averaged score, which will be used to determine hackathon awards.
-
-8.4. In the event of a tie between teams, the following tie-breaking hierarchy will be applied. Primary tie-breaker: The Novelty & Innovation score will serve as the first tie-breaker, with the team receiving the higher score ranked above the other(s). Secondary tie-breaker: If the tied teams have identical Novelty & Innovation scores, then the Business Model and Commercial Viability score will be used as a secondary tie-breaker.
+The five category percentages listed under Judging Criteria apply to all teams.
 
 ## 9. Prohibitions
 
@@ -377,78 +335,4 @@ Judges’ decisions are final and non-appealable.
 
 9.7. Teams are allowed to report any behavior that suggests cheating to the staff team; the staff team will promptly investigate as needed.
 
-9.8. Judges and event organizers reserve the right to make any decisions regarding rule interpretations and punishments as they deem fit. All decisions made by judges and event organizers are final and cannot be appealed.
-
-## Online judging rubric
-
-### Novelty & Innovation (30%)
-
-- **0–2 points** — Idea copies an existing solution with little medical insight shown.
-- **3–5 points** — Ideas show some originality, but was built mainly on familiar concepts and basic problem solving.
-- **6–8 points** — Completely original idea with a solid grasp of the clinical problem and clear supporting evidence.
-- **9 points** — Highly innovative concept that reframes the problem, backed by strong clinical or data evidence.
-
-### Technology Use (15%)
-
-- **0–2 points** — Technology chosen is unclear, missing, or unfit for the medical case.
-- **3–5 points** — Technology is named but not well explained; the team shows surface level understanding of how it operates.
-- **6–8 points** — Clear, well-reasoned technology plan that fits the medical context and shows sound technical understanding.
-- **9 points** — Well-researched technically sound design using technology well-suited to real clinical deployment.
-
-### Business Model & Commercial Viability (25%)
-
-- **0–2 points** — No business model presented; cost and feasibility are not considered.
-- **3–5 points** — Basic business model outlined, with limited understanding of the healthcare market or regulations.
-- **6–8 points** — Clear business model with a realistic revenue plan and awareness of healthcare regulations.
-- **9 points** — Well-researched business model with a clear path to market, funding, and regulatory strategy.
-
-### Effectiveness and Impact (20%)
-
-- **0–2 points** — Little evidence that the solution improves health outcomes; impact is unclear.
-- **3–5 points** — Some potential impact identified, but it is not well supported by data.
-- **6–8 points** — Clear, evidence-based case for improved patient outcomes or health system efficiency.
-- **9 points** — Compelling, well-supported impact case with measurable outcomes and potential for scale.
-
-### Presentation (10%)
-
-- **0–2 points** — Video is unclear or disorganized; the 4-minute pitch does not explain the idea clearly. The video exceeds the time limit.
-- **3–5 points** — Pitch covers the idea but is rushed, unclear, and poorly paced within the given time limit.
-- **6–8 points** — Clear, well-paced pitch that explains the idea, problem, and solution within the given time limit.
-- **9 points** — Polished, compelling pitch that makes full use of the given time to explain and sell the idea.
-
-## On-site judging rubric
-
-### Novelty & Innovation (30%)
-
-- **0–2 points** — Idea copies an existing solution with little medical insight shown.
-- **3–5 points** — Some original thinking, but built mainly on familiar concepts and basic problem understanding.
-- **6–8 points** — Clearly original idea with a solid grasp of the clinical problem and evidence that the need is real.
-- **9 points** — Highly innovative concept that reframes the problem, backed by strong clinical or data evidence of an unmet need.
-
-### Technology Use (15%)
-
-- **0–2 points** — Technology choice is unclear, missing or does not fit the medical use case.
-- **3–5 points** — Technology is named but not explained; the team shows only a basic understanding of how it works.
-- **6–8 points** — Clear, well-reasoned technology plan that fits the medical context and shows sound technical understanding.
-- **9 points** — Well-researched, technically sound design using technology well suited for real clinical deployment.
-
-### Business Model & Commercial Viability (25%)
-
-- **0–2 points** — No business model presented; cost and feasibility are not considered.
-- **3–5 points** — Basic business model outlined, with limited understanding of the healthcare market or regulations.
-- **6–8 points** — Clear business model with a realistic revenue plan and awareness of healthcare regulation.
-- **9 points** — Well-researched business model with a clear path to market, funding, and regulatory strategy.
-
-### Effectiveness and Impact (20%)
-
-- **0–2 points** — Little evidence the solution improves health outcomes; impact is unclear.
-- **3–5 points** — Some potential impact identified, but it is not well supported by data.
-- **6–8 points** — Clear, evidence-based case for improved patient outcomes or health system efficiency.
-- **9 points** — Compelling, well-supported impact case with measurable outcomes and potential for scale.
-
-### Presentation (10%)
-
-- **0–2 points** — Shows little to no preparation; is unable to communicate the idea clearly.
-- **3–5 points** — The pitch covers the idea, but the reasoning behind it is unclear. Cannot answer most questions, or stalls when asked.
-- **6–8 points** — Well-paced pitch that shows all information needed (the idea, problem, solution, etc.). Answers most questions clearly and confidently.
-- **9 points** — Polished, compelling pitch that makes full use of the 5 minutes to explain and sell the idea. Able to answer all questions concisely.`;
+9.8. Judges and event organizers reserve the right to make any decisions regarding rule interpretations and punishments as they deem fit. All decisions made by judges and event organizers are final and cannot be appealed.`;

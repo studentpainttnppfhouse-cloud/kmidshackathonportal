@@ -59,7 +59,7 @@ async function guard(op: CompetitionOp, options: { publishDelegatedToAdmins?: bo
 }
 
 function refresh(formId: string) {
-  revalidatePath("/forms");
+  revalidatePath("/forms/competition");
   revalidatePath(`/forms/${formId}`);
 }
 
@@ -76,7 +76,7 @@ export async function installCompetitionDrafts(): Promise<void> {
     type: "competition",
     detail: result.created.length ? `Installed drafts: ${result.created.join(", ")}` : "Drafts were already installed",
   });
-  revalidatePath("/forms");
+  revalidatePath("/forms/competition");
 }
 
 /** A fresh, editable draft from a template. Never touches an existing form. */
@@ -85,7 +85,7 @@ export async function createFromTemplate(track: Track): Promise<void> {
   if (track !== "internal" && track !== "external") throw new Error("Unknown template.");
   const formId = await createWorkflow(viewer.id, buildTemplate(track), {}, "");
   await audit(viewer.id, "competition.created", { type: "form", id: formId, detail: `New ${track} Round 1 draft from template` });
-  revalidatePath("/forms");
+  revalidatePath("/forms/competition");
   redirect(`/forms/${formId}`);
 }
 
@@ -103,7 +103,7 @@ export async function duplicateCompetition(formId: string): Promise<void> {
     id: copyId,
     detail: `Duplicated "${loaded.form.title}" as a draft`,
   });
-  revalidatePath("/forms");
+  revalidatePath("/forms/competition");
   redirect(`/forms/${copyId}`);
 }
 

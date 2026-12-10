@@ -36,8 +36,11 @@ import {
   canSubmit,
   sanitizeDraft,
 } from "@/lib/applicant/rules";
-import { loadExternalWorkflow } from "@/lib/applicant/workflow";
-import { registerCompetitionTeam, type RegisterState } from "@/lib/actions/competition-public";
+import { prepareFiles, restoreFiles } from "@/lib/applicant/draft-files";
+import { createHash } from "node:crypto";
+import { loadTrackWorkflow } from "@/lib/applicant/workflow";
+import { registerCompetitionTeam } from "@/lib/applicant/registration";
+import type { RegisterState } from "@/lib/competition/public-mail";
 import { availability, loadPublicWorkflow } from "@/lib/competition/server";
 import type { DraftState } from "@/components/competition-form";
 
@@ -98,7 +101,8 @@ export async function signUpApplicant(_prev: ApplicantFormState, formData: FormD
   }
   await audit(null, "applicant.signed_up", { type: "applicant", id: account.id, detail: "Applicant account created" });
   await createApplicantSession(account.id);
-  redirect(APPLICATIONS_PATH);
+  const track = formData.get("track");
+  redirect(APPLICATIONS_PATH + (track === "internal" || track === "external" ? "?track=" + track : ""));
 }
 
 export async function signInApplicant(_prev: ApplicantFormState, formData: FormData): Promise<ApplicantFormState> {
@@ -141,7 +145,8 @@ export async function signInApplicant(_prev: ApplicantFormState, formData: FormD
   }
   await clearRateLimitShared(`applicant-login:${ip}`);
   await createApplicantSession(account.id);
-  redirect(APPLICATIONS_PATH);
+  const track = formData.get("track");
+  redirect(APPLICATIONS_PATH + (track === "internal" || track === "external" ? "?track=" + track : ""));
 }
 
 export async function signOutApplicant(): Promise<void> {
@@ -241,25 +246,30 @@ export async function resetApplicantPassword(
 // Applications
 // ---------------------------------------------------------------------------
 
-/** Creates an empty draft against the external registration form. */
-export async function startApplication(): Promise<void> {
+/** Creates an empty draft for exactly one track. */
+export async function startApplication(data: FormData): Promise<void> {
   const applicant = await getApplicant();
   if (!applicant) redirect("/applicant/login");
 
   const limit = await rateLimitShared(`applicant-write:${applicant.id}`, RULES.write);
   if (!limit.ok) redirect(`${APPLICATIONS_PATH}?error=rate`);
 
-  const loaded = await loadExternalWorkflow();
+  const track = data.get("track");
+  if (track !== "external" && track !== "internal") redirect(APPLICATIONS_PATH);
+  const loaded = await loadTrackWorkflow(track);
   if (!loaded) redirect(`${APPLICATIONS_PATH}?error=unavailable`);
-  const count = await db.applicantApplication.count({ where: { accountId: applicant.id } });
-  const gate = canStartApplication(count, availability(loaded.workflow));
-  if (!gate.ok) redirect(`${APPLICATIONS_PATH}?error=closed`);
-
-  const created = await db.applicantApplication.create({
-    data: { accountId: applicant.id, workflowId: loaded.workflow.id, answers: {} },
-    select: { id: true },
+  if (!canStartApplication(0, availability(loaded.workflow)).ok) redirect(APPLICATIONS_PATH + "?error=closed");
+  const created = await db.$transaction(async tx => {
+    // Serialize starts across both tracks, even when two tabs submit at once.
+    await tx.$queryRaw`SELECT id FROM applicant_accounts WHERE id = ${applicant.id} FOR UPDATE`;
+    const prior = await tx.applicantApplication.findFirst({ where: { accountId: applicant.id }, select: { id: true } });
+    if (prior) return null;
+    return tx.applicantApplication.create({
+      data: { accountId: applicant.id, workflowId: loaded.workflow.id, answers: {} },
+      select: { id: true },
+    });
   });
-  redirect(`${APPLICATIONS_PATH}/${created.id}`);
+  redirect(created ? APPLICATIONS_PATH + "/" + created.id : APPLICATIONS_PATH);
 }
 
 /** The application, only if it belongs to the signed-in applicant. */
@@ -281,14 +291,22 @@ export async function saveApplicationDraft(_prev: DraftState, formData: FormData
   const gate = canEditDraft(app, loaded ? availability(loaded.workflow) : "draft");
   if (!gate.ok) return { error: gate.error };
 
-  // Only while still a draft: a concurrent submit must not be overwritten.
-  const saved = await db.applicantApplication.updateMany({
-    where: { id: app.id, accountId: applicant.id, status: "draft" },
-    data: { answers: sanitizeDraft(formData.entries()) },
-  });
-  if (saved.count !== 1) return { error: "This application is being submitted and cannot be changed now." };
-  revalidatePath(`${APPLICATIONS_PATH}/${app.id}`);
-  return { ok: "Draft saved. Files are not kept in drafts, so attach them again before you submit." };
+  if (!loaded) return { error: "This form is unavailable." };
+  const files = await prepareFiles(app.id, loaded.definition.sections, formData);
+  if (files.error !== undefined) return { error: files.error };
+  const saved = await db.$transaction(async tx => {
+    const result = await tx.applicantApplication.updateMany({
+      where: { id: app.id, accountId: applicant.id, status: "draft", updatedAt: app.updatedAt },
+      data: { answers: sanitizeDraft(formData.entries()) },
+    });
+    if (result.count !== 1) return false;
+    await tx.applicantDraftChunk.deleteMany({ where: { applicationId: app.id, question: { notIn: files.keep } } });
+    for (const row of files.rows) await tx.applicantDraftChunk.create({ data: row });
+    return true;
+  }, { timeout: 30000 });
+  if (!saved) return { error: "This application changed in another tab. Reload it before saving." };
+  revalidatePath(APPLICATIONS_PATH);
+  return { ok: "Draft saved, including attached files.", savedFiles: files.savedFiles };
 }
 
 async function formIdOf(workflowId: string): Promise<string> {
@@ -309,7 +327,7 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
   const app = await ownApplication(applicant.id, formData);
   if (!app) return { error: "That application was not found." };
   const loaded = await loadPublicWorkflow(await formIdOf(app.workflowId));
-  if (!loaded || loaded.workflow.track !== "external") return { error: "This registration form is not available." };
+  if (!loaded) return { error: "This registration form is not available." };
 
   const gate = canSubmit(app, availability(loaded.workflow));
   if (!gate.ok) return { error: gate.error };
@@ -317,7 +335,13 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
   // The form being registered is the application's own, never one the browser names.
   formData.set("formId", loaded.form.id);
 
-  const claim = await db.applicantApplication.updateMany({
+  // The browser cannot supply a second key or claim a different team.
+  formData.set("idempotencyKey", createHash("sha256").update("application:" + app.id).digest("hex"));
+  const claim = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM applicant_accounts WHERE id = ${applicant.id} FOR UPDATE`;
+    const other = await tx.applicantApplication.findFirst({ where: { accountId: applicant.id, id: { not: app.id }, status: { in: ["submitted", "submitting"] } } });
+    if (other) return { count: 0 };
+    return tx.applicantApplication.updateMany({
     where: {
       id: app.id,
       accountId: applicant.id,
@@ -325,10 +349,12 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
     },
     data: { status: "submitting", claimedAt: new Date() },
   });
+  });
   if (claim.count !== 1) return { error: "This application is already being submitted or has been submitted." };
 
   let result: RegisterState;
   try {
+    await restoreFiles(app.id, formData);
     result = await registerCompetitionTeam(prev, formData);
   } catch (error) {
     await release(app.id, formData);
@@ -343,11 +369,12 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
 
   const key = String(formData.get("idempotencyKey") ?? "");
   const team = await db.competitionTeam.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
-  await db.applicantApplication.update({
+  if (!team) throw new Error("Missing registration record");
+  await db.$transaction([db.applicantApplication.update({
     where: { id: app.id },
     // The answers now live on the team; the draft copy is not kept.
     data: { status: "submitted", teamId: team?.id ?? null, submittedAt: new Date(), answers: {} },
-  });
+  }), db.applicantDraftChunk.deleteMany({ where: { applicationId: app.id } })]);
   await audit(null, "applicant.application.submitted", {
     type: "applicant",
     id: applicant.id,
@@ -355,7 +382,7 @@ export async function submitApplication(prev: RegisterState, formData: FormData)
   });
   revalidatePath(APPLICATIONS_PATH);
   revalidatePath(`${APPLICATIONS_PATH}/${app.id}`);
-  return result;
+  redirect(APPLICATIONS_PATH + "?registered=1");
 }
 
 /** A failed submit goes back to a draft, keeping what was typed. */

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui";
 import { parseDefinition } from "@/lib/forms-schema";
 import { loadWorkflow } from "@/lib/competition/server";
 import { canCompetition } from "@/lib/policy";
+import { CompetitionTabs } from "@/components/competition-register";
 import { CompetitionFormBuilder } from "@/components/competition-form-builder";
 import { guardPage } from "@/lib/page-guard";
 
@@ -25,15 +26,7 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
     if (!canCompetition(viewer, "edit")) notFound();
     return (
       <div className="hs-enter space-y-5">
-        <PageHeader
-          eyebrow="Competition form"
-          title="Edit form"
-          action={
-            <Link href={`/forms/${id}`} className="hs-btn hs-btn-ghost">
-              Back
-            </Link>
-          }
-        />
+        <CompetitionTabs formId={competition.form.id} title={competition.form.title} active="edit" mayEdit />
         <p className="text-sm text-muted">
           Click a question to edit it. Add, reorder, retype or delete questions and see the result on the right. Core
           questions (team name, members, eligibility) can be reworded but stay in place so the form keeps working.

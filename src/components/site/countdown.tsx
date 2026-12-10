@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-const TIME_LINE = "09:09 Bangkok time";
+const TIME_LINE = "12:00 Bangkok time";
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** "11 DEC 2026", always in Bangkok time so the server and the browser agree. */
@@ -12,7 +12,7 @@ function dateText(targetIso: string) {
     .toUpperCase();
 }
 
-/** "11 Dec 2026" and "09:09", both pinned to Bangkok time. */
+/** "11 Dec 2026" and "12:00", both pinned to Bangkok time. */
 function whenParts(targetIso: string) {
   const d = new Date(targetIso);
   const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }).format(d);

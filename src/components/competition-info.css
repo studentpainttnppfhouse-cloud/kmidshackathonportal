@@ -1,0 +1,115 @@
+.cp-info-button.hs-btn { min-height: 2.875rem; font-size: 1rem; line-height: 1.4; white-space: normal; }
+.cp-info {
+  --hs-ink: #1b2340;
+  --hs-brand-deep: #a82a58;
+  --hs-muted: #424d67;
+  --cp-content-gutter: 1.25rem;
+  color-scheme: light;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  width: min(34rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  color: var(--hs-ink);
+  background: #fffaf0;
+  box-shadow: 0 25px 80px #0a173147;
+  font-family: var(--f-sans);
+  text-align: left;
+}
+.cp-info::backdrop { background: rgb(13 24 49 / 62%); }
+.cp-info-body {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+}
+.cp-info header,
+.cp-info footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .75rem var(--cp-content-gutter);
+  border-bottom: 1px solid #e3d6ba;
+}
+.cp-info footer {
+  flex-wrap: wrap;
+  padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid #e3d6ba;
+}
+.cp-info header h2 { font: 700 1.5rem/1.2 var(--f-label); letter-spacing: -.015em; }
+.cp-info button {
+  min-height: 2.875rem;
+  min-width: 2.875rem;
+  border-radius: 2rem;
+  font: 650 1rem/1.3 var(--f-sans);
+  cursor: pointer;
+}
+.cp-info header button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--hs-ink);
+  background: #f0f2f7;
+}
+.cp-info footer button { margin-left: auto; padding-inline: 1.35rem; color: white; background-color: var(--hs-brand-deep); }
+.cp-info footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  color: var(--hs-brand-deep);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.cp-info-scroll {
+  min-height: 0;
+  max-height: 60dvh;
+  padding: 1.25rem var(--cp-content-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.cp-info-scroll .hs-prose,
+.cp-info-scroll .hs-prose :is(p, ul, ol, li) {
+  font-family: inherit;
+  color: var(--hs-ink);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.cp-info-scroll .hs-prose :is(h1, h2, h3) {
+  font: 700 1.55rem/1.3 var(--f-label);
+  margin: 1.6em 0 .6em;
+  color: var(--hs-ink);
+  text-transform: none;
+  letter-spacing: -.01em;
+}
+.cp-info-scroll .hs-prose > :first-child { margin-top: 0; }
+.cp-info-scroll .hs-prose > :last-child { margin-bottom: 0; }
+.cp-info :focus-visible { outline: 3px solid #1462a6; outline-offset: 2px; }
+.cp-info .cp-info-scroll:focus-visible { outline-offset: -3px; }
+@media (min-width: 48rem) {
+  .cp-info-rules {
+    --cp-content-gutter: max(2.5rem, (100vw - 52rem) / 2);
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .cp-info-rules .cp-info-body { height: 100%; max-height: none; }
+  .cp-info-rules header { padding-block: 1.125rem; }
+  .cp-info-rules header h2 { font-size: 1.75rem; }
+  .cp-info-rules .cp-info-scroll { max-height: none; flex: 1; padding-block: 2rem; }
+  .cp-info-rules .hs-prose :is(p, ul, ol, li) { font-size: 1.125rem; }
+  .cp-info-rules .hs-prose :is(h1, h2) { font-size: 1.6rem; }
+}
+
+.cp-info header{background:#1f2a4f;color:white;border-bottom:3px solid #e0457b}
+.cp-info header h2{color:white;letter-spacing:0}
+.cp-info header button{background:#f6f0e2;color:#1b2340}
+.cp-info footer button{background:#c2346a}
+@media(min-width:48rem){.cp-info-rules header h2{font:600 3.5rem/.95 var(--f-title);text-transform:uppercase;letter-spacing:.01em}}

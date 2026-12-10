@@ -46,7 +46,6 @@ function internalForm(members: number, extra: (fd: FormData) => void = () => {})
   fd.set("c_I-A03", "CareBridge");
   fd.set("c_I-A04", String(members));
   for (let n = 1; n <= 4; n += 1) {
-    fd.set(`c_I-C${n}-06`, pdf());
     // Always fill four, as a browser would after the count was lowered.
     fd.set(`c_I-C${n}-01`, `Student ${n}`);
     fd.set(`c_I-C${n}-03`, "11");
@@ -72,7 +71,7 @@ function externalForm(extra: (fd: FormData) => void = () => {}): FormData {
     fd.set(`c_E-C${n}-04`, "M.5");
     fd.set(`c_E-C${n}-05`, `p${n}@example.com`);
     fd.set(`c_E-C${n}-06`, pdf());
-    fd.set(`c_E-C${n}-07`, pdf());
+    fd.set(`c_E-C${n}-idtype`, "Student ID card");
   }
   for (let i = 1; i <= 9; i += 1) fd.set(`c_E-D0${i}`, "yes");
   fd.set("c_E-E01", "Parent Name");
@@ -124,26 +123,23 @@ test("solo teams are refused, lowering 4 to 2 drops extra documents", () => {
   assert.equal(result.memberCount, 2);
   assert.ok(result.answers["I-C1-01"]);
   assert.equal(result.answers["I-C3-01"], undefined);
-  assert.deepEqual(Object.keys(result.files), ["I-C1-06", "I-C2-06"]);
+  assert.deepEqual(Object.keys(result.files), []);
 });
 
-test("a missing member is refused; external teams must send an ID and a ปพ.7", () => {
+test("a missing member is refused; external teams must send one ID per member", () => {
   const two = internalForm(2, (fd) => fd.delete("c_I-C2-01"));
   assert.equal(register(internal.sections, two).ok, false);
   const noId = externalForm((fd) => fd.delete("c_E-C1-06"));
   assert.equal(register(external.sections, noId).ok, false);
-  const noPp7 = externalForm((fd) => fd.delete("c_E-C2-07"));
-  assert.equal(register(external.sections, noPp7).ok, false);
+  for(const type of ["Student ID card","National ID card","Passport"]) {
+    assert.equal(register(external.sections, externalForm(fd=>fd.set("c_E-C1-idtype",type))).ok,true);
+  }
+  assert.equal(register(external.sections, externalForm(fd=>fd.delete("c_E-C1-idtype"))).ok,false);
 });
 
-test("internal teams supply IDs but school certificates are disabled by default", () => {
+test("internal teams need no ID or school certificate", () => {
   const c = internal.sections.find((s) => s.key === "C")!;
-  assert.equal(expandSection(c, 4).filter((q) => q.type === "document").length, 4);
-  const edited = structuredClone(internal);
-  for (const q of edited.sections.find((s) => s.key === "C")!.memberQuestions!) {
-    if (q.type === "document") q.enabled = true;
-  }
-  assert.equal(register(edited.sections, internalForm(2)).ok, false);
+  assert.equal(expandSection(c, 4).filter((q) => q.type === "document").length, 0);
 });
 
 test("eligibility answers stop the form", () => {
@@ -312,7 +308,7 @@ test("agreed defaults fill only what is empty and apply once", () => {
   assert.equal(external.changed, true);
   assert.equal(external.opensAt?.toISOString(), AGREED_OPENS_AT.toISOString());
   assert.equal(external.closesAt?.toISOString(), AGREED_CLOSES_AT.toISOString());
-  assert.equal(external.opensAt?.toISOString(), "2026-12-11T02:09:00.000Z");
+  assert.equal(external.opensAt?.toISOString(), "2026-12-11T05:00:00.000Z");
   assert.equal(external.closesAt?.toISOString(), "2027-02-14T10:00:00.000Z");
   assert.equal(external.settings.capacity, "150");
   assert.equal(external.settings.capacityDecided, true);

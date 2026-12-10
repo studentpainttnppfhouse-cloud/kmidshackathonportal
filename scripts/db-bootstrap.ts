@@ -259,6 +259,10 @@ function count(n: number, thing: string): string {
 }
 
 async function main(): Promise<boolean> {
+  if (process.env.VERCEL_ENV === "preview") {
+    say("Preview build only. Skip database migrations and publication.");
+    return true;
+  }
   if (!databaseUrl) {
     complain(
       "DATABASE_URL is not set, so there is no database to migrate.\n" +
@@ -341,7 +345,7 @@ async function main(): Promise<boolean> {
         say(`applied the agreed defaults to: ${defaults.updated.join(", ")}.`);
       }
       const english = await applyEnglishOnly(db);
-      await upgradeV2(db);
+      await upgradeV2(db, process.env.VERCEL_ENV === "production");
       const registrations = await db.competitionWorkflow.findMany({
         where: { year: 2027, installKey: { not: null } },
         select: { track: true, status: true, settings: true, opensAt: true, closesAt: true },
@@ -350,7 +354,7 @@ async function main(): Promise<boolean> {
         const track = row.track === "external" ? "external" : "internal";
         const blockers = unresolvedSettings(track, parseSettings(row.settings), row)
           .filter(issue => issue.blocksPublish).map(issue => issue.key);
-        say(`Registration ${track} (${row.status}) publication blockers: ${blockers.join(", ") || "none"}`);
+        say(`Registration ${track} (${row.status}) opens ${row.opensAt?.toISOString()} publication blockers: ${blockers.join(", ") || "none"}`);
       }
       if (english > 0) say(`made ${english} competition form(s) English only.`);
     } catch (error) {

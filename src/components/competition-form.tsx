@@ -17,13 +17,15 @@ import { formatBytes } from "@/lib/attachments";
 import { renderMarkdown } from "@/lib/markdown";
 import type { RegisterState, StageState } from "@/lib/actions/competition-public";
 import { InfoButtons, type InfoDocs } from "@/components/competition-info";
+import { CompetitionTime } from "./competition-time";
+import "./competition-fields.css";
 
 /**
  * Answering a competition form, one lettered part at a time.
  *
  * Every part stays in the DOM (hidden, not unmounted) so the final post carries
  * all of them, but member blocks past the chosen count *are* unmounted: choose
- * four, fill them in, change to one, and members two to four are gone from the
+ * four, fill them in, change to two, and members three to four are gone from the
  * post as well as the screen. The server re-checks the same thing with the same
  * function, so this is a convenience, not the control.
  */
@@ -52,17 +54,20 @@ type Common = {
   submitLabel: string;
   /** Rules, privacy and refund pop-ups. A missing one hides its button. */
   info?: InfoDocs | null;
+  initialStep?: string;
+  /** Drafts and submitted corrections use the same c_ field keys. */
+  draft?: Record<string, string>;
 };
 
 /** Result of saving a draft (applicant accounts only). */
-export type DraftState = { error?: string; ok?: string };
+export type DraftState = { error?: string; ok?: string; savedFiles?: Record<string, string> };
 
 type RegisterProps = Common & {
   mode: "register";
   action: (state: RegisterState, formData: FormData) => Promise<RegisterState>;
   payment?: PaymentPanel | null;
   /** Applicant accounts: saved answers to put back, and the save action. */
-  draft?: Record<string, string>;
+  savedFiles?: Record<string, string>;
   draftAction?: (state: DraftState, formData: FormData) => Promise<DraftState>;
   /** Extra hidden fields posted with both buttons, e.g. the application id. */
   hidden?: Record<string, string>;
@@ -98,9 +103,10 @@ function newKey(): string {
 export function CompetitionForm(props: RegisterProps | StageProps) {
   const register = props.mode === "register";
   const formRef = useRef<HTMLFormElement | null>(null);
-  const [values, setValues] = useState<Values>({});
-  const [step, setStep] = useState(0);
+  const [values, setValues] = useState<Values>(() => props.draft ?? {});
+  const [step, setStep] = useState(() => Math.max(0, props.sections.findIndex(s => s.key === props.initialStep)));
   const [stepError, setStepError] = useState("");
+  const [invalidField, setInvalidField] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [idempotencyKey] = useState(newKey);
 
@@ -112,7 +118,7 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
     register ? async (s: StageState) => s : (props as StageProps).action,
     {} as StageState,
   );
-  const [draftState, draftFormAction] = useActionState(
+  const [draftState, draftFormAction, savingDraft] = useActionState(
     register && (props as RegisterProps).draftAction
       ? (props as RegisterProps).draftAction!
       : async (s: DraftState) => s,
@@ -122,43 +128,9 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
   const serverField = register ? registerState.field : stageState.field;
 
   // --- Saved draft (applicant accounts) ----------------------------------
-  // Fields are uncontrolled, so a saved draft is put back by name once they
-  // exist. Parts of the form that only appear after an earlier answer (member
-  // blocks, follow-up questions) are filled on later passes, as `values`
-  // changes. After any action React resets the form, so the same pass runs
-  // again from the draft plus whatever was typed since.
-  const draft = register ? (props as RegisterProps).draft : undefined;
-  const applied = useRef<Set<string>>(new Set());
-  const valuesRef = useRef(values);
-  valuesRef.current = values;
-  const [pass, setPass] = useState(0);
-
-  useEffect(() => {
-    if (!draft) return;
-    applied.current = new Set();
-    const timer = setTimeout(() => setPass((n) => n + 1), 60);
-    return () => clearTimeout(timer);
-  }, [draft, serverError, draftState]);
-
-  useEffect(() => {
-    const form = formRef.current;
-    if (!draft || !form) return;
-    const wanted = { ...draft, ...valuesRef.current };
-    let changed = false;
-    for (const [name, value] of Object.entries(wanted)) {
-      if (applied.current.has(name)) continue;
-      const found = form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(name)}"]`);
-      if (found.length === 0) continue;
-      found.forEach((el) => {
-        if (el.type === "file") return;
-        if (el.type === "radio" || el.type === "checkbox") el.checked = el.value === value;
-        else el.value = value;
-      });
-      applied.current.add(name);
-      changed = true;
-    }
-    if (changed) setValues(readValues(form));
-  }, [draft, pass, values]);
+  // Use native default values as soon as each field mounts, including conditional
+  // questions. No timer and no second render are needed to display saved answers.
+  const savedFiles = draftState.savedFiles ?? (props.mode === "register" ? props.savedFiles : undefined);
 
   const read = (name: string) => values[name] ?? "";
   const members = register
@@ -167,47 +139,78 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
 
   const sections = props.sections;
   const last = step === sections.length - 1;
+  const focusField = (name: string) => {
+    setInvalidField(name);
+    const index = sections.findIndex(section =>
+      expandSection(section, MAX_MEMBERS).some(q => fieldName(q.id) === name));
+    if (index >= 0) setStep(index);
+    setReviewing(false);
+    requestAnimationFrame(() => {
+      const form = formRef.current;
+      const control = form?.querySelector<HTMLElement>(`[name="${CSS.escape(name)}"], [name="${CSS.escape(name + "__link")}"]`);
+      const target = control?.getAttribute("type") === "hidden"
+        ? control.parentElement?.querySelector<HTMLElement>("button, input[type='checkbox']")
+        : control;
+      target?.focus({ preventScroll: true });
+      target?.parentElement?.scrollIntoView({ block: "center" });
+    });
+  };
 
   // Jump to the part holding the field the server complained about.
   useEffect(() => {
     if (!serverField) return;
-    const index = sections.findIndex((s) =>
-      expandSection(s, MAX_MEMBERS).some((q) => fieldName(q.id) === serverField),
-    );
-    if (index >= 0) {
-      setStep(index);
-      setReviewing(false);
-    }
+    focusField(serverField);
   }, [serverError, serverField, sections]);
 
   const checkSections = (list: CSection[]) => {
     const form = formRef.current;
     if (!form) return "Please reload the page.";
-    const result = validateQuestions(list, new FormData(form), {
+    const validationOnly = new FormData(form);
+    // Validate saved attachments without downloading them. These stand-ins never
+    // reach the submission, whose files are independently checked on the server.
+    for (const [id, fileName] of Object.entries(savedFiles ?? {})) {
+      const key = fieldName(id);
+      const selected = validationOnly.get(key);
+      if ((!selected || (selected instanceof File && !selected.size)) && fileName && !validationOnly.has(key + "__link")) {
+        validationOnly.set(key, new File(["."], "saved.pdf", { type: "application/pdf" }));
+      }
+    }
+    const result = validateQuestions(list, validationOnly, {
       members: register ? (list.some((s) => s.questions.some((q) => q.type === "member_count")) ? null : members) : members,
       maxBytes: props.maxBytes,
       memberNames: register ? undefined : (props as StageProps).team.roster,
     });
     if (!result.ok) {
-      const el = form.querySelector<HTMLElement>(`[name="${result.field ?? ""}"]`);
-      el?.focus();
+      const count = list.flatMap(s => s.questions).find(q => q.type === "member_count");
+      if (result.field) focusField(result.field);
+      else if (!members && count) focusField(fieldName(count.id));
+      else setInvalidField("");
       return result.error;
     }
     return "";
+  };
+
+  const goTo = (index: number) => {
+    setStepError("");
+    setInvalidField("");
+    setReviewing(false);
+    setStep(index);
+    requestAnimationFrame(() => {
+      const form = formRef.current;
+      form?.querySelector<HTMLElement>("fieldset:not([hidden]) > legend")?.focus({ preventScroll: true });
+      form?.scrollIntoView({ block: "start" });
+    });
   };
 
   const next = () => {
     const error = checkSections([sections[step]]);
     setStepError(error);
     if (error) return;
-    setStep((s) => Math.min(s + 1, sections.length - 1));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    goTo(Math.min(step + 1, sections.length - 1));
   };
 
   const back = () => {
-    setStepError("");
-    setStep((s) => Math.max(0, s - 1));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    goTo(Math.max(0, step - 1));
   };
 
   // --- Done -----------------------------------------------------------------
@@ -236,8 +239,9 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
       ref={formRef}
       action={register ? registerAction : stageAction}
       noValidate
-      onChange={() => setValues(readValues(formRef.current))}
-      className="relative space-y-6"
+      onChange={() => { setStepError(""); setInvalidField(""); setValues(readValues(formRef.current)); }}
+      onReset={event => event.preventDefault()}
+      className="cp-form relative space-y-6"
     >
       <input type="hidden" name="formId" value={props.formId} />
       {register ? <input type="hidden" name="idempotencyKey" value={idempotencyKey} /> : null}
@@ -253,17 +257,18 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
       </div>
 
       {sections.length > 1 ? (
-        <ol className="flex flex-wrap gap-1.5" aria-label="Parts of this form">
+        <ol className="cp-form-steps" aria-label="Parts of this form">
           {sections.map((s, i) => (
             <li key={s.key}>
-              <span
-                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 text-xs font-bold ${
-                  i === step ? "bg-brand-solid text-on-brand" : i < step ? "bg-tint text-brand-deep" : "bg-surface-2 text-faint"
-                }`}
+              <button
+                type="button"
+                title={s.title}
+                aria-label={s.title}
+                onClick={() => goTo(i)}
                 aria-current={i === step ? "step" : undefined}
               >
                 {s.key}
-              </span>
+              </button>
             </li>
           ))}
         </ol>
@@ -271,7 +276,7 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
 
       {sections.map((section, index) => (
         <fieldset key={section.key} hidden={index !== step || reviewing} className="space-y-6">
-          <legend className="text-lg font-bold text-ink">{section.title}</legend>
+          <legend className="cp-section-title text-lg font-bold text-ink" tabIndex={-1}>{section.title}</legend>
           {section.intro ? <div className="hs-prose hs-prose-compact text-sm text-muted" dangerouslySetInnerHTML={md(section.intro)} /> : null}
           {register && section.key === "E" && (props as RegisterProps).payment ? (
             <PaymentDetails payment={(props as RegisterProps).payment!} info={props.info} />
@@ -288,12 +293,17 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
             read={read}
             maxBytes={props.maxBytes}
             team={register ? null : (props as StageProps).team}
+            savedFiles={savedFiles}
+            onPick={(name, value) => { setStepError(""); setInvalidField(""); setValues(current => ({ ...current, [name]: value })); }}
+            invalidField={invalidField}
+            error={stepError || serverError}
           />
         </fieldset>
       ))}
 
       {reviewing && !register ? (
         <ReviewPanel
+          roundOne={props.mode === "F"}
           values={values}
           sections={sections}
           members={members}
@@ -307,17 +317,17 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
           <span aria-hidden="true">⚠</span> {stopMessage}
         </p>
       ) : null}
-      {stepError ? (
+      {invalidField ? null : stepError ? (
         <p role="alert" className="hs-feedback hs-feedback-error">
           <span aria-hidden="true">⚠</span> {stepError}
         </p>
-      ) : serverError ? (
+      ) : serverError && !serverField ? (
         <p role="alert" className="hs-feedback hs-feedback-error">
           <span aria-hidden="true">⚠</span> {serverError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="cp-form-actions flex flex-wrap items-center gap-2">
         {step > 0 && !reviewing ? (
           <button type="button" onClick={back} className="hs-btn hs-btn-secondary">
             Back
@@ -352,7 +362,10 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
               setStepError(error);
               if (!error) {
                 setReviewing(true);
-                formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                requestAnimationFrame(() => {
+                  formRef.current?.querySelector<HTMLElement>("[data-review-title]")?.focus({ preventScroll: true });
+                  formRef.current?.scrollIntoView({ block: "start" });
+                });
               }
             }}
           >
@@ -360,8 +373,8 @@ export function CompetitionForm(props: RegisterProps | StageProps) {
           </button>
         )}
         {register && (props as RegisterProps).draftAction ? (
-          <button type="submit" formAction={draftFormAction} className="hs-btn hs-btn-secondary">
-            Save draft
+          <button type="submit" formAction={draftFormAction} className="hs-btn hs-btn-secondary" disabled={savingDraft} aria-busy={savingDraft}>
+            {savingDraft ? "Saving…" : "Save draft"}
           </button>
         ) : null}
       </div>
@@ -422,12 +435,20 @@ function SectionFields({
   read,
   maxBytes,
   team,
+  savedFiles,
+  onPick,
+  invalidField,
+  error,
 }: {
   section: CSection;
   members: number;
   read: (name: string) => string;
   maxBytes: number;
   team: TeamSummary | null;
+  savedFiles?: Record<string, string>;
+  onPick: (name: string, value: string) => void;
+  invalidField: string;
+  error?: string;
 }) {
   const questions = expandSection(section, members);
   const blocks: ReactNode[] = [];
@@ -461,7 +482,14 @@ function SectionFields({
       currentMember = q.member;
     }
     if (!isVisible(q, read)) continue;
-    group.push(<Field key={q.id} q={q} maxBytes={maxBytes} team={team} />);
+    const name = fieldName(q.id);
+    group.push(
+      <div key={q.id} className={invalidField === name ? "cp-invalid" : undefined}>
+        <Field q={q} maxBytes={maxBytes} team={team} initialValue={read(name)}
+          receiptLink={read(name + "__link")} savedFile={savedFiles?.[q.id]} onPick={value => onPick(name, value)} />
+        {invalidField === name && error && <p role="alert" className="mt-2 hs-feedback hs-feedback-error">{error}</p>}
+      </div>,
+    );
   }
   flush();
 
@@ -479,12 +507,9 @@ function SectionFields({
 function Label({ q, htmlFor }: { q: Concrete; htmlFor?: string }) {
   const inner = (
     <>
-      <span className="text-sm font-semibold text-ink">{q.label}</span>
+      <span className="cp-question text-sm font-semibold text-ink">{q.label}{q.required && <span aria-hidden="true" className="text-danger-strong">&nbsp;*</span>}</span>
       {q.required ? (
-        <>
-          <span className="ml-1 text-danger-strong" aria-hidden="true">*</span>
-          <span className="sr-only"> (required)</span>
-        </>
+        <span className="sr-only"> (required)</span>
       ) : null}
     </>
   );
@@ -498,12 +523,21 @@ function Label({ q, htmlFor }: { q: Concrete; htmlFor?: string }) {
 }
 
 function Help({ q }: { q: Concrete }) {
-  return q.help ? <p className="mt-1 text-xs text-faint">{q.help}</p> : null;
+  return q.help ? <p id={`help-${q.id}`} className="cp-help mt-1 text-xs text-faint">{q.help}</p> : null;
 }
 
-export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; team: TeamSummary | null }) {
+export function Field({ q, maxBytes, team, initialValue, savedFile, receiptLink, onPick }: {
+  q: Concrete;
+  maxBytes: number;
+  team: TeamSummary | null;
+  initialValue?: string;
+  savedFile?: string;
+  receiptLink?: string;
+  onPick?: (value: string) => void;
+}) {
   const name = fieldName(q.id);
   const id = `f-${q.id}`;
+  const description = q.help ? `help-${q.id}` : undefined;
 
   switch (q.type) {
     case "display": {
@@ -526,20 +560,18 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
     case "member_count": {
       const options = q.type === "member_count" ? ["2", "3", "4"] : (q.options ?? []);
       return (
-        <fieldset>
+        <fieldset aria-describedby={description}>
           <legend>
             <Label q={q} />
           </legend>
           <Help q={q} />
-          <div className={`mt-2.5 ${q.type === "member_count" ? "flex flex-wrap gap-2" : "space-y-1.5"}`}>
+          <div className="cp-choice-row mt-2.5">
             {options.map((option) => (
               <label
                 key={option}
-                className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-tint/60 ${
-                  q.type === "member_count" ? "border border-line px-3" : ""
-                }`}
+                className="cp-choice text-muted"
               >
-                <input type="radio" name={name} value={option} className="accent-pink-500" />
+                <input type="radio" name={name} value={option} defaultChecked={initialValue === option} className="accent-pink-500" />
                 {option}
               </label>
             ))}
@@ -552,7 +584,7 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
         <div>
           <Label q={q} htmlFor={id} />
           <Help q={q} />
-          <select id={id} name={name} className="hs-input mt-2.5" defaultValue="">
+          <select id={id} name={name} className="hs-input mt-2.5" defaultValue={initialValue ?? ""} aria-describedby={description}>
             <option value="">Choose…</option>
             {(q.options ?? []).map((option) => (
               <option key={option} value={option}>
@@ -563,13 +595,13 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
         </div>
       );
     case "checkboxes":
-      return <CheckboxesField q={q} name={name} />;
+      return <CheckboxesField q={q} name={name} initialValue={initialValue} />;
     case "member_select":
       return (
         <div>
           <Label q={q} htmlFor={id} />
           <Help q={q} />
-          <select id={id} name={name} className="hs-input mt-2.5" defaultValue="">
+          <select id={id} name={name} className="hs-input mt-2.5" defaultValue={initialValue ?? ""} aria-describedby={description}>
             <option value="">Choose…</option>
             {(team?.roster ?? []).map((member) => (
               <option key={member} value={member}>
@@ -581,13 +613,14 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
       );
     case "confirm":
       return (
-        <div className="rounded-xl border border-line p-3">
-          <p className="text-sm text-ink">
+        <div className="cp-confirm rounded-xl border border-line p-3">
+          <p id={id + "-text"} className="text-sm text-ink">
             {q.label}
-            {q.required ? <span className="ml-1 text-danger-strong" aria-hidden="true">*</span> : null}
+            {q.required ? <span className="text-danger-strong" aria-hidden="true">&nbsp;*</span> : null}
           </p>
           <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-deep">
-            <input type="checkbox" name={name} value="yes" className="accent-pink-500" />
+            <input type="checkbox" name={name} value="yes" defaultChecked={initialValue === "yes"}
+              aria-required={q.required} aria-describedby={id + "-text"} className="accent-pink-500" />
             {q.confirmLabel ?? "I confirm"}
           </label>
         </div>
@@ -597,7 +630,7 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
         <div>
           <Label q={q} htmlFor={id} />
           <Help q={q} />
-          <textarea id={id} name={name} rows={4} maxLength={5000} className="hs-input mt-2.5 resize-y" />
+          <textarea id={id} name={name} rows={4} maxLength={5000} defaultValue={initialValue} aria-describedby={description} className="hs-input mt-2.5 resize-y" />
         </div>
       );
     case "document":
@@ -605,11 +638,19 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
         <div>
           <Label q={q} htmlFor={id} />
           <Help q={q} />
-          <FilePicker id={id} name={name} maxBytes={maxBytes} />
+          <FilePicker id={id} name={name} maxBytes={maxBytes} savedFile={savedFile} />
         </div>
       );
     case "proof":
-      return <ProofField q={q} id={id} name={name} maxBytes={maxBytes} />;
+      return <ProofField q={q} id={id} name={name} maxBytes={maxBytes} savedFile={savedFile} receiptLink={receiptLink} />;
+    case "time":
+      return (
+        <div>
+          <Label q={q} htmlFor={id} />
+          <Help q={q} />
+          <CompetitionTime id={id} name={name} label={q.label} initialValue={initialValue} onPick={onPick} required={q.required} />
+        </div>
+      );
     default: {
       const type =
         q.type === "email"
@@ -622,13 +663,11 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
                 ? "url"
                 : "text";
       const placeholder =
-        q.type === "time"
-          ? "14:05"
-          : q.type === "duration"
-            ? "03:45"
-            : q.type === "drive_folder"
-              ? "https://drive.google.com/drive/folders/…"
-              : undefined;
+        q.type === "duration"
+          ? "03:45"
+          : q.type === "drive_folder"
+            ? "https://drive.google.com/drive/folders/…"
+            : undefined;
       return (
         <div>
           <Label q={q} htmlFor={id} />
@@ -637,7 +676,9 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
             id={id}
             name={name}
             type={type}
-            inputMode={q.type === "time" || q.type === "duration" ? "numeric" : undefined}
+            defaultValue={initialValue}
+            aria-describedby={description}
+            inputMode={q.type === "duration" ? "numeric" : undefined}
             placeholder={placeholder}
             maxLength={q.type === "drive_folder" ? 1000 : 500}
             className="hs-input mt-2.5"
@@ -652,8 +693,8 @@ export function Field({ q, maxBytes, team }: { q: Concrete; maxBytes: number; te
  * Tick any number. The ticks themselves are not form fields: one hidden input
  * carries the answer, joined the same way the server reads it.
  */
-function CheckboxesField({ q, name }: { q: Concrete; name: string }) {
-  const [picked, setPicked] = useState<string[]>([]);
+function CheckboxesField({ q, name, initialValue }: { q: Concrete; name: string; initialValue?: string }) {
+  const [picked, setPicked] = useState<string[]>(() => initialValue?.split(CHECKBOX_SEPARATOR).filter(Boolean) ?? []);
   const hidden = useRef<HTMLInputElement>(null);
   const options = q.options ?? [];
   // Written straight away so the form's own change handler reads the new answer.
@@ -668,7 +709,7 @@ function CheckboxesField({ q, name }: { q: Concrete; name: string }) {
         <Label q={q} />
       </legend>
       <Help q={q} />
-      <input ref={hidden} type="hidden" name={name} defaultValue="" />
+      <input ref={hidden} type="hidden" name={name} defaultValue={initialValue ?? ""} />
       <div className="mt-2.5 space-y-1.5">
         {options.map((option) => (
           <label
@@ -689,9 +730,11 @@ function CheckboxesField({ q, name }: { q: Concrete; name: string }) {
   );
 }
 
-function ProofField({ q, id, name, maxBytes }: { q: Concrete; id: string; name: string; maxBytes: number }) {
+function ProofField({ q, id, name, maxBytes, savedFile, receiptLink }: {
+  q: Concrete; id: string; name: string; maxBytes: number; savedFile?: string; receiptLink?: string;
+}) {
   const mode = q.proofMode ?? "either";
-  const [method, setMethod] = useState<"upload" | "link">(mode === "link" ? "link" : "upload");
+  const [method, setMethod] = useState<"upload" | "link">(mode === "link" || (mode === "either" && receiptLink) ? "link" : "upload");
   return (
     <div>
       <Label q={q} htmlFor={method === "upload" ? id : `${id}-link`} />
@@ -714,11 +757,12 @@ function ProofField({ q, id, name, maxBytes }: { q: Concrete; id: string; name: 
         </div>
       ) : null}
       {method === "upload" ? (
-        <FilePicker id={id} name={name} maxBytes={maxBytes} />
+        <FilePicker id={id} name={name} maxBytes={maxBytes} savedFile={savedFile} />
       ) : (
         <input
           id={`${id}-link`}
           name={`${name}__link`}
+          defaultValue={receiptLink}
           type="url"
           placeholder="https://…"
           maxLength={1000}
@@ -735,7 +779,7 @@ function ProofField({ q, id, name, maxBytes }: { q: Concrete; id: string; name: 
  * payment slip fit comfortably in one registration. HEIC is sent as it is:
  * most browsers cannot decode it, and the server accepts it.
  */
-function FilePicker({ id, name, maxBytes }: { id: string; name: string; maxBytes: number }) {
+function FilePicker({ id, name, maxBytes, savedFile }: { id: string; name: string; maxBytes: number; savedFile?: string }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<{ name: string; size: number; preview: string | null } | null>(null);
   const [error, setError] = useState("");
@@ -777,13 +821,18 @@ function FilePicker({ id, name, maxBytes }: { id: string; name: string; maxBytes
   };
 
   return (
-    <div className="mt-2.5">
+    <div className="cp-file mt-2.5">
+      {savedFile && !file && (
+        <p className="mb-2 break-words text-sm text-ink" role="status">
+          <strong>Attached</strong> · {savedFile}
+        </p>
+      )}
       <label
         htmlFor={id}
         className="block cursor-pointer rounded-xl border-2 border-dashed border-line px-4 py-5 text-center transition hover:border-brand"
       >
         <span className="text-sm text-muted">
-          {file ? "Choose a different file" : "Tap to choose a photo or PDF"}
+          {file || savedFile ? "Replace file" : "Choose a photo or PDF"}
         </span>
         <span className="mt-1 block text-xs text-faint">
           One file, up to {formatBytes(maxBytes)}. Photos: PNG, JPG, GIF, WebP, AVIF, HEIC.
@@ -896,12 +945,14 @@ function PaymentDetails({ payment, info }: { payment: PaymentPanel; info?: InfoD
 }
 
 function ReviewPanel({
+  roundOne,
   values,
   sections,
   members,
   team,
   deadlineText,
 }: {
+  roundOne: boolean;
   values: Values;
   sections: CSection[];
   members: number;
@@ -915,7 +966,7 @@ function ReviewPanel({
 
   return (
     <div className="space-y-4 rounded-2xl border-2 border-brand p-4 sm:p-5">
-      <p className="text-lg font-bold text-ink">Check before you submit</p>
+      <p className="text-lg font-bold text-ink" tabIndex={-1} data-review-title>Check before you submit</p>
       <dl className="space-y-2 text-sm">
         <div>
           <dt className="text-faint">Team ID</dt>
@@ -938,8 +989,10 @@ function ReviewPanel({
           </div>
         ) : null}
       </dl>
-      <p className="hs-feedback hs-feedback-error">
-        You may resubmit corrections before the deadline. Keep the folder and sharing settings unchanged after that.
+      <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">
+        {roundOne
+          ? "You may resubmit corrections before the deadline. Keep the folder and sharing settings unchanged after that."
+          : "Check each member’s details before confirming. You cannot edit the confirmation after submission."}
       </p>
     </div>
   );
@@ -957,8 +1010,7 @@ function RegistrationReceipt({ done }: { done: NonNullable<RegisterState["done"]
       <div className="space-y-2 rounded-2xl border border-line p-4">
         <p className="text-sm font-semibold text-ink">Your team&apos;s private link</p>
         <p className="text-xs text-muted">
-          Save this link. It is the only way back to Part F to submit your Round 1 work. Anyone with it can submit for
-          your team, so share it only with your teammates.
+          Save this link to return to Part F and submit your Round 1 work. Keep it private.
           {done.emailed ? " We also emailed it to Member 1." : ""}
         </p>
         <p className="break-all rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs text-ink">{done.continueUrl}</p>

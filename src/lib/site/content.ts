@@ -283,7 +283,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [
         { value: "2 to 4", label: "team size" },
         { value: "150", label: "external team places" },
-        { value: "23", label: "finalist teams" },
+        { value: "25", label: "finalist teams" },
         { value: "2 days", label: "on-site final" },
       ],
     },
@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The **top 23 teams overall** meet at the on-site final on **21 to 22 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. See the rules for limits on AI and outside assistance.",
+        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The **top 25 teams overall** meet at the on-site final on **21 to 22 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. See the rules for limits on AI and outside assistance.",
       image: none(),
     },
     {
@@ -331,7 +331,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         points: [
           "Teams made entirely of KMIDS students.",
           "Up to three teams per school.",
-          "The top 23 teams overall advance to the final.",
+          "The top 25 teams overall advance to the final.",
         ],
         image: none(),
       },
@@ -343,7 +343,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           "Grades 9 to 12 and eligible recent graduates in Thailand.",
           "One school per team unless granted an exception. Up to three teams per school.",
           "Up to 150 teams.",
-          "The top 23 teams overall advance to the final.",
+          "The top 25 teams overall advance to the final.",
         ],
         image: none(),
       },
@@ -354,10 +354,10 @@ export const DEFAULT_CONTENT: SiteContent = {
       heading: "Timeline",
       intro: "",
       items: [
-        { date: "11 December 2026", title: "Registration opens", body: "Register a team of 2 to 4 students online." },
+        { date: "11 December 2026", title: "Registration opens", body: "Registration opens at noon Bangkok time. Sign in to register a team of 2 to 4 students." },
         { date: "14 February 2027", title: "Round 1 closes", body: "Complete registration and submit your MP4 pitch, PDF slides and one-page PDF summary before 17:00 Bangkok time." },
         { date: "17 to 28 February 2027", title: "Round 1 judging", body: "Judges score every entry against the published criteria." },
-        { date: "8 March 2027", title: "Finalists announced", body: "The top 23 teams overall go through." },
+        { date: "8 March 2027", title: "Finalists announced", body: "The top 25 teams overall go through." },
         { date: "17 March 2027", title: "Team confirmation", body: "Finalists confirm their full team will attend." },
         { date: "21 to 22 March 2027", title: "On-site final", body: "Develop your project on 21 March. Pitch and attend the awards on 22 March." },
       ],
@@ -367,7 +367,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "prizes",
       heading: "Prizes and awards",
       intro:
-        "The top five teams earn Gold, the next eight Silver and the remaining ten Bronze. The three highest-scoring Gold teams earn Excellence Awards. Non-finalists with complete entries receive participation e-certificates.",
+        "Finalists receive Gold, Silver or Bronze medals by rank. The three highest-scoring Gold teams earn Excellence Awards. Non-finalists with complete entries receive participation e-certificates.",
       items: [
         { title: "1st place", value: "TBA", body: "Excellence Award", image: none() },
         { title: "2nd place", value: "TBA", body: "Excellence Award", image: none() },
@@ -383,11 +383,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [
         {
           title: "Register your team",
-          body: "Registration opens 11 December 2026. Choose your track and register a team of 2 to 4 students. Each member submits ID and completes the consent form. External teams pay 599 THB per team. KMIDS teams are free.",
+          body: "Create one applicant account for your team of 2 to 4. Choose your track and save your progress. External teams pay 599 THB and provide one ID per member. KMIDS teams are free and need no ID uploads.",
         },
         {
           title: "Round 1, online",
-          body: "By 17:00 Bangkok time on 14 February 2027, submit a four-minute MP4 pitch or shorter, PDF slides and a one-page PDF summary in at least 10-point type. Use English. No prototype is required.",
+          body: "After registering, open Round 1 in Applications and share one Google Drive folder by 17:00 Bangkok time on 14 February 2027. Include a four-minute MP4 pitch or shorter, PDF slides and a one-page PDF summary in at least 10-point type. Use English. No prototype is required.",
         },
         {
           title: "Finalists are chosen",
@@ -404,7 +404,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "judging",
       heading: "Judging criteria",
       intro:
-        `Four judges score each team independently on a 0 to 9 scale. Judges: ${TBA}.`,
+        `Five categories make up the overall score.`,
       items: [
         { title: "Novelty & Innovation (30%)", body: "How new and original the idea is." },
         { title: "Business Model & Commercial Viability (25%)", body: "Whether the idea could work as a real product or service." },

@@ -138,6 +138,7 @@ const httpsUrl = z
   .refine((value) => value === "" || /^https:\/\/[^\s"'<>]+$/i.test(value), "Links must start with https://");
 
 export const settingsSchema = z.object({
+  applicationPortalApplied: z.boolean().default(false),
   v2Applied: z.boolean().default(false),
   privacyPending: z.boolean().default(false),
   rulesUrl: httpsUrl.default(""),
