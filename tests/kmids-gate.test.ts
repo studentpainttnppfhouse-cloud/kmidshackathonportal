@@ -49,7 +49,7 @@ test("the server only starts an internal draft after both answers are yes", () =
 
 test("internal entry points all go through the questions", () => {
   // The homepage internal button and the printed /register/internal link.
-  assert.match(src("src/components/site/site-view.tsx"), /card=\{\{ \.\.\.s\.internal, price: INTERNAL_LABEL, points: INTERNAL_POINTS \}\}\s*href=\{GATE_PATH\}/);
+  assert.match(src("src/components/site/site-view.tsx"), /card=\{\{ \.\.\.s\.internal, points: INTERNAL_POINTS \}\}\s*href=\{GATE_PATH\}/);
   assert.match(src("src/app/register/[track]/page.tsx"), /if \(track === "internal"\) redirect\(GATE_PATH\)/);
   assert.equal(GATE_PATH, "/register/check");
   // My application: the internal Start button only exists after Yes + Yes.
@@ -61,7 +61,9 @@ test("internal entry points all go through the questions", () => {
 
 test("the internal track is never described as free", () => {
   const view = src("src/components/site/site-view.tsx");
-  assert.match(view, /const INTERNAL_LABEL = "Internal only";/);
+  // External first, then a compact internal box with no price line.
+  assert.ok(view.indexOf("card={s.external}") < view.indexOf("card={{ ...s.internal"));
+  assert.match(view, /\{compact \? null : <Price value=\{card\.price\} \/>\}/);
   assert.match(view, /const INTERNAL_POINTS = \["Teams made up entirely of KMIDS students\."\];/);
   for (const file of [
     "src/lib/site/content.ts",

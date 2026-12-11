@@ -241,23 +241,23 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
 }
 
 /** "599 BAHT per team": the amount very large, the unit small on the line below. */
-function Price({ value, label = false }: { value: string; label?: boolean }) {
+function Price({ value }: { value: string }) {
   const m = /^(.+?)\s+(per\s+.+)$/i.exec(value.trim());
   return (
-    <p className={label ? "kh-track-price kh-track-price--label" : "kh-track-price"}>
+    <p className="kh-track-price">
       <span className="kh-price-big">{m ? m[1] : value}</span>
       {m ? <span className="kh-price-unit">{m[2]}</span> : null}
     </p>
   );
 }
 
-function TrackPanel({ card, href, cta, note, label = false }: { card: SectionOf<"tracks">["external"]; href: string; cta: string; note?: string; label?: boolean }) {
+function TrackPanel({ card, href, cta, note, compact = false }: { card: SectionOf<"tracks">["external"]; href: string; cta: string; note?: string; compact?: boolean }) {
   return (
-    <article className="kh-track-panel">
+    <article className={compact ? "kh-track-panel kh-track-panel--compact" : "kh-track-panel"}>
       <div className="kh-track-main">
         <h3>{card.name}</h3>
         <p className="kh-track-desc">{card.audience}</p>
-        <Price value={card.price} label={label} />
+        {compact ? null : <Price value={card.price} />}
       </div>
       <div className="kh-track-side">
         <ul className="kh-points">
@@ -277,14 +277,14 @@ function TrackPanel({ card, href, cta, note, label = false }: { card: SectionOf<
 }
 
 /**
- * The internal panel never shows a price or extra rules, whatever older saved
- * copy says: only that it is for teams made up entirely of KMIDS students.
+ * The internal panel is a smaller box with no price line and no extra rules,
+ * whatever older saved copy says: only that it is for teams made up entirely
+ * of KMIDS students.
  */
-const INTERNAL_LABEL = "Internal only";
 const INTERNAL_POINTS = ["Teams made up entirely of KMIDS students."];
 
 /**
- * Both tracks, same design. Internal goes through the two KMIDS questions
+ * Both tracks, external first. Internal goes through the two KMIDS questions
  * (GATE_PATH) before any form; external goes straight to registration.
  */
 function Tracks({ s, externalCta, internalCta }: { s: SectionOf<"tracks">; externalCta: string; internalCta: string }) {
@@ -293,14 +293,14 @@ function Tracks({ s, externalCta, internalCta }: { s: SectionOf<"tracks">; exter
       <div className="kh-wrap">
         <Heading intro="Teams of 2 to 4 students can apply. Each student may join one team only.">Registration</Heading>
         <div className="kh-tracks kh-tracks--panels">
+          <TrackPanel card={s.external} href={REGISTER_EXTERNAL} cta={externalCta} />
           <TrackPanel
-            card={{ ...s.internal, price: INTERNAL_LABEL, points: INTERNAL_POINTS }}
+            card={{ ...s.internal, points: INTERNAL_POINTS }}
             href={GATE_PATH}
             cta={internalCta}
             note="KMIDS students only. Teams with students from other schools are disqualified."
-            label
+            compact
           />
-          <TrackPanel card={s.external} href={REGISTER_EXTERNAL} cta={externalCta} />
         </div>
       </div>
     </section>

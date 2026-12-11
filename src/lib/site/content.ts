@@ -327,7 +327,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       internal: {
         name: "Internal",
         audience: "KMIDS students",
-        price: "Internal only",
+        price: "",
         points: ["Teams made up entirely of KMIDS students."],
         image: none(),
       },
