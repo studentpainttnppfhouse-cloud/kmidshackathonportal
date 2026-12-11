@@ -280,7 +280,7 @@ function stageH(track: Track): CStage {
 // Internal track (section 6)
 // ---------------------------------------------------------------------------
 
-const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member. KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 20-21 March 2027.
+const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 20. We email the link to every member. KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 20-21 March 2027.
 
 Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF pitch deck, and a one-page PDF Impact Brief (minimum 10 pt). All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
@@ -412,7 +412,7 @@ function internalSections(): CSection[] {
 // External track (section 7)
 // ---------------------------------------------------------------------------
 
-const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member uploads one student ID card, national ID card or passport. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
+const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member uploads one student ID card, national ID card or passport. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 20. We email the link to every member. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
 
 The Round 1 registration fee is 599 THB per team. The top 25 teams overall advance to the final at KMIDS on 20-21 March 2027. Paying the fee does not guarantee a finalist place.
 

@@ -151,7 +151,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         <section className="mt-8 space-y-6 border-t border-line pt-6">
           <h2 className="text-lg font-bold text-ink">Consent forms</h2>
           <p className="text-sm text-muted">
-            Each member signs here, with a parent or guardian if they are under 18. Part 1 opens once the organizers confirm your registration
+            Each member signs here, with a parent or guardian if they are under 20. Part 1 opens once the organizers confirm your registration
             and documents. Part 2 opens only if your team is selected for the final. Each member signs on their own card,
             and you can come back to this page at any time before the event.
           </p>

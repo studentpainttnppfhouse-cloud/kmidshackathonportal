@@ -209,7 +209,7 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
                           <div className="mt-1 space-y-0.5 text-muted">
                             <p>Signed {bangkokTimestamp(new Date(e.signedAt))}</p>
                             {e.adult ? (
-                              <p>Signed alone: 18 or older on the day of signing.</p>
+                              <p>Signed alone: 20 or older on the day of signing.</p>
                             ) : (
                               <p>
                                 Guardian: {e.guardianName} ({e.relationship}) · {e.guardianPhone} · {e.guardianEmail}

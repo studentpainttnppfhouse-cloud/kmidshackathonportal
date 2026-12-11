@@ -71,7 +71,7 @@ export function ConsentSettingsForm({
         The consent wording is approved. Teams can open it.
       </label>
       <p className="text-xs text-faint">
-        Sending a consent email makes a new team link. Older links stop working. Members who are 18 or older on the
+        Sending a consent email makes a new team link. Older links stop working. Members who are 20 or older on the
         day they sign may sign without a guardian.
       </p>
 

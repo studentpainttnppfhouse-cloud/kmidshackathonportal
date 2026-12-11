@@ -52,7 +52,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Consent forms.</strong> Each member signs a consent form for Round 1 and, if the team
-        reaches the final, for Round 2. Members under 18 sign with a parent or guardian. We keep the
+        reaches the final, for Round 2. Members under 20 sign with a parent or guardian. We keep the
         member&apos;s date of birth (to check who may sign alone), the guardian&apos;s name, relationship
         to the student, phone number and email address, the signatures, and the record of the consent
         given. The Round 2 form also asks for an emergency contact, how the member goes home after each
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
 
       <h2>Children and parental consent</h2>
       <p>
-        Participants are secondary school students, so many are under 18. For students who are
+        Participants are secondary school students, so many are under 20. For students who are
         minors, a parent or guardian is asked to give consent for the team&apos;s participation, and
         again for the on-site final. If you are a parent or guardian and have a question or want to
         withdraw consent, contact us at the addresses below.
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
       <p>
         Under the PDPA you may ask to see the personal data we hold about you, to correct it, to have
         it deleted, to restrict or object to how we use it, and to withdraw consent you have given.
-        For a student under 18, a parent or guardian may make the request. Write to us using the
+        For a student under 20, a parent or guardian may make the request. Write to us using the
         contact details below and we will reply as soon as we reasonably can. You may also complain
         to the Thai personal data protection authority.
       </p>

@@ -61,7 +61,7 @@ test("one member signing leaves the other members and Round 1 untouched", () => 
 test("the approved 2027 wording names the theme and the final dates, without the 2026 release clauses", () => {
   for (const draft of [DRAFT_ROUND1, DRAFT_ROUND2]) {
     assert.doesNotMatch(draft, /DRAFT/);
-    assert.match(draft, /18 or older on the day they sign may sign alone/);
+    assert.match(draft, /20 or older on the day they sign may sign alone/);
     assert.ok(draft.includes(CONSENT_EVENT.theme));
     assert.doesNotMatch(draft, /liabilit|medical cost|property damage|—/i);
     assert.doesNotMatch(draft, archived);
@@ -150,16 +150,17 @@ test("ages are whole years on the day of signing", () => {
   assert.equal(ageOn("", "2027-02-14"), null);
 });
 
-test("members under 18 need a guardian; members 18 or older may sign alone", () => {
+test("members under 20 need a guardian; members 20 or older may sign alone", () => {
   const under = validateConsentEntry(1, { ...minor, guardianName: "" }, "2027-01-10");
   assert.equal(under.ok, false);
   const withGuardian = validateConsentEntry(1, minor, "2027-01-10");
   assert.ok(withGuardian.ok && !withGuardian.data.adult && withGuardian.data.guardian?.guardianName === "Fictional Parent");
-  const adult = validateConsentEntry(1, { dateOfBirth: "2008-01-01", agreed: true }, "2027-01-10");
+  const adult = validateConsentEntry(1, { dateOfBirth: "2007-01-10", agreed: true }, "2027-01-10");
   assert.ok(adult.ok && adult.data.adult && adult.data.guardian === null);
-  // The day before an 18th birthday still needs a guardian.
-  assert.equal(validateConsentEntry(1, { dateOfBirth: "2009-01-11", agreed: true }, "2027-01-10").ok, false);
-  assert.equal(validateConsentEntry(1, { dateOfBirth: "2008-01-01", agreed: false }, "2027-01-10").ok, false);
+  // An 18 or 19 year old, and the day before a 20th birthday, still need a guardian.
+  assert.equal(validateConsentEntry(1, { dateOfBirth: "2008-01-01", agreed: true }, "2027-01-10").ok, false);
+  assert.equal(validateConsentEntry(1, { dateOfBirth: "2007-01-11", agreed: true }, "2027-01-10").ok, false);
+  assert.equal(validateConsentEntry(1, { dateOfBirth: "2007-01-01", agreed: false }, "2027-01-10").ok, false);
   assert.equal(validateConsentEntry(1, { ...minor, dateOfBirth: "" }, "2027-01-10").ok, false);
 });
 
@@ -198,6 +199,15 @@ test("boot approval fills untouched wording and due dates once, and keeps organi
   // Runs once: an organizer who later withdraws approval is not overruled.
   const withdrawn = { ...fresh, consentApproved: false };
   assert.deepEqual(approve2027(withdrawn, 2027), withdrawn);
+  // Already approved with the age-18 wording: the wording moves, approval and dates stay.
+  const age18 = { ...fresh, consentRound1Text: PREVIOUS_DRAFTS[PREVIOUS_DRAFTS.length - 2], consentRound2Text: "Staff text" };
+  assert.match(age18.consentRound1Text, /18 or older/);
+  const moved = approve2027(age18, 2027);
+  assert.equal(moved.consentRound1Text, DRAFT_ROUND1);
+  assert.equal(moved.consentRound2Text, "Staff text");
+  assert.equal(moved.consentApproved, true);
+  // A text staff emptied on purpose is not refilled.
+  assert.equal(approve2027({ ...fresh, consentRound1Text: "" }, 2027).consentRound1Text, "");
   // Other years are left alone.
   assert.deepEqual(approve2027(parseSettings({}), 2028), parseSettings({}));
 });
@@ -209,6 +219,10 @@ test("the final is 20–21 March 2027 everywhere, and saved copy is moved too", 
   }
   assert.match(RULES_V2, /\*\*20 March 2027: Project Development Day/);
   assert.match(RULES_V2, /\*\*21 March 2027: Presentation & Award Day/);
+  assert.equal(
+    updateConsentText("After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member."),
+    CONSENT_INTRO_SENTENCE,
+  );
   for (const [from, to] of DATE_FIXES) {
     assert.equal(updateConsentText(`x ${from} y`), `x ${to} y`);
     assert.equal(updateConsentText(`x ${to} y`), `x ${to} y`);
