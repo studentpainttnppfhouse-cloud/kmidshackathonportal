@@ -22,7 +22,11 @@ import { TimelineZigzag } from "@/components/site/timeline-zigzag";
 import { JudgingChart } from "@/components/site/judging-chart";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
 import { fontVars } from "@/components/site/hero-fonts";
+import { StatsMarquee } from "@/components/site/home/stats-marquee";
+import { ThemesCarousel } from "@/components/site/home/themes-carousel";
+import { MoreInfo } from "@/components/site/home/more-info";
 import type { CSSProperties } from "react";
+import "./home/home.css";
 
 const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
 
@@ -62,6 +66,14 @@ export function Watermark({ text, className = "" }: { text: string; className?: 
  * preview, so what a head checks is what visitors get. It is a server
  * component: the only client code is the top bar.
  */
+
+/** Homepage order. About sits near the bottom so people read the prompt and themes first. */
+const HOME_ORDER: Section["type"][] = ["hero", "stats", "themes", "tracks", "timeline", "prizes", "partners", "contact", "about"];
+const HOME_HIDDEN = new Set<Section["type"]>(["how", "judging", "faq"]);
+const homeRank = (t: Section["type"]) => {
+  const i = HOME_ORDER.indexOf(t);
+  return i < 0 ? HOME_ORDER.length : i;
+};
 
 /** Three nav groups. Each links to the first of its sections that is on the page. */
 const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
@@ -153,14 +165,7 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
   return (
     <section id={SECTION_ANCHOR.stats} className="kh-stats-band kh-light" aria-label="Key numbers">
       <div className="kh-wrap">
-        <ul className="kh-stats">
-          {s.items.map((item, i) => (
-            <li key={i}>
-              <span className="kh-stat-value">{item.value}</span>
-              <span className="kh-stat-label">{item.label}</span>
-            </li>
-          ))}
-        </ul>
+        <StatsMarquee items={s.items} />
       </div>
     </section>
   );
@@ -193,15 +198,13 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
     <section id={SECTION_ANCHOR.themes} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid kh-grid--3">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-card">
-              <Slot slot={item.image} label="challenge area" ratio={[3, 2]} />
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+        <ThemesCarousel
+          slides={s.items.map((item) => ({
+            title: item.title,
+            body: item.body,
+            image: item.image.imageId ? <Slot slot={item.image} label="challenge area" ratio={[3, 2]} /> : undefined,
+          }))}
+        />
       </div>
     </section>
   );
@@ -473,7 +476,11 @@ export function SiteView({
   content: SiteContent;
   preview?: boolean;
 }) {
-  const sections = visibleSections(content).filter((s) => SHOW_HOSTED_BY || s.type !== "partners");
+  const sections = visibleSections(content)
+    .filter((s) => SHOW_HOSTED_BY || s.type !== "partners")
+    // How, Judging and FAQ live on their own /info pages now.
+    .filter((s) => !HOME_HIDDEN.has(s.type))
+    .sort((a, b) => homeRank(a.type) - homeRank(b.type));
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
@@ -527,6 +534,9 @@ export function SiteView({
         {sections.map((section) => (
           <div key={section.id}>{render(section)}</div>
         ))}
+        <div>
+          <MoreInfo />
+        </div>
       </main>
       <Footer rulesUrl={rulesUrl} />
       {preview ? <p className="kh-ribbon">Draft preview</p> : null}

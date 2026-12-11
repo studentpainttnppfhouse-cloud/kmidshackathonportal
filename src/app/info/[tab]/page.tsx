@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 import { DEFAULT_CONTENT, visibleSections, type SectionOf } from "@/lib/site/content";
 import { safeHref } from "@/lib/url";
 import { loadPublished } from "@/lib/site/server";
-import { getApplicant } from "@/lib/applicant/session";
-import { ApplicantNavProvider } from "@/components/applicant-nav";
 import { SiteNav } from "@/components/site/site-nav";
 import { About, Faq, How, Judging } from "@/components/site/site-view";
 import { fontVars } from "@/components/site/hero-fonts";
@@ -32,7 +30,6 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
   if (!isInfoSlug(tab)) notFound();
 
   const content = (await loadPublished()) ?? DEFAULT_CONTENT;
-  const applicant = await getApplicant().catch(() => null);
   const sections = visibleSections(content);
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
@@ -56,7 +53,7 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
   }
 
   return (
-    <ApplicantNavProvider signedIn={applicant !== null}>
+    <>
       <div className="kh-site kh-info" id="top" style={fontVars as CSSProperties}>
         <a className="kh-skip" href="#kh-main">
           Skip to content
@@ -116,6 +113,6 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
           </nav>
         </main>
       </div>
-    </ApplicantNavProvider>
+    </>
   );
 }
