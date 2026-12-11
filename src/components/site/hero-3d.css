@@ -20,13 +20,13 @@
   --hint-o: 1;
 
   position: relative;
-  height: 420vh;
+  height: 190vh;
   background: var(--h3d-navy);
   color: #fff;
 }
 @media (max-width: 700px) {
   .h3d {
-    height: 380vh;
+    height: 165vh;
   }
 }
 .h3d-sticky {
