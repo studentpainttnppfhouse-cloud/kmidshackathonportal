@@ -45,7 +45,7 @@ function englishOnly(text: string): string {
 }
 
 /** A huge title behind the section, one letter per span (About and Timeline). */
-function Watermark({ text, className = "" }: { text: string; className?: string }) {
+export function Watermark({ text, className = "" }: { text: string; className?: string }) {
   return (
     <span className={`kh-about-mark ${className}`} aria-hidden="true">
       {Array.from(text).map((ch, i) => (
@@ -71,7 +71,7 @@ const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
 ];
 
 /** A picture, or a dashed placeholder that shows where one will go. */
-function Slot({
+export function Slot({
   slot,
   label,
   ratio,
@@ -107,7 +107,7 @@ function Slot({
   );
 }
 
-function Markdown({ source, className = "kh-prose" }: { source: string; className?: string }) {
+export function Markdown({ source, className = "kh-prose" }: { source: string; className?: string }) {
   // renderMarkdown escapes before it interprets, so its output is safe to inject.
   return <div className={className} dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }} />;
 }
@@ -127,7 +127,7 @@ function Opens({ external }: { external: string }) {
   return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons external={external} />} />;
 }
 
-function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
+export function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
   return (
     <>
       {eyebrow ? <p className="kh-eyebrow">{eyebrow}</p> : null}
@@ -166,7 +166,7 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
   );
 }
 
-function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
+export function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
     <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
       <Watermark text={s.heading} />
@@ -307,7 +307,7 @@ function publicRegistrationCopy(text: string) {
     .replace("The Internal track is free. The External track costs", "Registration costs");
 }
 
-function How({ s }: { s: SectionOf<"how"> }) {
+export function How({ s }: { s: SectionOf<"how"> }) {
   return (
     <section id={SECTION_ANCHOR.how} className="kh-section kh-light kh-how">
       <div className="kh-wrap">
@@ -325,7 +325,7 @@ function How({ s }: { s: SectionOf<"how"> }) {
   );
 }
 
-function Judging({ s }: { s: SectionOf<"judging"> }) {
+export function Judging({ s }: { s: SectionOf<"judging"> }) {
   return (
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale kh-judging">
       <div className="kh-wrap">
@@ -336,7 +336,7 @@ function Judging({ s }: { s: SectionOf<"judging"> }) {
   );
 }
 
-function Faq({ s }: { s: SectionOf<"faq"> }) {
+export function Faq({ s }: { s: SectionOf<"faq"> }) {
   return (
     <section id={SECTION_ANCHOR.faq} className="kh-section kh-light kh-faq-section">
       <div className="kh-wrap">
