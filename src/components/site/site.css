@@ -2958,3 +2958,37 @@ body:has(.kh-site) .hs-cookie {
     font-size: 17px;
   }
 }
+
+/* The internal panel: a smaller box under the external one, no price line. */
+.kh-site .kh-track-panel--compact {
+  gap: 16px;
+  padding: clamp(18px, 2.4vw, 26px) clamp(20px, 2.8vw, 32px);
+}
+.kh-site .kh-track-panel--compact h3 {
+  margin: 0 0 4px;
+  font-size: clamp(24px, 2.6vw, 30px);
+}
+.kh-site .kh-track-panel--compact .kh-track-desc {
+  margin: 0;
+}
+.kh-site .kh-track-panel--compact .kh-track-cta {
+  margin-top: 12px;
+}
+.kh-site .kh-track-panel--compact .kh-points li {
+  font-size: 17px;
+}
+.kh-site .kh-track-panel--compact .kh-track-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+@media (min-width: 760px) {
+  .kh-site .kh-track-panel--compact .kh-track-cta {
+    justify-content: flex-start;
+  }
+  .kh-site .kh-track-panel--compact .kh-track-cta .kh-pill {
+    width: auto;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}

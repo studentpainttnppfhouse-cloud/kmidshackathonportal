@@ -1,5 +1,6 @@
 "use server";
 
+import { internalStartAllowed } from "@/lib/competition/kmids-gate";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -256,6 +257,9 @@ export async function startApplication(data: FormData): Promise<void> {
 
   const track = data.get("track");
   if (track !== "external" && track !== "internal") redirect(APPLICATIONS_PATH);
+  // Internal is free and KMIDS only: both questions must have been answered
+  // yes in the portal. Anyone else is sent to the external track.
+  if (track === "internal" && !internalStartAllowed(data)) redirect(`${APPLICATIONS_PATH}?track=external&error=kmids`);
   const loaded = await loadTrackWorkflow(track);
   if (!loaded) redirect(`${APPLICATIONS_PATH}?error=unavailable`);
   if (!canStartApplication(0, availability(loaded.workflow)).ok) redirect(APPLICATIONS_PATH + "?error=closed");

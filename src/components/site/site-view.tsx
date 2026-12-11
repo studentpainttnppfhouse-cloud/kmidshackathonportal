@@ -22,6 +22,7 @@ import { Hero3D } from "@/components/site/hero-3d";
 import { TimelineZigzag } from "@/components/site/timeline-zigzag";
 import { JudgingChart } from "@/components/site/judging-chart";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
+import { GATE_PATH } from "@/lib/competition/kmids-gate";
 import { fontVars } from "@/components/site/hero-fonts";
 import { StatsMarquee } from "@/components/site/home/stats-marquee";
 import { ThemesCarousel } from "@/components/site/home/themes-carousel";
@@ -250,31 +251,56 @@ function Price({ value }: { value: string }) {
   );
 }
 
-function Tracks({ s, externalCta }: { s: SectionOf<"tracks">; externalCta: string }) {
+function TrackPanel({ card, href, cta, note, compact = false }: { card: SectionOf<"tracks">["external"]; href: string; cta: string; note?: string; compact?: boolean }) {
+  return (
+    <article className={compact ? "kh-track-panel kh-track-panel--compact" : "kh-track-panel"}>
+      <div className="kh-track-main">
+        <h3>{card.name}</h3>
+        <p className="kh-track-desc">{card.audience}</p>
+        {compact ? null : <Price value={card.price} />}
+      </div>
+      <div className="kh-track-side">
+        <ul className="kh-points">
+          {card.points.map((point, i) => (
+            <li key={i}>{point}</li>
+          ))}
+        </ul>
+        {note ? <p className="kh-track-note">{note}</p> : null}
+        <div className="kh-actions kh-track-cta">
+          <a className="kh-pill" href={href}>
+            {cta}
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
 
-  const card = s.external;
+/**
+ * The internal panel is a smaller box with no price line and no extra rules,
+ * whatever older saved copy says: only that it is for teams made up entirely
+ * of KMIDS students.
+ */
+const INTERNAL_POINTS = ["Teams made up entirely of KMIDS students."];
+
+/**
+ * Both tracks, external first. Internal goes through the two KMIDS questions
+ * (GATE_PATH) before any form; external goes straight to registration.
+ */
+function Tracks({ s, externalCta, internalCta }: { s: SectionOf<"tracks">; externalCta: string; internalCta: string }) {
   return (
     <section id={SECTION_ANCHOR.tracks} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro="Teams of 2 to 4 students can apply. Each student may join one team only.">Registration</Heading>
         <div className="kh-tracks kh-tracks--panels">
-              <article className="kh-track-panel">
-                <div className="kh-track-main">
-                  <h3>{card.name}</h3>
-                <p className="kh-track-desc">{card.audience}</p>
-                <Price value={card.price} />
-              </div>
-              <div className="kh-track-side">
-                <ul className="kh-points">
-                  {card.points.map((point, i) => (
-                    <li key={i}>{point}</li>
-                  ))}
-                </ul>
-                <div className="kh-actions kh-track-cta">
-                    <a className="kh-pill" href={REGISTER_EXTERNAL}>{externalCta}</a>
-                  </div>
-                </div>
-              </article>
+          <TrackPanel card={s.external} href={REGISTER_EXTERNAL} cta={externalCta} />
+          <TrackPanel
+            card={{ ...s.internal, points: INTERNAL_POINTS }}
+            href={GATE_PATH}
+            cta={internalCta}
+            note="KMIDS students only. Teams with students from other schools are disqualified."
+            compact
+          />
         </div>
       </div>
     </section>
@@ -330,13 +356,13 @@ function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   );
 }
 
-// Keep saved homepage copy in sync with the public, external-only entry point.
+// The homepage shows both tracks again. Saved copy is shown as written,
+// except that the internal track is never described as free.
 function publicRegistrationCopy(text: string) {
+  // The public site never calls the internal track free.
   return englishOnly(text)
-    .replace("Choose your track and save your progress.", "Save your progress and return to finish registration.")
     .replace(" KMIDS teams are free and need no ID uploads.", "")
-    .replace("KMIDS students enter the Internal track. Students from other schools enter the External track.", "This registration is for students from other schools.")
-    .replace("The Internal track is free. The External track costs", "Registration costs");
+    .replace("The Internal track is free. The External track costs", "The External track costs");
 }
 
 export function How({ s }: { s: SectionOf<"how"> }) {
@@ -519,6 +545,7 @@ export function SiteView({
   const sections = homeSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
+  const internalCta = hero?.internalCta || "Register: KMIDS students";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
   const links = buildNavLinks(sections);
@@ -539,7 +566,7 @@ export function SiteView({
       case "themes":
         return <Themes s={s} />;
       case "tracks":
-        return <Tracks s={s} externalCta={externalCta} />;
+        return <Tracks s={s} externalCta={externalCta} internalCta={internalCta} />;
       case "timeline":
         return <Timeline s={s} />;
       case "prizes":

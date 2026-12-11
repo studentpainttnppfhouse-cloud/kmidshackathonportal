@@ -57,14 +57,14 @@ body:has(.admissions){background:#efe6d2}
 @media(max-width:355px){.ad-header .ad-wrap{gap:4px}.ad-header nav{gap:9px}.ad-logo img{width:53px}.ad-program{flex-wrap:wrap}.ad-step{padding-inline:12px;column-gap:8px}.ad-action{justify-content:end}}
 
 .admissions h1,.ad-page h1{font:600 clamp(3.5rem,6vw,5rem)/.96 var(--f-title);letter-spacing:.012em;text-transform:uppercase;margin-top:8px}
-.ad-logo span,.admissions .ad-program h2,.admissions .ad-dates h2,.admissions .ad-choose h2{font:700 1.85rem/1.12 var(--f-label);letter-spacing:0}
+.ad-logo span,.admissions .ad-program h2,.admissions .ad-dates h2,.admissions .ad-choose>h2{font:700 1.85rem/1.12 var(--f-label);letter-spacing:0}
 .ad-logo span{font-size:1.5rem}
 .ad-number:not(.is-done){font:400 1.3rem/1 var(--f-pixel)}
 .ad-program{background-color:#1f2a4f;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:38px 38px;color:white}
 .ad-program h2,.ad-program .ad-team strong{color:#fff}
 .ad-program .ad-kicker{color:#f7c6d6}
 .ad-summary dt,.ad-kicker{color:var(--accent)}
-.admissions .ad-dates h2,.admissions .ad-choose h2{font:600 3rem/.98 var(--f-title);text-transform:uppercase;letter-spacing:.01em}
+.admissions .ad-dates h2,.admissions .ad-choose>h2{font:600 3rem/.98 var(--f-title);text-transform:uppercase;letter-spacing:.01em}
 .admissions .ad-button:hover:enabled{background:var(--accent)}
 .admissions .ad-date,.admissions .ad-state{font-variant-numeric:tabular-nums}
 .admissions .ad-step .ad-copy h3{font-size:1.125rem;letter-spacing:-.02em}
@@ -101,3 +101,21 @@ body:has(.admissions){background:#efe6d2}
 }
 @media(max-width:720px){.ap-card{border-radius:12px}}
 .ad-promptlink{margin:0;padding:14px clamp(18px,3vw,34px) 20px;border-top:1px solid var(--line)}
+/* Track chooser: two cards side by side, then the questions or the Start button. */
+.ad-tracks{display:grid;gap:20px}
+.ad-track-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ad-track-card{display:grid;gap:8px;align-content:start;text-align:left;padding:22px;border:2px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s ease,box-shadow .15s ease}
+.ad-track-card:hover{border-color:#e0457b}
+.ad-track-card[aria-checked="true"]{border-color:#e0457b;box-shadow:0 0 0 4px #e0457b26;background:#fff7fa}
+.ad-track-card:focus-visible{outline:3px solid #e0457b;outline-offset:3px}
+.ad-track-name{font:700 26px/1.15 var(--f-sans);letter-spacing:-.02em}
+.ad-track-only{display:block;margin-top:4px;font:700 15px/1.2 var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:#98204f}
+.ad-track-facts{color:var(--muted);font-size:15px}
+.ad-track-pick{justify-self:start;margin-top:6px;padding:8px 16px;border-radius:999px;background:#fbe7f0;color:#98204f;font-weight:700;font-size:15px}
+.ad-track-card[aria-checked="true"] .ad-track-pick{background:#e0457b;color:#fff}
+.ad-track-start{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0 0;border-top:1px solid var(--line)}
+.ad-track-start p{color:var(--muted);font-size:16px;margin-top:4px}
+.ad-track-help{color:var(--muted)}
+.ad-track-gate{padding-top:4px}
+@media(max-width:720px){.ad-track-cards{grid-template-columns:1fr}.ad-track-start{display:grid;gap:12px}}
+.ad-choose form.kg-start{display:block;border:0;padding:0}.ad-choose form.ad-track-start{padding:20px 0 0}

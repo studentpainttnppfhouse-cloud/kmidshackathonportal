@@ -1104,3 +1104,16 @@
     animation: none;
   }
 }
+
+/* Internal track: a short warning under the points. */
+.kh-site .kh-track-note {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 4px solid #f2c14e;
+  border-radius: 8px;
+  background: rgba(242, 193, 78, 0.16);
+  color: var(--kh-card-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
