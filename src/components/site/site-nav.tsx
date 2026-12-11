@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useApplicantSignedIn } from "@/components/applicant-nav";
 
 export type SiteNavLink = { href: string; label: string };
@@ -26,6 +27,10 @@ export function SiteNav({
   const signedIn = useApplicantSignedIn();
   const accountHref = signedIn ? "/applications" : "/applicant/login";
   const accountLabel = signedIn ? "Applications" : "Sign in";
+  // Anchor links only work on the homepage; elsewhere they point back to it.
+  const onHome = usePathname() === "/";
+  const resolve = (href: string) => (!onHome && href.startsWith("#") ? `/${href}` : href);
+  const infoActive = usePathname().startsWith("/info");
 
   // Underline the link whose section is in the middle of the screen.
   const hrefs = links.map((l) => l.href).join(" ");
@@ -63,7 +68,7 @@ export function SiteNav({
     <header className="kh-nav" data-solid={solid || !floating} data-open={open}>
       <div className="kh-wrap kh-wrap--wide">
         <div className="kh-nav-bar">
-          <a className="kh-wordmark kh-wordmark--logo" href="#top" onClick={() => setOpen(false)} aria-label="KMIDS HACK 2027, back to top">
+          <a className="kh-wordmark kh-wordmark--logo" href={onHome ? "#top" : "/"} onClick={() => setOpen(false)} aria-label="KMIDS HACK 2027, back to top">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/hack-logo-white.png" alt="" width={477} height={200} />
           </a>
@@ -71,11 +76,12 @@ export function SiteNav({
             <ul className="kh-nav-links">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} aria-current={active === link.href ? "true" : undefined}>
+                  <a href={resolve(link.href)} aria-current={onHome && active === link.href ? "true" : undefined}>
                     {link.label}
                   </a>
                 </li>
               ))}
+              <li><a href="/info/about" aria-current={infoActive ? "page" : undefined}>Information</a></li>
               {!signedIn && <li><a href={accountHref}>{accountLabel}</a></li>}
             </ul>
           </nav>
@@ -103,11 +109,16 @@ export function SiteNav({
           <ul>
             {links.map((link) => (
               <li key={link.href}>
-                <a href={link.href} onClick={() => setOpen(false)}>
+                <a href={resolve(link.href)} onClick={() => setOpen(false)}>
                   {link.label}
                 </a>
               </li>
             ))}
+            <li>
+              <a href="/info/about" onClick={() => setOpen(false)}>
+                Information
+              </a>
+            </li>
             <li>
               <a href={accountHref} onClick={() => setOpen(false)}>
                 {accountLabel}
