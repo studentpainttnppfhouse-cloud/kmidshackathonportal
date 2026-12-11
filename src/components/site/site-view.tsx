@@ -81,9 +81,11 @@ const homeRank = (t: Section["type"]) => {
 
 /** Three nav groups. Each links to the first of its sections that is on the page. */
 const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
-  { label: "About", types: ["about", "themes", "tracks", "prizes"] },
-  { label: "Timeline", types: ["timeline", "how"] },
-  { label: "FAQ", types: ["faq", "contact"] },
+  { label: "Challenge", types: ["themes"] },
+  { label: "Timeline", types: ["timeline"] },
+  { label: "Prizes", types: ["prizes"] },
+  { label: "Information", types: [] },
+  { label: "Contact", types: ["contact"] },
 ];
 
 /** The sections the homepage shows, in homepage order. */
@@ -102,6 +104,7 @@ export function homeSections(content: SiteContent, showHostedBy = SHOW_HOSTED_BY
  */
 export function buildNavLinks(sections: Section[], prefix = ""): SiteNavLink[] {
   return NAV_GROUPS.flatMap(({ label, types }) => {
+    if (label === "Information") return [{ href: "/info/about", label }];
     const type = types.find((t) => sections.some((s) => s.type === t));
     return type ? [{ href: `${prefix}#${SECTION_ANCHOR[type]}`, label }] : [];
   });
