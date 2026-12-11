@@ -21,6 +21,7 @@ const PUBLIC_PREFIXES = [
   '/blocked',
   '/f/', // public form submission pages
   '/api/health',
+  '/api/auth', // Google OAuth start + callback
 ];
 
 export function middleware(request: NextRequest) {
