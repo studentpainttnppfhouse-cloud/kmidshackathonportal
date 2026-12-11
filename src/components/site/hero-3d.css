@@ -743,3 +743,18 @@
   opacity: 1;
   transform: none;
 }
+
+/* Phone: the theme line ("MedTech & Digital Health") is larger and sits lower,
+   so it is not cramped against the top bar and the big title. */
+@media (max-width: 700px) {
+  .h3d .h3d-intro {
+    padding-top: calc(76px + 3vh);
+  }
+  .h3d .h3d-theme {
+    margin-top: clamp(22px, 4vh, 36px);
+    padding: 0 8px;
+    font-size: clamp(32px, 9.4vw, 44px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+}
