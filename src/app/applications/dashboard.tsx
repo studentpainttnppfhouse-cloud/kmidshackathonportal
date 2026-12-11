@@ -3,14 +3,14 @@ import { LineGroupCard } from "@/components/line-group";
 
 type Track = "internal"|"external";
 export type RecordView = {id:string;track:Track;open:boolean;status:string;teamName:string;code?:string;registration?:string;payment?:string;members:number;ids:number;paid:boolean;round:boolean;final:string;canConfirm:boolean;consent1:ConsentView;consent2:ConsentView};
-export type ConsentView = {open:boolean;locked:boolean;reason:string;signed:number;total:number};
+export type ConsentView = {open:boolean;locked:boolean;reason:string;signed:number;total:number;due:string};
 type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>};
 const dates = [
   ["11 Dec 2026", "Registration opens", "12:00 noon"],
   ["14 Feb 2027", "Registration & Round 1 close", "17:00"],
   ["8 Mar 2027", "Finalists announced", ""],
   ["17 Mar 2027", "Confirm attendance by this date", ""],
-  ["21–22 Mar 2027", "On-site final at KMIDS", ""],
+  ["20–21 Mar 2027", "On-site final at KMIDS", ""],
 ];
 const titles = {internal:"KMIDS internal",external:"External"};
 export function applicationNumber(id:string) { return "KH27-" + id.slice(-8).toUpperCase(); }
@@ -28,8 +28,8 @@ function Step({n,title,detail,status,href,action}:{n:number;title:string;detail:
 
 function consentStep(c:ConsentView){
   if(!c.open) return {status:c.locked?"Locked":"Upcoming", detail:c.reason};
-  if(c.total>0 && c.signed>=c.total) return {status:"Complete", detail:"Every member and guardian has signed."};
-  return {status:c.signed+" of "+c.total+" signed", detail:"Each member and their guardian sign. Members can also use the link we emailed them."};
+  if(c.total>0 && c.signed>=c.total) return {status:"Complete", detail:"Every member has signed."};
+  return {status:c.signed+" of "+c.total+" signed", detail:(c.due?"Sign by "+c.due+". ":"")+"Members under 18 sign with a guardian. Members can also use the link we emailed them."};
 }
 
 function Application({r}:{r:RecordView}){

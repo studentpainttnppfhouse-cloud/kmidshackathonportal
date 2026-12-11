@@ -150,7 +150,7 @@ export default async function ApplicationPage({ params, searchParams }: { search
         body: (
           <div className="ap-card">
             <p className="ap-lede">
-              Each member and their parent or guardian sign a consent form for each round. We email a link to every
+              Each member signs a consent form for each round, with a parent or guardian if they are under 18. We email a link to every
               member, and you can also sign here.
             </p>
             <ul className="ap-lede">

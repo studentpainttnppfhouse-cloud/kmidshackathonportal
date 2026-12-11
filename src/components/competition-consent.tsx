@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { BotFields, Feedback, SubmitButton } from "@/components/form-bits";
 import { signConsent, type ConsentState } from "@/lib/actions/competition-consent";
 import { resendConsentEmail, type AdminState } from "@/lib/actions/competition-admin";
+import { ADULT_AGE, PICKUP_OPTIONS } from "@/lib/competition/consent-options";
 
 const initial: ConsentState = {};
 const W = 500;
@@ -104,6 +105,16 @@ function SignaturePad({ name, label }: { name: string; label: string }) {
   );
 }
 
+/** Whole years from a YYYY-MM-DD birth date to today's date in Bangkok. The server checks again. */
+function ageToday(dob: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  if (!m) return null;
+  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10).split("-").map(Number);
+  let age = today[0] - Number(m[1]);
+  if (today[1] < Number(m[2]) || (today[1] === Number(m[2]) && today[2] < Number(m[3]))) age -= 1;
+  return age;
+}
+
 export function ConsentMemberForm({
   formId,
   token,
@@ -118,6 +129,11 @@ export function ConsentMemberForm({
   studentName: string;
 }) {
   const [state, action] = useActionState(signConsent, initial);
+  const [dob, setDob] = useState("");
+  const [pickup, setPickup] = useState("");
+  const age = ageToday(dob);
+  const adult = age !== null && age >= ADULT_AGE;
+  const id = (name: string) => `${name}-${part}-${member}`;
   // Once signed, the card locks right away instead of waiting for a reload.
   if (state.ok) {
     return (
@@ -133,41 +149,139 @@ export function ConsentMemberForm({
       <input type="hidden" name="part" value={part} />
       <input type="hidden" name="member" value={member} />
       <BotFields />
-      <div>
-        <label className="hs-label">Student full name</label>
-        <input className="hs-input" value={studentName} readOnly />
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor={`g-name-${part}-${member}`} className="hs-label">
-            Guardian full name
-          </label>
-          <input id={`g-name-${part}-${member}`} name="guardianName" className="hs-input" required maxLength={200} autoComplete="off" />
+          <label className="hs-label">Student full name</label>
+          <input className="hs-input" value={studentName} readOnly />
         </div>
         <div>
-          <label htmlFor={`g-rel-${part}-${member}`} className="hs-label">
-            Relationship to the student
+          <label htmlFor={id("dob")} className="hs-label">
+            Student date of birth
           </label>
-          <input id={`g-rel-${part}-${member}`} name="relationship" className="hs-input" required maxLength={80} placeholder="Mother, father, guardian" />
-        </div>
-        <div>
-          <label htmlFor={`g-phone-${part}-${member}`} className="hs-label">
-            Guardian phone
-          </label>
-          <input id={`g-phone-${part}-${member}`} name="guardianPhone" type="tel" className="hs-input" required maxLength={30} placeholder="+66 81 234 5678" />
-        </div>
-        <div>
-          <label htmlFor={`g-email-${part}-${member}`} className="hs-label">
-            Guardian email
-          </label>
-          <input id={`g-email-${part}-${member}`} name="guardianEmail" type="email" className="hs-input" required maxLength={254} />
+          <input
+            id={id("dob")}
+            name="dateOfBirth"
+            type="date"
+            className="hs-input"
+            required
+            value={dob}
+            onChange={(e) => setDob(e.target.value)}
+          />
         </div>
       </div>
+      {age === null ? (
+        <p className="text-xs text-faint">
+          Enter the date of birth first. Students under {ADULT_AGE} sign with a parent or guardian. Students who are{" "}
+          {ADULT_AGE} or older may sign alone.
+        </p>
+      ) : adult ? (
+        <p className="hs-feedback hs-feedback-ok text-sm">
+          This student is {ADULT_AGE} or older, so they can sign alone. No guardian is needed.
+        </p>
+      ) : (
+        <>
+          <p className="text-sm font-semibold text-ink">Parent or guardian</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={id("g-name")} className="hs-label">
+                Guardian full name
+              </label>
+              <input id={id("g-name")} name="guardianName" className="hs-input" required maxLength={200} autoComplete="off" />
+            </div>
+            <div>
+              <label htmlFor={id("g-rel")} className="hs-label">
+                Relationship to the student
+              </label>
+              <input id={id("g-rel")} name="relationship" className="hs-input" required maxLength={80} placeholder="Mother, father, guardian" />
+            </div>
+            <div>
+              <label htmlFor={id("g-phone")} className="hs-label">
+                Guardian phone
+              </label>
+              <input id={id("g-phone")} name="guardianPhone" type="tel" className="hs-input" required maxLength={30} placeholder="+66 81 234 5678" />
+            </div>
+            <div>
+              <label htmlFor={id("g-email")} className="hs-label">
+                Guardian email
+              </label>
+              <input id={id("g-email")} name="guardianEmail" type="email" className="hs-input" required maxLength={254} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {part === 2 ? (
+        <div className="space-y-4 rounded-xl border border-line-soft p-3">
+          <p className="text-sm font-semibold text-ink">On-site safety</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={id("em-name")} className="hs-label">
+                Emergency contact during the event
+              </label>
+              <input id={id("em-name")} name="emergencyName" className="hs-input" required maxLength={200} placeholder="Name and relationship" />
+            </div>
+            <div>
+              <label htmlFor={id("em-phone")} className="hs-label">
+                Emergency contact phone
+              </label>
+              <input id={id("em-phone")} name="emergencyPhone" type="tel" className="hs-input" required maxLength={30} placeholder="+66 81 234 5678" />
+            </div>
+          </div>
+          <fieldset>
+            <legend className="hs-label">How does the student go home after each event day?</legend>
+            <div className="space-y-1 text-sm text-ink">
+              {(Object.entries(PICKUP_OPTIONS) as [string, string][]).map(([value, label]) => (
+                <label key={value} className="flex items-start gap-2">
+                  <input type="radio" name="pickup" value={value} required className="mt-1 accent-pink-500" onChange={() => setPickup(value)} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {pickup === "other" ? (
+            <div>
+              <label htmlFor={id("pick-name")} className="hs-label">
+                Name of the adult who picks the student up
+              </label>
+              <input id={id("pick-name")} name="pickupName" className="hs-input" required maxLength={200} />
+            </div>
+          ) : null}
+          <fieldset>
+            <legend className="hs-label">May the organizers use photos and video that show the student?</legend>
+            <p className="mb-1 text-xs text-faint">For event recaps, the KMIDS Hackathon website and Instagram @kmidshack.</p>
+            <div className="flex gap-4 text-sm text-ink">
+              <label className="flex items-center gap-2">
+                <input type="radio" name="media" value="yes" required className="accent-pink-500" /> Yes
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="media" value="no" required className="accent-pink-500" /> No
+              </label>
+            </div>
+          </fieldset>
+          <div>
+            <label htmlFor={id("medical")} className="hs-label">
+              Medical conditions, medication or allergies staff should know about (optional)
+            </label>
+            <textarea id={id("medical")} name="medical" rows={2} maxLength={1000} className="hs-input" />
+            <p className="mt-1 text-xs text-faint">Only event staff who need it to keep the student safe can see this.</p>
+          </div>
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input type="checkbox" name="firstAid" required className="mt-1 accent-pink-500" />
+            If the student is hurt or unwell, staff may give first aid and call emergency services, then contact the
+            emergency contact.
+          </label>
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input type="checkbox" name="conduct" required className="mt-1 accent-pink-500" />
+            The student will follow staff instructions, the venue rules and the Rules &amp; Information.
+          </label>
+        </div>
+      ) : null}
+
       <label className="flex items-start gap-2 text-sm text-ink">
         <input type="checkbox" name="agreed" required className="mt-1 accent-pink-500" />I have read the text above and I agree.
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <SignaturePad name="guardianSignature" label="Guardian signature" />
+        {age !== null && !adult ? <SignaturePad name="guardianSignature" label="Guardian signature" /> : null}
         <SignaturePad name="studentSignature" label="Student signature" />
       </div>
       <p className="text-xs text-faint">The date is recorded when you press Sign.</p>

@@ -51,9 +51,13 @@ export default function PrivacyPage() {
         food allergies, accessibility needs, and certificate spelling corrections.
       </p>
       <p>
-        <strong>Guardian consent forms.</strong> Most participants are secondary school students, so
-        a parent or guardian signs consent forms for each member. We keep the guardian&apos;s name,
-        relationship to the student, phone number and email address, and the record of the consent given.
+        <strong>Consent forms.</strong> Each member signs a consent form for Round 1 and, if the team
+        reaches the final, for Round 2. Members under 18 sign with a parent or guardian. We keep the
+        member&apos;s date of birth (to check who may sign alone), the guardian&apos;s name, relationship
+        to the student, phone number and email address, the signatures, and the record of the consent
+        given. The Round 2 form also asks for an emergency contact, how the member goes home after each
+        event day, a yes or no choice about photos and video, and optional medical, medication or allergy
+        notes. Only admins and event staff who need these details to keep participants safe can see them.
       </p>
       <p>
         <strong>Applicant accounts.</strong> If you create an account to prepare a registration, we

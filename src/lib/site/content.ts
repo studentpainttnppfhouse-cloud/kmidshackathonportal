@@ -256,7 +256,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   meta: {
     title: "KMIDS Hackathon 2027 | MedTech & Digital Health",
     description:
-      "KMIDS Hackathon 2027 is a MedTech & Digital Health competition for secondary school students in Thailand, with an online Round 1 and a two-day final on 21 to 22 March 2027.",
+      "KMIDS Hackathon 2027 is a MedTech & Digital Health competition for secondary school students in Thailand, with an online Round 1 and a two-day final on 20 to 21 March 2027.",
     ogImage: none(),
     rulesUrl: "",
   },
@@ -269,7 +269,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       subtitle:
         "The third KMIDS hackathon, for secondary school students in Thailand. Bring an idea that could make healthcare better. Build it with a team of 2 to 4.",
       facts: [
-        { label: "Final", value: "21 to 22 March 2027" },
+        { label: "Final", value: "20 to 21 March 2027" },
         { label: "Team size", value: "2 to 4 students" },
         { label: "Where", value: "Round 1 online. Final at KMIDS Building, 7th floor." },
       ],
@@ -292,7 +292,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       type: "about",
       heading: "About",
       body:
-        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The **top 25 teams overall** meet at the on-site final on **21 to 22 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. See the rules for limits on AI and outside assistance.",
+        "The **third KMIDS Hackathon**, themed **MedTech & Digital Health**, hosted by KMIDS Community Services and the Student Council.\n\nRound 1 is an online qualifier. The **top 25 teams overall** meet at the on-site final on **20 to 21 March 2027**, KMIDS Building, 7th floor. The whole competition is in **English**.\n\nIdeas must be the team's own. See the rules for limits on AI and outside assistance.",
       image: none(),
     },
     {
@@ -359,7 +359,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         { date: "17 to 28 February 2027", title: "Round 1 judging", body: "Judges score every entry against the published criteria." },
         { date: "8 March 2027", title: "Finalists announced", body: "The top 25 teams overall go through." },
         { date: "17 March 2027", title: "Team confirmation", body: "Finalists confirm their full team will attend." },
-        { date: "21 to 22 March 2027", title: "On-site final", body: "Develop your project on 21 March. Pitch and attend the awards on 22 March." },
+        { date: "20 to 21 March 2027", title: "On-site final", body: "Develop your project on 20 March. Pitch and attend the awards on 21 March." },
       ],
     },
     {
@@ -395,7 +395,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           title: "The final, on site",
-          body: "On 21 March, develop your project at KMIDS using the extended prompt. Submit your final PDF by 17:00. No edits or late slides are allowed. On 22 March, pitch for five minutes and answer questions for five minutes in English.",
+          body: "On 20 March, develop your project at KMIDS using the extended prompt. Submit your final PDF by 17:00. No edits or late slides are allowed. On 21 March, pitch for five minutes and answer questions for five minutes in English.",
         },
       ],
     },

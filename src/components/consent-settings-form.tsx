@@ -40,7 +40,7 @@ export function ConsentSettingsForm({
             Part 1 wording, Round 1 (Markdown)
           </label>
           <button type="button" className="hs-btn hs-btn-secondary px-3 py-1 text-xs" onClick={() => setT1(DRAFT_ROUND1)}>
-            Insert draft wording
+            Insert approved 2027 wording
           </button>
         </div>
         <textarea id="c-r1" name="consentRound1Text" rows={10} value={t1} onChange={(e) => setT1(e.target.value)} className="hs-input" maxLength={20000} />
@@ -56,7 +56,7 @@ export function ConsentSettingsForm({
             Part 2 wording, Round 2 on-site final (Markdown)
           </label>
           <button type="button" className="hs-btn hs-btn-secondary px-3 py-1 text-xs" onClick={() => setT2(DRAFT_ROUND2)}>
-            Insert draft wording
+            Insert approved 2027 wording
           </button>
         </div>
         <textarea id="c-r2" name="consentRound2Text" rows={10} value={t2} onChange={(e) => setT2(e.target.value)} className="hs-input" maxLength={20000} />
@@ -71,8 +71,8 @@ export function ConsentSettingsForm({
         The consent wording is approved. Teams can open it.
       </label>
       <p className="text-xs text-faint">
-        Sending a consent email makes a new team link. Older links stop working. Drafts start with the line
-        &quot;DRAFT: to be approved by the organizers.&quot; Remove it once approved.
+        Sending a consent email makes a new team link. Older links stop working. Members who are 18 or older on the
+        day they sign may sign without a guardian.
       </p>
 
       <Feedback state={state} />

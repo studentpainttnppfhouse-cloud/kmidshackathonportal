@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { SITE_SLUG, validateContent } from "../site/content";
-import { parseCompetitionDefinition, settingsSchema } from "./schema";
+import { parseCompetitionDefinition, settingsSchema, type CompetitionSettings } from "./schema";
+import { CONSENT_DUE_2027, DRAFT_ROUND1, DRAFT_ROUND2, PREVIOUS_DRAFTS } from "./consent";
 
 /**
  * 2027 consent update for copy that is already saved in the database.
@@ -19,7 +20,39 @@ export const ARCHIVED_CONSENT_SHORT = "https://forms.gle/JJTrhBLV74cLZ9Y99";
 export const ARCHIVED_CONSENT_FORM_ID = "1FAIpQLSeZvRHktcgnj4eScoDSMdepUV02m3ZjXuM68dUDnx6BHkBX4Q";
 
 export const CONSENT_INTRO_SENTENCE =
+  "After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member.";
+/** The sentence from the first 2027 update, before adults could sign alone. */
+const FIRST_INTRO_SENTENCE =
   "After the organizers confirm your registration, each member and their parent or guardian sign the consent form in the portal. We email the link to every member.";
+
+/**
+ * The final moved to 20–21 March 2027 (organizer decision, 11 December 2026).
+ * Each pair is an exact piece of earlier default copy and its replacement. No
+ * replacement contains its own pattern, so running these twice is harmless.
+ */
+export const DATE_FIXES: readonly [string, string][] = [
+  ["21 – 22 March 2027", "20 – 21 March 2027"],
+  ["21-22 March 2027", "20-21 March 2027"],
+  ["21–22 March 2027", "20–21 March 2027"],
+  ["21 to 22 March 2027", "20 to 21 March 2027"],
+  ["21 to 22 Mar 2027", "20 to 21 Mar 2027"],
+  ["21–22 Mar 2027", "20–21 Mar 2027"],
+  ["both 21 and 22 March 2027", "both 20 and 21 March 2027"],
+  ["17:00 on 21 March 2027", "17:00 on Saturday 20 March 2027"],
+  ["**21 March 2027: Project Development Day", "**20 March 2027: Project Development Day"],
+  ["**22 March 2027: Presentation & Award Day", "**21 March 2027: Presentation & Award Day"],
+  ["by 5:00 PM on March 21 2027", "by 5:00 PM on March 20 2027"],
+  ["1.2.2.1 21st March", "1.2.2.1 20th March"],
+  ["1.2.2.2 22nd March", "1.2.2.2 21st March"],
+  [
+    "Develop your project on 21 March. Pitch and attend the awards on 22 March.",
+    "Develop your project on 20 March. Pitch and attend the awards on 21 March.",
+  ],
+  ["On 21 March, develop your project at KMIDS", "On 20 March, develop your project at KMIDS"],
+  ["On 22 March, pitch for five minutes", "On 21 March, pitch for five minutes"],
+];
+
+const ALWAYS: readonly [string, string][] = [...DATE_FIXES, [FIRST_INTRO_SENTENCE, CONSENT_INTRO_SENTENCE]];
 export const CONSENT_SECTION_INTRO =
   "Consent forms open after the organizers confirm your registration and documents. We email a link to every member, and you can also sign from My application. Teams selected for the final sign a second consent form for the on-site event.";
 export const ONE_SCHOOL_CONFIRM =
@@ -61,14 +94,39 @@ const ARCHIVED_BARE = new RegExp(
 export function updateConsentText(value: string): string {
   const exact = EXACT.get(value);
   if (exact !== undefined) return exact;
-  if (!value.includes("JJTrhBLV74cLZ9Y99") && !value.includes(ARCHIVED_CONSENT_FORM_ID)) return value;
   let out = value;
+  for (const [from, to] of ALWAYS) if (out.includes(from)) out = out.split(from).join(to);
+  if (!out.includes("JJTrhBLV74cLZ9Y99") && !out.includes(ARCHIVED_CONSENT_FORM_ID)) return out;
   // Longest first, so "... and upload ID." wins over the shorter sentence.
   for (const [from, to] of [...PIECES].sort((a, b) => b[0].length - a[0].length)) out = out.split(from).join(to);
   // Anything else that still links to the archived form keeps its words and
   // loses the link.
   out = out.replace(ARCHIVED_LINK, "$1 (signed in the portal once your registration is confirmed)");
   return out.replace(ARCHIVED_BARE, "the portal");
+}
+
+/**
+ * Once per 2027 form: put in the approved consent wording where staff left the
+ * text empty or untouched, fill empty due dates (Round 1 before registration
+ * closes, Round 2 with the finalist confirmation), and mark the wording
+ * approved. Text an organizer wrote themselves is kept, and then approval is
+ * left to them. After this has run once, it never changes these settings
+ * again, so an organizer can still edit or withdraw approval.
+ */
+export function approve2027<T extends CompetitionSettings>(settings: T, year: number): T {
+  if (year !== 2027 || settings.consent2027Applied) return settings;
+  const untouched = (text: string) => text.trim() === "" || PREVIOUS_DRAFTS.includes(text.trim());
+  const r1 = untouched(settings.consentRound1Text) ? DRAFT_ROUND1 : settings.consentRound1Text;
+  const r2 = untouched(settings.consentRound2Text) ? DRAFT_ROUND2 : settings.consentRound2Text;
+  return {
+    ...settings,
+    consentRound1Text: r1,
+    consentRound2Text: r2,
+    consentRound1Due: settings.consentRound1Due || CONSENT_DUE_2027.round1,
+    consentRound2Due: settings.consentRound2Due || CONSENT_DUE_2027.round2,
+    consentApproved: settings.consentApproved || (r1 === DRAFT_ROUND1 && r2 === DRAFT_ROUND2),
+    consent2027Applied: true,
+  };
 }
 
 /** Applies updateConsentText to every string in a JSON value. */
@@ -78,7 +136,7 @@ export function updateConsentCopy<T>(raw: T): T {
 
 export async function applyConsent2027(db: PrismaClient): Promise<number> {
   let updated = 0;
-  const rows = await db.competitionWorkflow.findMany({ select: { id: true, definition: true, settings: true, updatedAt: true } });
+  const rows = await db.competitionWorkflow.findMany({ select: { id: true, year: true, definition: true, settings: true, updatedAt: true } });
   for (const row of rows) {
     const definition = parseCompetitionDefinition(updateConsentCopy(row.definition));
     const parsedSettings = settingsSchema.safeParse(row.settings);
@@ -86,7 +144,7 @@ export async function applyConsent2027(db: PrismaClient): Promise<number> {
     const settings = parsedSettings.data;
     // The consent wording an organizer saved is theirs: leave it alone.
     const { consentRound1Text, consentRound2Text, ...rest } = settings;
-    const nextSettings = { ...updateConsentCopy(rest), consentRound1Text, consentRound2Text };
+    const nextSettings = approve2027({ ...updateConsentCopy(rest), consentRound1Text, consentRound2Text }, row.year);
     const sameDefinition = JSON.stringify(definition) === JSON.stringify(parseCompetitionDefinition(row.definition));
     const sameSettings = JSON.stringify(nextSettings) === JSON.stringify(settings);
     if (sameDefinition && sameSettings) continue;

@@ -47,23 +47,25 @@ Consent is signed inside the portal. The archived 2026 Google Form (`forms.gle/J
 
 | Part | Opens when | Where teams sign |
 | --- | --- | --- |
-| Part 1, Round 1 (online qualifier) | Staff set the registration to **accepted** and the organizers approve the consent wording | Applicant portal (My application, step 4) or the team link emailed to every member |
+| Part 1, Round 1 (online qualifier) | Staff set the registration to **accepted** and the consent wording is approved | Applicant portal (My application, step 4) or the team link emailed to every member |
 | Part 2, on-site final | Staff mark the team as a **finalist** and the wording is approved | Applicant portal (step 7) or the emailed team link |
 
-- Each member signs on their own card (guardian and student signatures). One member signing never changes another member's record, and Part 2 is a separate record from Part 1.
+- Each member signs on their own card. Members under 18 sign with a parent or guardian; members 18 or older sign alone. One member signing never changes another member's record, and Part 2 is a separate record from Part 1.
 - Every new signature stores the exact text that was signed (`signedText`), so later edits to the wording never change what a family agreed to.
 - The 2027 drafts live in `src/lib/competition/consent.ts` (`DRAFT_ROUND1`, `DRAFT_ROUND2`). Staff load them with "Insert draft". Saved organizer text always wins over the drafts.
 - Registration no longer asks the representative to confirm that every member "has completed the participant consent form". The question keeps its ID (`I-D01`, `E-D01`) so existing registrations and exports still line up; only the wording changed.
 - `scripts/db-bootstrap.ts` runs `applyConsent2027` (`src/lib/competition/upgrade-consent.ts`) on every boot. It swaps the old default consent sentences in saved forms, the in-form rules pop-up and the homepage, and leaves organizer edits and saved consent wording alone.
 - After registering, teams see the LINE group (link and QR code) on My application, on the team page and in the team-link email. The link is in `src/lib/competition/community.ts`.
 
-### Still to decide (consent)
+### Organizer decisions (11 December 2026)
 
-- **Consent deadlines.** None are set, so no deadline appears in the copy. Set them under Consent settings once agreed.
-- **Final dates.** The consent brief named 20–21 March 2027, but the published Rules V2, the website and the finalist form say 21–22 March 2027. The drafts follow Rules V2 until the organizers confirm.
-- **Age wording.** Every member currently needs a guardian signature. Rule 3.5 allows recent graduates, who may be 18 or older. Decide whether adults sign alone.
-- **2026 clauses.** The liability release, medical costs and property damage clauses from the 2026 form are not in the 2027 drafts, pending school approval.
-- **Medical information.** The finalist form collects emergency contacts, dietary needs or allergies, and accessibility needs. It does not ask about medical conditions or medication, so the Round 2 draft does not mention them. Add fields first if the school wants them.
+- **Final dates:** 20–21 March 2027 everywhere (rules, website, forms, emails, countdown). The boot step also moves the dates in saved copy.
+- **Wording approved.** The approved 2027 wording is in `DRAFT_ROUND1` and `DRAFT_ROUND2`. On the first boot after this change, `approve2027` puts it into each 2027 form whose consent text is empty or an old default, fills empty due dates and ticks approval. It runs once per form (`consent2027Applied`), so staff can still edit the text or withdraw approval later. A form with staff-written text keeps it and is not auto-approved.
+- **Deadlines:** Round 1 is due before registration closes (14 February 2027, 17:00 Bangkok). Round 2 is due with the finalist confirmation (17 March 2027). Both are shown to teams; they do not lock the form.
+- **Adults sign alone.** Every member enters their date of birth. A member who is 18 or older on the day of signing signs alone, with no guardian details or guardian signature. Anyone younger signs with a parent or guardian.
+- **Round 1 is online only.** Its wording covers taking part online, judging, data use and the rules, with no travel or on-site activity.
+- **Round 2 is the fuller form.** Its wording has sections on attendance, travel, supervision and conduct, health and emergencies, photos and video, and personal information. The form also asks for an emergency contact, how the member goes home after each day (and who picks them up), a yes or no choice on photos and video, optional medical, medication or allergy notes, and two extra confirmations (first aid and following the rules). Only admins and the owner see the date of birth and these details on the staff page.
+- **Still held back:** the 2026 liability release, medical costs and property damage clauses, pending school approval.
 
 ## Deleting a team (owner only)
 

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { keyQuestionIds, type CAnswers, type CompetitionSettings, type Track } from "@/lib/competition/schema";
+import previousDrafts from "./consent-old-drafts.json";
+import { ADULT_AGE } from "./consent-options";
 
 /**
  * Consent forms: two parts per team, signed per member. Pure rules only, so
@@ -48,25 +50,109 @@ export function consentOpen(part: ConsentPart, settings: ConsentSettings, team: 
 // Entry validation
 // ---------------------------------------------------------------------------
 
+const phone = z
+  .string()
+  .trim()
+  .max(30)
+  .regex(/^\+?[0-9][0-9 ()-]{6,24}$/, "Enter a phone number, for example +66 81 234 5678.");
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address.");
+
+/** The guardian's details. Needed when the participant is under 18. */
 export const consentEntrySchema = z.object({
   guardianName: z.string().trim().min(2, "Enter the guardian's full name.").max(200),
   relationship: z.string().trim().min(2, "Enter the guardian's relationship to the student.").max(80),
-  guardianPhone: z
-    .string()
-    .trim()
-    .max(30)
-    .regex(/^\+?[0-9][0-9 ()-]{6,24}$/, "Enter a phone number, for example +66 81 234 5678."),
-  guardianEmail: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(254)
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address."),
+  guardianPhone: phone,
+  guardianEmail: email,
   agreed: z.literal(true, { error: "Tick the box to confirm you have read and agree." }),
 });
 export type ConsentEntryInput = z.infer<typeof consentEntrySchema>;
 
+export { ADULT_AGE, PICKUP_OPTIONS, type Pickup } from "./consent-options";
+
+/** Extra details collected only on the Round 2 (on-site final) form. */
+const round2Schema = z
+  .object({
+    emergencyName: z.string().trim().min(2, "Enter the emergency contact's name.").max(200),
+    emergencyPhone: phone,
+    pickup: z.enum(["guardian", "other", "alone"], { error: "Choose how the student goes home after each day." }),
+    pickupName: z.string().trim().max(200),
+    media: z.enum(["yes", "no"], { error: "Choose yes or no for photos and video." }),
+    medical: z.string().trim().max(1000, "Keep the medical notes under 1,000 characters."),
+    firstAid: z.literal(true, { error: "Tick the box to allow first aid and emergency help." }),
+    conduct: z.literal(true, { error: "Tick the box to confirm the student will follow the rules and staff instructions." }),
+  })
+  .refine((v) => v.pickup !== "other" || v.pickupName.length >= 2, {
+    message: "Enter the name of the adult who picks the student up.",
+  });
+export type Round2Details = Omit<z.infer<typeof round2Schema>, "firstAid" | "conduct">;
+
+/** Whole years between a YYYY-MM-DD birth date and a YYYY-MM-DD day. */
+export function ageOn(dateOfBirth: string, day: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m || !t) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  let age = Number(t[1]) - y;
+  if (Number(t[2]) < mo || (Number(t[2]) === mo && Number(t[3]) < d)) age -= 1;
+  return age;
+}
+
+/** Today's date in Bangkok, YYYY-MM-DD. */
+export function bangkokDay(now = new Date()): string {
+  return new Date(now.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+export type ValidConsentEntry = {
+  dateOfBirth: string;
+  adult: boolean;
+  guardian: ConsentEntryInput | null;
+  round2: Round2Details | null;
+};
+
+/**
+ * Checks one member's entry. A participant who is 18 or older on the day of
+ * signing may sign alone; anyone younger needs a parent or guardian. Round 2
+ * also needs the on-site safety details.
+ */
+export function validateConsentEntry(
+  part: ConsentPart,
+  input: Record<string, unknown>,
+  today: string,
+): { ok: true; data: ValidConsentEntry } | { ok: false; error: string } {
+  const dateOfBirth = String(input.dateOfBirth ?? "").trim();
+  const age = ageOn(dateOfBirth, today);
+  if (age === null) return { ok: false, error: "Enter the student's date of birth." };
+  if (age < 10 || age > 30) return { ok: false, error: "Check the student's date of birth." };
+  const adult = age >= ADULT_AGE;
+
+  let guardian: ConsentEntryInput | null = null;
+  if (!adult) {
+    const parsed = consentEntrySchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
+    guardian = parsed.data;
+  } else if (input.agreed !== true) {
+    return { ok: false, error: "Tick the box to confirm you have read and agree." };
+  }
+
+  let round2: Round2Details | null = null;
+  if (part === 2) {
+    const parsed = round2Schema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
+    const { firstAid: _firstAid, conduct: _conduct, ...details } = parsed.data;
+    round2 = { ...details, pickupName: details.pickup === "other" ? details.pickupName : "" };
+  }
+  return { ok: true, data: { dateOfBirth, adult, guardian, round2 } };
+}
+
 export type StoredConsentEntry = {
+  /** Empty when an adult participant signed alone. */
   guardianName: string;
   relationship: string;
   guardianPhone: string;
@@ -74,12 +160,28 @@ export type StoredConsentEntry = {
   studentName: string;
   agreed: true;
   signedAt: string;
+  /** Empty when an adult participant signed alone. */
   guardianSignatureId: string;
   studentSignatureId: string;
   /** The exact consent text shown when this entry was signed. Older entries have none. */
   signedText?: string;
+  /** Added in the 2027 update. Older entries have none. */
+  dateOfBirth?: string;
+  /** 18 or older on the day of signing, so signed without a guardian. */
+  adult?: boolean;
+  /** Round 2 only: on-site safety details. */
+  round2?: Round2Details;
 };
 export type ConsentPayload = { members?: Record<string, StoredConsentEntry> };
+
+/** "2027-02-14" -> "14 February 2027". Anything else comes back as it is. */
+export function formatDue(due: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(due.trim());
+  if (!m) return due;
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const month = months[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : due;
+}
 
 // ---------------------------------------------------------------------------
 // Signature images
@@ -151,53 +253,88 @@ export function consentRecipients(
 }
 
 // ---------------------------------------------------------------------------
-// Draft wording (to be approved by the organizers)
+// Consent wording (approved by the organizers, 11 December 2026)
 // ---------------------------------------------------------------------------
 //
-// These are only starting points. Staff load them into the editor with
-// "Insert draft", edit, save and approve. Saved text always wins: changing a
-// draft here never changes text an organizer already saved or approved, and
-// every signed entry keeps a copy of the exact text that was signed.
+// Staff can load these into the editor with "Insert approved text". Saved text
+// always wins: changing the wording here never changes text an organizer
+// already saved, and every signed entry keeps a copy of the exact text that
+// was signed.
 //
-// Not carried over from the 2026 Google Form, pending school approval for
-// 2027: the liability release, medical costs and property damage clauses.
+// Not carried over from the 2026 Google Form, pending school approval: the
+// liability release, medical costs and property damage clauses.
 
-/** Event facts the drafts use. The dates follow the published Rules V2. */
+/** Event facts the wording uses. */
 export const CONSENT_EVENT = {
   name: "KMIDS Hackathon 2027",
   theme: "MedTech & Digital Health",
-  finalDates: "21–22 March 2027",
+  finalDates: "20–21 March 2027",
   venue: "KMIDS, Lat Krabang, Bangkok",
+  registrationCloses: "17:00 Bangkok time on 14 February 2027",
 } as const;
 
-export const DRAFT_ROUND1 = `DRAFT: to be approved by the organizers.
+/** Default due dates: Round 1 before registration closes, Round 2 with the finalist confirmation. */
+export const CONSENT_DUE_2027 = { round1: "2027-02-14", round2: "2027-03-17" } as const;
 
-## Participant consent: Round 1 (online qualifier)
+const WHO_SIGNS = `Participants under ${ADULT_AGE} sign together with a parent or legal guardian. Participants who are ${ADULT_AGE} or older on the day they sign may sign alone.`;
 
-${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. Round 1 takes place online.
+export const DRAFT_ROUND1 = `## Participant consent: Round 1 (online qualifier)
 
-The parent or legal guardian of the student named below, and the student, confirm that:
+${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. Round 1 is online only. The student takes part from home or school and does not come to KMIDS for this round.
 
-- The student may take part in the ${CONSENT_EVENT.name} Round 1 online qualifier as a member of this team.
+Please sign this form before registration closes at ${CONSENT_EVENT.registrationCloses}.
+
+By signing, the participant, and for a participant under ${ADULT_AGE} their parent or legal guardian, confirm that:
+
+- The student may take part in the Round 1 online qualifier as a member of this team.
+- The team will make a pitch video, a pitch deck and a one-page Impact Brief, and share them in one Google Drive folder through the portal by ${CONSENT_EVENT.registrationCloses}.
+- The judges will review and score the team's Round 1 work online.
 - The organizers may use the registration details the team gave to run the competition. This includes checking eligibility, contacting the team and keeping records, as described in the privacy notice.
-- The team's Round 1 work (pitch video, pitch deck and Impact Brief) will be reviewed and scored by the competition judges.
 - The student will follow the Rules & Information, including the rules on original work and AI use.
+- Round 1 has no travel, no on-site activity and no event at KMIDS. If the team is selected for the final, a separate Round 2 form covers the on-site event.
 
-The guardian and the student each sign below.`;
+${WHO_SIGNS}`;
 
-export const DRAFT_ROUND2 = `DRAFT: to be approved by the organizers.
+export const DRAFT_ROUND2 = `## Participant consent: Round 2 (on-site final)
 
-## Participant consent: Round 2 (on-site final)
+${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. The final takes place in person on ${CONSENT_EVENT.finalDates} at ${CONSENT_EVENT.venue}.
 
-${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. The final takes place on ${CONSENT_EVENT.finalDates} at ${CONSENT_EVENT.venue}.
+Please sign this form by 17 March 2027, together with your team's Finalist confirmation.
 
-The parent or legal guardian of the student named below, and the student, confirm that:
+By signing, the participant, and for a participant under ${ADULT_AGE} their parent or legal guardian, confirm the following.
 
-- The student may attend the on-site final on both event days.
-- The student will be supervised by the organizers while on site, and will follow staff instructions and the venue rules.
-- The organizers may use the guardian contact details given on this form if they need to reach the guardian during the event.
-- The team gives each member's emergency contact, and any dietary, allergy or accessibility needs, in the Finalist confirmation form. Staff only use these details to keep participants safe at the event.
+### 1. Attendance
 
-Photos and video are not covered by this form. The organizers will ask for separate media permission.
+- The student may attend both event days: Project Development Day on Saturday 20 March 2027 and Presentation & Award Day on Sunday 21 March 2027.
+- The student will arrive on time, wear school uniform and stay for the published schedule each day, unless staff agree otherwise.
+- Only the registered team members take part. Substitutions are not allowed.
 
-The guardian and the student each sign below.`;
+### 2. Travel and going home
+
+- The family arranges the student's travel to and from KMIDS. The organizers do not provide transport.
+- The going-home choice on this form tells staff how the student leaves at the end of each day. A student under ${ADULT_AGE} may only leave on their own if this form says so.
+
+### 3. Supervision and conduct
+
+- Staff supervise participants in the event areas during the published event hours.
+- The student will follow staff instructions, the venue rules and the Rules & Information, and will treat other teams, staff and judges with respect.
+- If the student breaks the rules or is unsafe, staff may contact the guardian or emergency contact, and the team may be disqualified.
+
+### 4. Health and emergencies
+
+- If the student is hurt or unwell, staff may give first aid and, if needed, call emergency services. Staff will contact the emergency contact on this form as soon as possible.
+- Any medical, medication or allergy notes given on this form are seen only by event staff who need them to keep the student safe.
+- Dietary needs and allergies for catering come from the Finalist confirmation form.
+
+### 5. Photos and video
+
+- The photo and video choice on this form decides whether the organizers may use photos and video that show the student in event recaps, on the KMIDS Hackathon website and on Instagram @kmidshack.
+
+### 6. Personal information
+
+- The organizers use the information on this form only to run the final safely, as described in the privacy notice.
+
+${WHO_SIGNS}`;
+
+/** Earlier default wording. A saved text that matches one of these was never edited by staff. */
+export const PREVIOUS_DRAFTS: readonly string[] = previousDrafts;

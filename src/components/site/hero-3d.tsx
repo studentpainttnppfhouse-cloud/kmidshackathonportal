@@ -16,7 +16,7 @@ const SCREEN_FACTS = [
   "599 THB per external team",
   "Round 1 online",
   "Final on-site at KMIDS",
-  "Event: 21 to 22 March 2027",
+  "Event: 20 to 21 March 2027",
   "Registration: 11 December 2026 to 14 February 2027",
   "Prizes: announced soon",
 ];
@@ -254,7 +254,7 @@ export function Hero3D({
             <ul className="h3d-chips">
               <li>
                 <i className="h3d-sh h3d-sh-o" aria-hidden="true" />
-                Final 21 to 22 Mar 2027
+                Final 20 to 21 Mar 2027
               </li>
               <li>
                 <i className="h3d-sh h3d-sh-t" aria-hidden="true" />

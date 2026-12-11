@@ -129,7 +129,7 @@ test("the register buttons go to the permanent links", () => {
 
 test("the first draft states the agreed facts", () => {
   const text = JSON.stringify(DEFAULT_CONTENT);
-  for (const fact of ["599 THB", "150", "top 25", "TBA", "14 February 2027", "21 to 22 March 2027", "support@kmidshackportal.com", "help@kmidshackportal.com"]) {
+  for (const fact of ["599 THB", "150", "top 25", "TBA", "14 February 2027", "20 to 21 March 2027", "support@kmidshackportal.com", "help@kmidshackportal.com"]) {
     assert.ok(text.toLowerCase().includes(fact.toLowerCase()), `missing: ${fact}`);
   }
 });
