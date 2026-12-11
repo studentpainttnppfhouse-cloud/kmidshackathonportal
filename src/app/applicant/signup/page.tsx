@@ -24,8 +24,8 @@ export default async function ApplicantSignUpPage({searchParams}: {searchParams:
       }
     >
       <div className="space-y-4">
-        <GoogleButton track={track} position="before" />
         <ApplicantSignUpForm track={track} />
+        <GoogleButton track={track} />
       </div>
     </AuthShell>
   );

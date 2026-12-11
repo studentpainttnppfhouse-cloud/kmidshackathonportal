@@ -1,8 +1,5 @@
-import { googleConfigured } from "@/lib/applicant/google-rules";
-
-/** "Continue with Google" plus an "or" divider. Renders nothing unless Google is configured. */
+/** "Continue with Google" plus an "or" divider. Always shown; the start route sends people back with a message if Google is not set up. */
 export function GoogleButton({ track, position = "after" }: { track?: string; position?: "before" | "after" }) {
-  if (!googleConfigured()) return null;
   const next = "/applications" + (track === "internal" || track === "external" ? "?track=" + track : "");
   const divider = (
     <div className="flex items-center gap-3 text-sm text-slate-500" role="separator" aria-label="or">
