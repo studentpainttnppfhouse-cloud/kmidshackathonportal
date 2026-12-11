@@ -374,7 +374,7 @@
 /* ------------------------------------------------------------------ prizes */
 
 .kh-site .kh-podium {
-  --pod-d: clamp(18px, 3.2vw, 36px); /* block depth */
+  --pod-d: clamp(20px, 3.4vw, 44px); /* block depth */
   --pod-h: clamp(190px, 26vw, 300px); /* height of 1st */
   --pod-grey: #5d6585;
   margin-top: clamp(28px, 4vw, 44px);
@@ -395,7 +395,7 @@
   align-items: stretch;
   min-width: 0;
   perspective: 900px;
-  perspective-origin: 150% -90%;
+  perspective-origin: 220% -130%;
   transition: opacity 0.7s ease;
 }
 .kh-site .kh-pod[data-rank="1"] { --ratio: 1; }
@@ -428,7 +428,7 @@
   --face-side: #8f5630;
 }
 .kh-site .kh-pod-value {
-  margin: 0 0 clamp(10px, 2vw, 18px);
+  margin: 0 0 calc(var(--pod-d) + 10px);
   font-family: var(--f-pixel, var(--kh-display));
   font-size: clamp(12px, 2.4vw, 28px);
   line-height: 1.1;
@@ -493,12 +493,13 @@
   font-size: clamp(22px, 5.4vw, 64px);
   line-height: 0.9;
   letter-spacing: 0.01em;
+  color: inherit;
 }
 .kh-site .kh-pod-name {
   position: static;
   width: auto;
   height: auto;
-  margin-top: clamp(12px, 2vw, 18px);
+  margin-top: calc(var(--pod-d) / 2 + 12px);
   overflow: visible;
   clip: auto;
   text-align: center;
