@@ -6,17 +6,17 @@ export type PodiumPrize = { title: string; value: string; body: string };
 
 /**
  * The prize podium, built from real 3D boxes (top, front and side faces under
- * CSS perspective). Five steps: 1st in the middle, then 2nd, 3rd, 4th and 5th
- * stepping down to each side. Server markup is the finished state, so it reads
- * with no JavaScript. In the browser (unless the visitor prefers reduced
- * motion) everything starts hidden and appears together, once, when it
- * scrolls into view. Nothing is staggered.
+ * CSS perspective). Three steps: 1st in the middle, 2nd on the left and 3rd on
+ * the right. Server markup is the finished state, so it reads with no
+ * JavaScript. In the browser (unless the visitor prefers reduced motion) the
+ * blocks stand up slowly in 3D when the podium scrolls into view, 3rd first and
+ * 1st last, then sway gently from side to side.
  */
 type Stage = "idle" | "show";
 
-const ORDINAL = ["1ST", "2ND", "3RD", "4TH", "5TH"];
-/** Left to right on screen: 4th, 2nd, 1st, 3rd, 5th. */
-const ORDER = [3, 1, 0, 2, 4];
+const ORDINAL = ["1ST", "2ND", "3RD"];
+/** Left to right on screen: 2nd, 1st, 3rd. */
+const ORDER = [1, 0, 2];
 
 export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: PodiumPrize | null }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: P
         // One frame later so the idle state paints first, then everything moves together.
         requestAnimationFrame(() => requestAnimationFrame(() => setStage("show")));
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     );
     io.observe(root);
     return () => io.disconnect();

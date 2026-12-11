@@ -9,7 +9,8 @@ test("both tracks show readable rules and require review of the privacy draft", 
   for (const track of ["internal", "external"] as const) {
     const s = withV2Settings(track, {});
     const html = renderMarkdown(s.rulesContent, { breaks: false });
-    assert.match(html, /href="https:\/\/forms.gle\/JJTrhBLV74cLZ9Y99"/);
+    assert.doesNotMatch(html, /forms\.gle|JJTrhBLV74cLZ9Y99/);
+    assert.match(html, /Consent is signed in the portal/);
     assert.match(html, /Judging Criteria/);
     assert.doesNotMatch(html, /On-site judging rubric|Online judging rubric|[0-9] points/i);
     assert.equal(html.match(/Prize to be announced/g)?.length, 4);

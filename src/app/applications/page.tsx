@@ -7,6 +7,7 @@ import { draftNames } from "@/lib/applicant/draft-files";
 import { parseDraft } from "@/lib/applicant/rules";
 import { startApplication } from "@/lib/actions/applicant";
 import { availability } from "@/lib/competition/server";
+import { CONSENT_STAGE, consentPartState, consentStatus, type ConsentPart } from "@/lib/competition/consent";
 import { Dashboard, type RecordView } from "./dashboard";
 
 export const metadata = { title: "My application · KMIDS Hackathon 2027", robots: { index: false } };
@@ -26,7 +27,7 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
     const [team,files] = await Promise.all([
       app.teamId ? db.competitionTeam.findUnique({where:{id:app.teamId},select:{
         teamName:true,teamCode:true,paymentStatus:true,registrationStatus:true,memberCount:true,finalist:true,
-        submissions:{select:{stage:true,status:true}},
+        submissions:{select:{stage:true,status:true,payload:true}},
       }}) : null, draftNames(app.id)
     ]);
     const answers=parseDraft(app.answers);
@@ -35,6 +36,15 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
     const round=team?.submissions.find(s=>s.stage==="F")?.status==="final";
     const confirmed=team?.submissions.find(s=>s.stage==="H")?.status==="final";
     const active=team && !["rejected","withdrawn"].includes(team.registrationStatus);
+    const consent=(part:ConsentPart)=>{
+      if(!team || !active || !wf || wf.workflow.status!=="published") return {open:false,locked:true,reason:"Submit your registration first to unlock this step.",signed:0,total:team?.memberCount??0};
+      const state=consentPartState(part,wf.settings,team);
+      const row=team.submissions.find(s=>s.stage===CONSENT_STAGE[part]);
+      const {signedCount}=consentStatus(row?.payload,team.memberCount);
+      // Part 2 stays locked for teams that were not selected; anything else is just waiting.
+      const locked=!state.open && part===2 && !team.finalist;
+      return {...state,locked,reason:locked?"Opens only if your team is selected for the final.":state.reason,signed:signedCount,total:team.memberCount};
+    };
     return {id:app.id, track:wf?.workflow.track??"external", open, status:app.status,
       teamName:team?.teamName || answers["c_E-A04"] || answers["c_I-A03"] || "",
       code:team?.teamCode, registration:team?.registrationStatus, payment:team?.paymentStatus,
@@ -43,11 +53,12 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
       paid:!!(files["E-E06"]||answers["c_E-E06__link"]), round,
       final:!active || !round ? "Locked" : !announced ? (open ? "Upcoming" : "Pending") :
         !team?.finalist ? "Not selected" : confirmed ? "Confirmed" : "Selected",
+      consent1:consent(1), consent2:consent(2),
       canConfirm:!!(active && round && announced && team?.finalist && wf?.workflow.stageHActive && !confirmed && finalistWindow() === "open"),
     };
   }));
   return <Dashboard name={user.name} email={user.email} records={records} selected={selected} start={startApplication}
     internalOpen={!!internal && availability(internal.workflow)==="open"}
     externalOpen={!!external && availability(external.workflow)==="open"}
-    notice={error ? (error==="rate"?"Please wait before trying again.":"Registration is not open right now.") : registered==="1" ? "Registration submitted. You can now submit your Round 1 project." : undefined}/>;
+    notice={error ? (error==="rate"?"Please wait before trying again.":"Registration is not open right now.") : registered==="1" ? "Registration submitted. Join the LINE group below for updates. You can now submit your Round 1 project." : undefined}/>;
 }

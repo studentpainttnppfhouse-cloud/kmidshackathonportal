@@ -40,3 +40,31 @@ The internal and external Round 1 registration forms are built into the portal's
 ## Still to decide
 
 These are listed on each form's page and are never guessed: payee and QR, refund policy, the cap and how it is counted, the closing time, the internal deadline, the rules and privacy links, the reviewer access method, the guardian consent text, and the final prompt and AI rules.
+
+## Consent (2027 update, 11 December 2026)
+
+Consent is signed inside the portal. The archived 2026 Google Form (`forms.gle/JJTrhBLV74cLZ9Y99`) is no longer linked from registration, the rules or the homepage.
+
+| Part | Opens when | Where teams sign |
+| --- | --- | --- |
+| Part 1, Round 1 (online qualifier) | Staff set the registration to **accepted** and the organizers approve the consent wording | Applicant portal (My application, step 4) or the team link emailed to every member |
+| Part 2, on-site final | Staff mark the team as a **finalist** and the wording is approved | Applicant portal (step 7) or the emailed team link |
+
+- Each member signs on their own card (guardian and student signatures). One member signing never changes another member's record, and Part 2 is a separate record from Part 1.
+- Every new signature stores the exact text that was signed (`signedText`), so later edits to the wording never change what a family agreed to.
+- The 2027 drafts live in `src/lib/competition/consent.ts` (`DRAFT_ROUND1`, `DRAFT_ROUND2`). Staff load them with "Insert draft". Saved organizer text always wins over the drafts.
+- Registration no longer asks the representative to confirm that every member "has completed the participant consent form". The question keeps its ID (`I-D01`, `E-D01`) so existing registrations and exports still line up; only the wording changed.
+- `scripts/db-bootstrap.ts` runs `applyConsent2027` (`src/lib/competition/upgrade-consent.ts`) on every boot. It swaps the old default consent sentences in saved forms, the in-form rules pop-up and the homepage, and leaves organizer edits and saved consent wording alone.
+- After registering, teams see the LINE group (link and QR code) on My application, on the team page and in the team-link email. The link is in `src/lib/competition/community.ts`.
+
+### Still to decide (consent)
+
+- **Consent deadlines.** None are set, so no deadline appears in the copy. Set them under Consent settings once agreed.
+- **Final dates.** The consent brief named 20–21 March 2027, but the published Rules V2, the website and the finalist form say 21–22 March 2027. The drafts follow Rules V2 until the organizers confirm.
+- **Age wording.** Every member currently needs a guardian signature. Rule 3.5 allows recent graduates, who may be 18 or older. Decide whether adults sign alone.
+- **2026 clauses.** The liability release, medical costs and property damage clauses from the 2026 form are not in the 2027 drafts, pending school approval.
+- **Medical information.** The finalist form collects emergency contacts, dietary needs or allergies, and accessibility needs. It does not ask about medical conditions or medication, so the Round 2 draft does not mention them. Add fields first if the school wants them.
+
+## Deleting a team (owner only)
+
+A test or duplicate registration can be removed from the team's staff page (Delete team). The owner types the team ID and a reason, both are logged. The team's entries, consent records and judge scores are deleted, its files are soft-deleted, and a linked applicant application goes back to an editable draft. If it was the newest team on its track, the next registration reuses its number.

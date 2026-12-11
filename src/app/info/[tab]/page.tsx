@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DEFAULT_CONTENT, visibleSections, type SectionOf } from "@/lib/site/content";
+import { DEFAULT_CONTENT, SUPPORT_EMAIL, visibleSections, type SectionOf } from "@/lib/site/content";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/competition/community";
 import { safeHref } from "@/lib/url";
 import { loadPublished } from "@/lib/site/server";
 import { SiteNav } from "@/components/site/site-nav";
@@ -112,6 +113,13 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
               <Link className="kh-pill" href="/">
                 Back to home
               </Link>
+              <p className="kh-info-contact">
+                Questions? Follow and message us on Instagram{" "}
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  @{INSTAGRAM_HANDLE}
+                </a>{" "}
+                or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+              </p>
             </div>
           </nav>
         </main>

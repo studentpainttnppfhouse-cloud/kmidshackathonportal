@@ -17,6 +17,7 @@ import {
 import { SiteNav, type SiteNavLink } from "@/components/site/site-nav";
 import { Countdown } from "@/components/site/countdown";
 import { PrizePodium } from "@/components/site/prize-podium";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/competition/community";
 import { Hero3D } from "@/components/site/hero-3d";
 import { TimelineZigzag } from "@/components/site/timeline-zigzag";
 import { JudgingChart } from "@/components/site/judging-chart";
@@ -430,6 +431,12 @@ function Contact({ s, externalCta }: { s: SectionOf<"contact">; externalCta: str
             <span>Anything else</span>
             <a href={`mailto:${HELP_EMAIL}`}>{HELP_EMAIL}</a>
           </li>
+          <li>
+            <span>Instagram</span>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+              @{INSTAGRAM_HANDLE}
+            </a>
+          </li>
         </ul>
         <RegisterButtons external={externalCta} />
         <div className="kh-contact-media">
@@ -459,6 +466,11 @@ function Footer({ rulesUrl }: { rulesUrl: string | null }) {
           ) : null}
           <li>
             <a href={`mailto:${SUPPORT_EMAIL}`}>Contact</a>
+          </li>
+          <li>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+              Instagram @{INSTAGRAM_HANDLE}
+            </a>
           </li>
         </ul>
         <p className="kh-footer-meta">

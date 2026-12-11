@@ -380,10 +380,10 @@
 }
 .kh-site .kh-podium-places {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: clamp(8px, 2.2vw, 28px);
-  max-width: 980px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 0 clamp(4px, 1.6vw, 20px);
   list-style: none;
@@ -400,17 +400,6 @@
 .kh-site .kh-pod[data-rank="1"] { --ratio: 1; }
 .kh-site .kh-pod[data-rank="2"] { --ratio: 0.8; }
 .kh-site .kh-pod[data-rank="3"] { --ratio: 0.64; }
-.kh-site .kh-pod[data-rank="4"] { --ratio: 0.5; }
-.kh-site .kh-pod[data-rank="5"] { --ratio: 0.38; }
-.kh-site .kh-pod[data-rank="1"],
-.kh-site .kh-pod[data-rank="2"],
-.kh-site .kh-pod[data-rank="3"],
-.kh-site .kh-pod[data-rank="4"],
-.kh-site .kh-pod[data-rank="5"] {
-  --face: var(--pod-grey);
-  --face-top: #7b84a6;
-  --face-side: #454d6c;
-}
 .kh-site .kh-pod[data-rank="1"] {
   --face: #e0a93a;
   --face-top: #ffe38a;
@@ -463,10 +452,6 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-bottom: 0;
   color: var(--kh-ink-dark);
-}
-.kh-site .kh-pod[data-rank="4"] .kh-blk-front,
-.kh-site .kh-pod[data-rank="5"] .kh-blk-front {
-  color: #fff;
 }
 .kh-site .kh-blk-top {
   left: 0;
@@ -1062,4 +1047,60 @@
   color: #fff;
   background: rgba(232, 86, 143, 0.16);
   text-align: center;
+}
+
+/* ------------------------------------------------- prizes: three places, slow 3D
+   Three blocks only. They stand up from the floor in 3D, slowly and one after
+   the other (3rd, 2nd, 1st), then sway a little from side to side. */
+
+.kh-site .kh-blk {
+  transition: none;
+}
+.kh-site .kh-pod-value,
+.kh-site .kh-pod-name,
+.kh-site .kh-pod-body {
+  transition: opacity 1.2s ease 1.6s;
+}
+.kh-site .kh-podium[data-stage="show"] .kh-blk {
+  animation:
+    kh-pod-rise 2.6s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0s) both,
+    kh-pod-sway 10s ease-in-out calc(var(--rise-delay, 0s) + 2.6s) infinite;
+}
+.kh-site .kh-pod[data-rank="3"] { --rise-delay: 0s; }
+.kh-site .kh-pod[data-rank="2"] { --rise-delay: 0.35s; }
+.kh-site .kh-pod[data-rank="1"] { --rise-delay: 0.7s; }
+.kh-site .kh-podium[data-stage="idle"] .kh-blk {
+  transform: rotateX(86deg);
+  opacity: 0;
+  animation: none;
+}
+.kh-site .kh-podium[data-stage="show"] .kh-award {
+  transition: opacity 1.2s ease 2.4s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 2.4s;
+}
+/* No opacity here: animating opacity flattens the 3D faces in Chrome. The
+   block starts lying flat on the floor, so it is barely visible without it. */
+@keyframes kh-pod-rise {
+  0% {
+    transform: rotateX(86deg) rotateY(-12deg);
+  }
+  100% {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+}
+@keyframes kh-pod-sway {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  25% {
+    transform: rotateY(7deg);
+  }
+  75% {
+    transform: rotateY(-7deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-site .kh-podium[data-stage="show"] .kh-blk {
+    animation: none;
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { LINE_GROUP_URL } from "@/lib/competition/community";
 import { useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -1028,6 +1029,16 @@ function RegistrationReceipt({ done }: { done: NonNullable<RegisterState["done"]
             Continue to Round 1 submission
           </a>
         </div>
+      </div>
+      <div className="space-y-2 rounded-2xl border border-line p-4" data-line-group>
+        <p className="text-sm font-semibold text-ink">Join the KMIDS Hackathon 2027 LINE group</p>
+        <p className="text-xs text-muted">
+          Updates and reminders are posted here. Consent forms open after the organizers confirm your registration, and
+          we email the link to every member.
+        </p>
+        <a href={LINE_GROUP_URL} target="_blank" rel="noopener noreferrer" className="hs-btn hs-btn-secondary">
+          Open the LINE group
+        </a>
       </div>
     </div>
   );

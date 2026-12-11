@@ -689,3 +689,59 @@ export async function issueTeamLink(_prev: AdminState, formData: FormData): Prom
 export async function previewOnly(): Promise<{ error: string }> {
   return { error: "This is a staff preview. Nothing was saved." };
 }
+
+/**
+ * Owner only: removes a team for good, for example a test registration. The
+ * staff member types the team ID and a reason, and both are logged. Its stage
+ * entries and judge scores go with it, its uploaded files are soft-deleted, and
+ * a linked applicant application goes back to an editable draft. If it was the
+ * newest team on its track, the next team reuses its number.
+ */
+export async function deleteTeam(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  let viewer: Viewer;
+  try {
+    viewer = await guard("correct");
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+  const teamId = String(formData.get("teamId") ?? "");
+  const typed = String(formData.get("confirmCode") ?? "").trim().toLowerCase();
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 1000);
+  const team = await db.competitionTeam.findUnique({ where: { id: teamId }, include: { workflow: true } });
+  if (!team) return { error: "That team no longer exists." };
+  if (typed !== team.teamCode.toLowerCase()) return { error: `Type ${team.teamCode} to confirm.` };
+  if (reason.length < 10) return { error: "Write down why this team is being deleted (at least a sentence)." };
+
+  await db.$transaction(async (tx) => {
+    const submissions = await tx.competitionSubmission.findMany({ where: { teamId: team.id }, select: { id: true } });
+    const ids = submissions.map((s) => s.id);
+    if (ids.length) await tx.competitionScore.deleteMany({ where: { submissionId: { in: ids } } });
+    await tx.competitionSubmission.deleteMany({ where: { teamId: team.id } });
+    await tx.attachment.updateMany({
+      where: { parentId: team.id, parentType: { in: ["competition_team", "competition_identity"] }, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    await tx.applicantApplication.updateMany({
+      where: { teamId: team.id },
+      data: { teamId: null, status: "draft", submittedAt: null, claimedAt: null },
+    });
+    await tx.competitionTeam.delete({ where: { id: team.id } });
+    // Hand the number back only if nothing came after it.
+    await tx.$queryRaw`SELECT year FROM competition_counters WHERE year = ${team.year} AND track = ${team.track} FOR UPDATE`;
+    const counter = await tx.competitionCounter.findUnique({ where: { year_track: { year: team.year, track: team.track } } });
+    if (counter && counter.next === team.seq) {
+      const last = await tx.competitionTeam.aggregate({ where: { year: team.year, track: team.track }, _max: { seq: true } });
+      await tx.competitionCounter.update({
+        where: { year_track: { year: team.year, track: team.track } },
+        data: { next: last._max.seq ?? 0 },
+      });
+    }
+  });
+  await audit(viewer.id, "competition.team.deleted", {
+    type: "form",
+    id: team.workflow.formId,
+    detail: `${team.teamCode} (${team.teamName}) deleted: ${reason}`,
+  });
+  refresh(team.workflow.formId);
+  redirect(`/forms/${team.workflow.formId}`);
+}

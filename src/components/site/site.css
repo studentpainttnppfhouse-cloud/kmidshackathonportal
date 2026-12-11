@@ -2879,3 +2879,82 @@ body:has(.kh-site) .hs-cookie {
 .kh-site .kh-footer a {
   justify-content: flex-start;
 }
+
+/* =====================================================================
+   Judging chart, big. The chart fills most of the screen, the weights are
+   large enough to read from across a room, and the words inside the bars
+   are bigger. Phones keep the plain list below 600px.
+   ===================================================================== */
+
+.kh-site .kh-judging .kh-wrap {
+  max-width: 1440px;
+}
+.kh-site .kh-jc .kh-jc-chart {
+  height: clamp(360px, 64vh, 760px);
+  gap: clamp(8px, 1.4vw, 18px);
+}
+.kh-site .kh-jc .kh-jc-bar {
+  max-width: 110px;
+}
+.kh-site .kh-jc .kh-jc-bar[data-on="true"] {
+  max-width: 820px;
+}
+.kh-site .kh-jc .kh-jc-fill {
+  gap: 10px;
+  padding-top: 18px;
+  border-radius: 18px 18px 6px 6px;
+}
+.kh-site .kh-jc .kh-jc-icon {
+  width: 44px;
+  height: 44px;
+}
+.kh-site .kh-jc .kh-jc-bar[data-on="true"] .kh-jc-icon {
+  width: 68px;
+  height: 68px;
+}
+.kh-site .kh-jc .kh-jc-icon svg {
+  width: 60%;
+  height: 60%;
+}
+.kh-site .kh-jc .kh-jc-pct {
+  font-size: clamp(26px, 2.8vw, 40px);
+}
+.kh-site .kh-jc .kh-jc-bar[data-on="true"] .kh-jc-pct {
+  font-size: clamp(72px, 11vw, 168px);
+  line-height: 0.95;
+}
+.kh-site .kh-jc .kh-jc-label {
+  bottom: 14px;
+  font-size: 16px;
+}
+.kh-site .kh-jc .kh-jc-bar[data-on="true"] .kh-jc-label {
+  font-size: clamp(18px, 1.8vw, 26px);
+  line-height: 1.2;
+}
+.kh-site .kh-jc .kh-jc-detail {
+  margin-top: 28px;
+}
+.kh-site .kh-jc .kh-jc-detail-icon {
+  width: 68px;
+  height: 68px;
+}
+.kh-site .kh-jc .kh-jc-detail-weight {
+  font-size: 16px;
+}
+.kh-site .kh-jc .kh-jc-detail-title {
+  font-size: clamp(28px, 3vw, 42px);
+}
+.kh-site .kh-jc .kh-jc-detail-body {
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+@media (max-width: 599px) {
+  .kh-site .kh-jc .kh-jc-list-title {
+    font-size: 20px;
+  }
+  .kh-site .kh-jc .kh-jc-list-pct {
+    font-size: 28px;
+  }
+  .kh-site .kh-jc .kh-jc-list-body {
+    font-size: 17px;
+  }
+}

@@ -8,7 +8,7 @@ import { canCompetition } from "@/lib/policy";
 import { formatBytes } from "@/lib/attachments";
 import { bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
 import { expandSection, type CAnswers, type CSection } from "@/lib/competition/schema";
-import { ArchiveForm, IssueLinkForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
+import { ArchiveForm, DeleteTeamForm, IssueLinkForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
 import { Card, SectionTitle } from "@/components/ui";
 import { ResendConsentButton } from "@/components/competition-consent";
 import {
@@ -257,6 +257,18 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
             If the team lost its link and email is not working, make a new one here and send it to Member 1 only.
           </p>
           <IssueLinkForm teamId={team.id} />
+        </Card>
+      ) : null}
+
+      {canCompetition(viewer, "correct") ? (
+        <Card>
+          <SectionTitle>Delete team</SectionTitle>
+          <p className="mb-3 text-sm text-muted">
+            Owner only. Use this for a test or duplicate registration. The team, its entries, consent records and judge
+            scores are removed, and its files are hidden. A linked applicant account goes back to an editable draft. This
+            is logged and cannot be undone.
+          </p>
+          <DeleteTeamForm teamId={team.id} teamCode={team.teamCode} />
         </Card>
       ) : null}
     </div>

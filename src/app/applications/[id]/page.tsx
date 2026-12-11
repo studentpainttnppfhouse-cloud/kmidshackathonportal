@@ -13,6 +13,7 @@ import { draftNames } from "@/lib/applicant/draft-files";
 import { Markdown, buildInfoDocs } from "@/components/competition-public";
 import { PromptEnvelope } from "@/components/applicant/prompt-envelope";
 import { CHALLENGE_PROMPT, CHALLENGE_TITLE } from "@/components/applicant/challenge-prompt";
+import { LineGroupCard } from "@/components/line-group";
 
 export const metadata: Metadata = { title: "Application · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -103,7 +104,8 @@ export default async function ApplicationPage({ params, searchParams }: { search
                 {team.teamName} ({team.teamCode}) is registered. Registration: {team.registrationStatus}.
               </p>
             ) : null}
-            <p className="ap-lede">Use the other sections to see your team, read the prompt, and manage your Round 1 entry.</p>
+            <p className="ap-lede">Use the other sections to see your team, read the prompt, sign the consent forms and manage your Round 1 entry.</p>
+            {active ? <LineGroupCard /> : null}
           </div>
         ),
       },
@@ -139,6 +141,28 @@ export default async function ApplicationPage({ params, searchParams }: { search
               <p><Link className="ap-link" href={`/applications/${app.id}/project`}>{roundDone ? "View or edit Round 1 project" : "Submit Round 1 project"} →</Link></p>
             ) : null}
             <p className="ap-lede">Finalist confirmation is managed from <Link className="ap-link" href="/applications">My application</Link>.</p>
+          </div>
+        ),
+      },
+      {
+        key: "consent",
+        label: "Consent",
+        body: (
+          <div className="ap-card">
+            <p className="ap-lede">
+              Each member and their parent or guardian sign a consent form for each round. We email a link to every
+              member, and you can also sign here.
+            </p>
+            <ul className="ap-lede">
+              <li>Part 1, Round 1: opens after the organizers confirm your registration and documents.</li>
+              <li>Part 2, on-site final: opens only if your team is selected for the final.</li>
+            </ul>
+            {active ? (
+              <>
+                <p><Link className="ap-link" href={`/applications/${app.id}/consent?part=1`}>Consent Part 1: Round 1 →</Link></p>
+                <p><Link className="ap-link" href={`/applications/${app.id}/consent?part=2`}>Consent Part 2: on-site final →</Link></p>
+              </>
+            ) : null}
           </div>
         ),
       },

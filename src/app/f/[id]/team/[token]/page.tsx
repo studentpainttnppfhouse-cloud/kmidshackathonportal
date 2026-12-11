@@ -6,13 +6,8 @@ import { keyQuestionIds, namingFor, type CAnswers } from "@/lib/competition/sche
 import { availability, bangkokTimestamp, fillReceipt, loadPublicWorkflow, teamByToken } from "@/lib/competition/server";
 import { submitFinalistConfirmation, submitRoundOne } from "@/lib/actions/competition-public";
 import { CompetitionForm } from "@/components/competition-form";
-import { ConsentMemberForm } from "@/components/competition-consent";
-import {
-  CONSENT_STAGE,
-  consentPartState,
-  type ConsentPart,
-  type ConsentPayload,
-} from "@/lib/competition/consent";
+import { ConsentParts } from "@/components/competition-consent-parts";
+import { LineGroupCard } from "@/components/line-group";
 import { Markdown, PublicShell, buildInfoDocs, reviewerAccessText } from "@/components/competition-public";
 import { InfoButtons } from "@/components/competition-info";
 
@@ -84,6 +79,8 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         <InfoButtons info={buildInfoDocs(form.id, settings, workflow.track)} show={["rules", "privacy"]} />
       </div>
 
+      {inactive ? null : <LineGroupCard className="mt-6" />}
+
       {inactive ? (
         <p className="hs-feedback hs-feedback-error mt-6">
           This registration is no longer active. Please contact the organizers.
@@ -154,59 +151,11 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         <section className="mt-8 space-y-6 border-t border-line pt-6">
           <h2 className="text-lg font-bold text-ink">Consent forms</h2>
           <p className="text-sm text-muted">
-            Each member&apos;s parent or guardian signs. You can come back to this page at any time, and you can sign
-            before the event.
+            Each member and their parent or guardian sign here. Part 1 opens once the organizers confirm your registration
+            and documents. Part 2 opens only if your team is selected for the final. Each member signs on their own card,
+            and you can come back to this page at any time before the event.
           </p>
-          {([1, 2] as ConsentPart[]).map((part) => {
-            const state = consentPartState(part, settings, team);
-            const row = team.submissions.find((s) => s.stage === CONSENT_STAGE[part]);
-            const members = ((row?.payload as ConsentPayload | undefined)?.members ?? {}) as ConsentPayload["members"];
-            const signed = roster.filter((_, i) => members?.[String(i + 1)]).length;
-            const due = part === 1 ? settings.consentRound1Due : settings.consentRound2Due;
-            const text = part === 1 ? settings.consentRound1Text : settings.consentRound2Text;
-            return (
-              <div key={part} className="space-y-3 rounded-2xl border border-line p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold text-ink">
-                    Part {part}: {part === 1 ? "Round 1" : "Round 2 (on-site final)"}
-                  </h3>
-                  {state.open ? (
-                    <span className="hs-pill bg-tint text-brand-deep">
-                      {signed} of {team.memberCount} signed
-                    </span>
-                  ) : null}
-                </div>
-                {!state.open ? (
-                  <p className="text-sm text-muted">{state.reason}</p>
-                ) : (
-                  <>
-                    <Markdown source={text} />
-                    {due ? <p className="text-sm font-semibold text-brand-deep">Please sign by {due}.</p> : null}
-                    {roster.map((name, i) => {
-                      const entry = members?.[String(i + 1)];
-                      return (
-                        <div key={i} className="rounded-xl border border-line-soft bg-surface p-3">
-                          <p className="text-sm font-semibold text-ink">
-                            Member {i + 1}: {name}
-                          </p>
-                          {entry ? (
-                            <p className="mt-1 text-sm text-muted">
-                              <span aria-hidden="true">🔒 </span>Signed on {bangkokTimestamp(new Date(entry.signedAt))}.
-                              Guardian: {entry.guardianName}
-                            </p>
-                          ) : (
-                            <div className="mt-3">
-                              <ConsentMemberForm formId={form.id} token={token} part={part} member={i + 1} studentName={name} />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </>
-                )}
-              </div>
-            );
-          })}
+          <ConsentParts formId={form.id} token={token} settings={settings} team={team} roster={roster} />
         </section>
       )}
 
