@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import "./site.css";
 import { renderMarkdown } from "@/lib/markdown";
 import { safeHref } from "@/lib/url";
@@ -22,7 +22,11 @@ import { TimelineZigzag } from "@/components/site/timeline-zigzag";
 import { JudgingChart } from "@/components/site/judging-chart";
 import { AGREED_OPENS_AT } from "@/lib/competition/install";
 import { fontVars } from "@/components/site/hero-fonts";
+import { StatsMarquee } from "@/components/site/home/stats-marquee";
+import { ThemesCarousel } from "@/components/site/home/themes-carousel";
+import { MoreInfo } from "@/components/site/home/more-info";
 import type { CSSProperties } from "react";
+import "./home/home.css";
 
 const OPENS_AT_ISO = AGREED_OPENS_AT.toISOString();
 
@@ -45,7 +49,7 @@ function englishOnly(text: string): string {
 }
 
 /** A huge title behind the section, one letter per span (About and Timeline). */
-function Watermark({ text, className = "" }: { text: string; className?: string }) {
+export function Watermark({ text, className = "" }: { text: string; className?: string }) {
   return (
     <span className={`kh-about-mark ${className}`} aria-hidden="true">
       {Array.from(text).map((ch, i) => (
@@ -63,6 +67,18 @@ function Watermark({ text, className = "" }: { text: string; className?: string 
  * component: the only client code is the top bar.
  */
 
+/**
+ * Homepage order. About sits near the bottom so people read the prompt and
+ * themes first. "More information" follows About, and Contact ("Ready to
+ * build?") closes the page as the last call to action.
+ */
+const HOME_ORDER: Section["type"][] = ["hero", "stats", "themes", "tracks", "timeline", "prizes", "partners", "about", "contact"];
+const HOME_HIDDEN = new Set<Section["type"]>(["how", "judging", "faq"]);
+const homeRank = (t: Section["type"]) => {
+  const i = HOME_ORDER.indexOf(t);
+  return i < 0 ? HOME_ORDER.length : i;
+};
+
 /** Three nav groups. Each links to the first of its sections that is on the page. */
 const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
   { label: "About", types: ["about", "themes", "tracks", "prizes"] },
@@ -70,8 +86,29 @@ const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
   { label: "FAQ", types: ["faq", "contact"] },
 ];
 
+/** The sections the homepage shows, in homepage order. */
+export function homeSections(content: SiteContent, showHostedBy = SHOW_HOSTED_BY): Section[] {
+  return visibleSections(content)
+    .filter((s) => showHostedBy || s.type !== "partners")
+    // How, Judging and FAQ live on their own /info pages now.
+    .filter((s) => !HOME_HIDDEN.has(s.type))
+    .sort((a, b) => homeRank(a.type) - homeRank(b.type));
+}
+
+/**
+ * The top bar links. Used by the homepage and by the /info pages so both show
+ * the same links. On /info pass prefix "/" so each anchor points back to the
+ * homepage section ("/#about").
+ */
+export function buildNavLinks(sections: Section[], prefix = ""): SiteNavLink[] {
+  return NAV_GROUPS.flatMap(({ label, types }) => {
+    const type = types.find((t) => sections.some((s) => s.type === t));
+    return type ? [{ href: `${prefix}#${SECTION_ANCHOR[type]}`, label }] : [];
+  });
+}
+
 /** A picture, or a dashed placeholder that shows where one will go. */
-function Slot({
+export function Slot({
   slot,
   label,
   ratio,
@@ -107,7 +144,7 @@ function Slot({
   );
 }
 
-function Markdown({ source, className = "kh-prose" }: { source: string; className?: string }) {
+export function Markdown({ source, className = "kh-prose" }: { source: string; className?: string }) {
   // renderMarkdown escapes before it interprets, so its output is safe to inject.
   return <div className={className} dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }} />;
 }
@@ -127,7 +164,7 @@ function Opens({ external }: { external: string }) {
   return <Countdown targetIso={OPENS_AT_ISO} openContent={<RegisterButtons external={external} />} />;
 }
 
-function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
+export function Heading({ eyebrow, children, intro }: { eyebrow?: string; children: string; intro?: string }) {
   return (
     <>
       {eyebrow ? <p className="kh-eyebrow">{eyebrow}</p> : null}
@@ -153,20 +190,13 @@ function Stats({ s }: { s: SectionOf<"stats"> }) {
   return (
     <section id={SECTION_ANCHOR.stats} className="kh-stats-band kh-light" aria-label="Key numbers">
       <div className="kh-wrap">
-        <ul className="kh-stats">
-          {s.items.map((item, i) => (
-            <li key={i}>
-              <span className="kh-stat-value">{item.value}</span>
-              <span className="kh-stat-label">{item.label}</span>
-            </li>
-          ))}
-        </ul>
+        <StatsMarquee items={s.items} />
       </div>
     </section>
   );
 }
 
-function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
+export function About({ s, rulesUrl }: { s: SectionOf<"about">; rulesUrl: string | null }) {
   return (
     <section id={SECTION_ANCHOR.about} className="kh-section kh-light kh-about">
       <Watermark text={s.heading} />
@@ -193,15 +223,13 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
     <section id={SECTION_ANCHOR.themes} className="kh-section kh-pale">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        <ul className="kh-grid kh-grid--3">
-          {s.items.map((item, i) => (
-            <li key={i} className="kh-card">
-              <Slot slot={item.image} label="challenge area" ratio={[3, 2]} />
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+        <ThemesCarousel
+          slides={s.items.map((item) => ({
+            title: item.title,
+            body: item.body,
+            image: item.image.imageId ? <Slot slot={item.image} label="challenge area" ratio={[3, 2]} /> : undefined,
+          }))}
+        />
       </div>
     </section>
   );
@@ -307,7 +335,7 @@ function publicRegistrationCopy(text: string) {
     .replace("The Internal track is free. The External track costs", "Registration costs");
 }
 
-function How({ s }: { s: SectionOf<"how"> }) {
+export function How({ s }: { s: SectionOf<"how"> }) {
   return (
     <section id={SECTION_ANCHOR.how} className="kh-section kh-light kh-how">
       <div className="kh-wrap">
@@ -325,18 +353,18 @@ function How({ s }: { s: SectionOf<"how"> }) {
   );
 }
 
-function Judging({ s }: { s: SectionOf<"judging"> }) {
+export function Judging({ s }: { s: SectionOf<"judging"> }) {
   return (
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale kh-judging">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        {s.items.length ? <JudgingChart items={s.items.map(({ title }) => ({ title, body: "" }))} /> : null}
+        {s.items.length ? <JudgingChart items={s.items.map(({ title, body }) => ({ title, body }))} /> : null}
       </div>
     </section>
   );
 }
 
-function Faq({ s }: { s: SectionOf<"faq"> }) {
+export function Faq({ s }: { s: SectionOf<"faq"> }) {
   return (
     <section id={SECTION_ANCHOR.faq} className="kh-section kh-light kh-faq-section">
       <div className="kh-wrap">
@@ -473,16 +501,17 @@ export function SiteView({
   content: SiteContent;
   preview?: boolean;
 }) {
-  const sections = visibleSections(content).filter((s) => SHOW_HOSTED_BY || s.type !== "partners");
+  const sections = homeSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
-  const links: SiteNavLink[] = NAV_GROUPS.flatMap(({ label, types }) => {
-    const type = types.find((t) => sections.some((s) => s.type === t));
-    return type ? [{ href: `#${SECTION_ANCHOR[type]}`, label }] : [];
-  });
+  const links = buildNavLinks(sections);
   const registerHref = "/applications";
+  // Where "More information" goes: after About, else before Contact, else last.
+  const moreInfoAfter: Section["type"] | null = sections.some((s) => s.type === "about")
+    ? "about"
+    : (sections.find((s, i) => sections[i + 1]?.type === "contact")?.type ?? null);
 
   const render = (s: Section): ReactNode => {
     switch (s.type) {
@@ -525,8 +554,21 @@ export function SiteView({
       />
       <main id="kh-main">
         {sections.map((section) => (
-          <div key={section.id}>{render(section)}</div>
+          <Fragment key={section.id}>
+            <div>{render(section)}</div>
+            {/* "More information" sits right after About, before the closing contact block. */}
+            {section.type === moreInfoAfter ? (
+              <div>
+                <MoreInfo />
+              </div>
+            ) : null}
+          </Fragment>
         ))}
+        {moreInfoAfter === null ? (
+          <div>
+            <MoreInfo />
+          </div>
+        ) : null}
       </main>
       <Footer rulesUrl={rulesUrl} />
       {preview ? <p className="kh-ribbon">Draft preview</p> : null}

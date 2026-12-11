@@ -29,6 +29,7 @@ export function TimelineZigzag({ items }: { items: ZigzagItem[] }) {
           <li
             key={i}
             className="kh-zz-item"
+            style={{ ["--zz-col" as string]: i + 1 }}
             data-side={i % 2 === 0 ? "up" : "down"}
             data-state={item.state}
             data-open={isOpen ? "true" : undefined}
@@ -53,7 +54,7 @@ export function TimelineZigzag({ items }: { items: ZigzagItem[] }) {
                 {item.body || "More details will be announced here."}
               </span>
               <span className="kh-zz-more" aria-hidden="true">
-                {isOpen ? "Less" : "Details"}
+                {isOpen ? "Hide details" : "Details"}
               </span>
             </button>
           </li>

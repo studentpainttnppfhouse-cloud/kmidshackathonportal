@@ -20,13 +20,13 @@
   --hint-o: 1;
 
   position: relative;
-  height: 420vh;
+  height: 150vh;
   background: var(--h3d-navy);
   color: #fff;
 }
 @media (max-width: 700px) {
   .h3d {
-    height: 380vh;
+    height: 165vh;
   }
 }
 .h3d-sticky {
@@ -140,7 +140,7 @@
   margin: 0.075em 0 0.005em 0.04em;
   padding: 0.1em 0.05em;
   border-radius: 999px;
-  background: var(--h3d-pink);
+  background: var(--h3d-pink-btn);
   border: 0.012em solid #ffd2e2;
   color: #fff;
   font-family: var(--f-label);
@@ -603,7 +603,7 @@
     border-radius: 5px;
   }
   .h3d .hr-unit {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.18em;
   }
   .h3d .hr-when-l {
@@ -677,7 +677,7 @@
 
 /* ------------------------------- reduced motion, or no WebGL: no scrolling */
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 700px) {
   .h3d {
     height: auto;
   }
@@ -688,7 +688,8 @@
   }
   .h3d-stage {
     position: relative;
-    height: clamp(620px, 100svh, 880px);
+    height: 100svh;
+    min-height: 560px;
   }
   .h3d-end {
     position: relative;
@@ -742,4 +743,132 @@
 .h3d[data-fallback="true"] .h3d-end-inner {
   opacity: 1;
   transform: none;
+}
+
+/* Phone: the theme line ("MedTech & Digital Health") is larger and sits lower,
+   so it is not cramped against the top bar and the big title. */
+@media (max-width: 700px) {
+  .h3d .h3d-intro {
+    padding-top: calc(76px + 3vh);
+  }
+  .h3d .h3d-theme {
+    margin-top: 6px;
+    padding: 0 8px;
+    font-size: clamp(22px, 6.4vw, 30px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+}
+
+
+/* ------------------------------------------------ first screen: date, place, Register */
+
+.h3d .h3d-first {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  margin-top: clamp(14px, 2.4vh, 28px);
+  opacity: var(--theme-o);
+  transform: translate3d(0, var(--theme-y), 0);
+  pointer-events: auto;
+}
+.h3d[data-top="false"] .h3d-first {
+  visibility: hidden;
+}
+.h3d .h3d-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(8, 12, 30, 0.8);
+}
+.h3d .h3d-meta strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+.h3d .h3d-cta.h3d-cta--first {
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 30px;
+  font-size: 18px;
+}
+@media (max-width: 700px) {
+  .h3d .h3d-first {
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .h3d .h3d-meta {
+    font-size: 14px;
+  }
+  .h3d .h3d-meta strong {
+    font-size: 16px;
+  }
+  .h3d .h3d-cta.h3d-cta--first {
+    width: min(100%, 320px);
+  }
+  /* Solid white on the phone: the pastel gradient fades into the scene. */
+  .h3d .h3d-theme {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(8, 12, 30, 0.85);
+    filter: none;
+  }
+}
+
+/* Wide screens: the machine fills the middle, so the date, place and button sit in a
+   small panel at the lower left instead of on top of it. */
+@media (min-width: 901px) {
+  .h3d .h3d-first {
+    position: absolute;
+    left: clamp(20px, 2.5vw, 48px);
+    bottom: max(100px, 14vh);
+    width: 284px;
+    max-width: none;
+    margin: 0;
+    padding: 18px 20px;
+    align-items: stretch;
+    gap: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    background: rgba(18, 26, 54, 0.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .h3d .h3d-meta {
+    align-items: flex-start;
+    text-align: left;
+    text-shadow: none;
+  }
+  .h3d .h3d-cta.h3d-cta--first {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+}
+
+/* Phones have no scroll track, and the first screen already shows the date and Register button. */
+@media (max-width: 700px) {
+  .h3d-end {
+    display: none;
+  }
+}
+
+/* Phone and tablet: keep the campaign title clear of the scene. The top bar has Register. */
+@media (max-width: 900px) {
+  .h3d .h3d-first {
+    display: none;
+  }
 }

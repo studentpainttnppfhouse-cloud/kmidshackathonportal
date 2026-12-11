@@ -1,0 +1,170 @@
+/* Information pages. Reuses the custom properties from site.css. */
+.kh-info {
+  background: var(--kh-bg);
+  color: var(--kh-text);
+  min-height: 100vh;
+}
+.kh-info-main {
+  padding-top: 72px;
+}
+.kh-info-head {
+  padding: 40px 0 24px;
+  border-bottom: 1px solid var(--kh-line);
+}
+.kh-info-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--kh-link);
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+.kh-info-back:hover,
+.kh-info-back:focus-visible {
+  text-decoration: underline;
+}
+.kh-info-eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kh-link);
+}
+.kh-info-title {
+  margin: 0 0 20px;
+  font-family: var(--kh-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+  color: var(--kh-heading);
+}
+.kh-info-tabs ul {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Wrap instead of scrolling, so no pill is ever clipped at 390px. */
+  flex-wrap: wrap;
+}
+.kh-info-tabs li {
+  flex: 0 0 auto;
+}
+.kh-info-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--kh-line);
+  border-radius: 999px;
+  color: var(--kh-text);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kh-info-tabs a:hover {
+  background: var(--kh-ghost-hover);
+}
+.kh-info-tabs a[aria-current="page"] {
+  background: var(--kh-pill);
+  border-color: var(--kh-pill);
+  color: var(--kh-white);
+}
+.kh-info-tabs a:focus-visible,
+.kh-info-back:focus-visible,
+.kh-info-card:focus-visible {
+  outline: 2px solid var(--kh-focus);
+  outline-offset: 2px;
+}
+.kh-info-body .kh-section {
+  padding: 48px 0;
+}
+.kh-info-body .kh-prose,
+.kh-info-body .kh-lead,
+.kh-info-body .kh-faq {
+  max-width: 65ch;
+}
+.kh-info-body .kh-card {
+  border: 1px solid var(--kh-line);
+}
+.kh-info-empty {
+  max-width: 65ch;
+  padding: 48px 0;
+  color: var(--kh-muted);
+}
+.kh-info-pager {
+  padding: 32px 0 72px;
+  border-top: 1px solid var(--kh-line);
+}
+.kh-info-pager .kh-wrap:first-child {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .kh-info-pager .kh-wrap:first-child {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.kh-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--kh-line);
+  border-radius: 12px;
+  color: var(--kh-text);
+  text-decoration: none;
+}
+.kh-info-card:hover {
+  background: var(--kh-ghost-hover);
+}
+.kh-info-card span {
+  font-size: 0.85rem;
+  color: var(--kh-muted);
+}
+.kh-info-card strong {
+  font-size: 1.1rem;
+}
+.kh-info-next {
+  text-align: right;
+  grid-column: 2;
+}
+@media (max-width: 639px) {
+  .kh-info-next {
+    grid-column: 1;
+  }
+}
+.kh-info-home {
+  margin-top: 28px;
+  text-align: center;
+}
+
+/* The page title is the h1 above. The section's own heading is a quiet h2, not a second display title. */
+.kh-info .kh-info-body .kh-section > .kh-wrap > .kh-h2 {
+  font-family: var(--kh-display);
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: left;
+  text-wrap: balance;
+}
+.kh-info .kh-info-body .kh-section > .kh-wrap > .kh-lead {
+  text-align: left;
+  margin-left: 0;
+  margin-right: 0;
+}
+.kh-info .kh-info-body .kh-section > .kh-wrap > .kh-h2 + * {
+  margin-top: 16px;
+}
+.kh-info-body .kh-section {
+  padding: 32px 0 48px;
+}
+@media (max-width: 640px) {
+  .kh-info-head {
+    padding: 24px 0 20px;
+  }
+}

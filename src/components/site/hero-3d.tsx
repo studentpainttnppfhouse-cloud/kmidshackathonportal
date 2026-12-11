@@ -51,7 +51,7 @@ function Grain() {
     }
     let k = 0;
     el.style.backgroundImage = frames[0];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)").matches) return;
     const id = window.setInterval(() => {
       if (document.hidden) return;
       k = (k + 1) % frames.length;
@@ -64,7 +64,13 @@ function Grain() {
 
 export type Hero3DFact = { label: string; value: string };
 
+/** The first fact whose label matches, e.g. "Final" or "Where". */
+function factValue(facts: Hero3DFact[] | undefined, label: RegExp): string | null {
+  return facts?.find((f) => label.test(f.label))?.value ?? null;
+}
+
 export function Hero3D({
+  facts,
   countdown,
   registerHref,
 }: {
@@ -81,6 +87,9 @@ export function Hero3D({
   const apiRef = useRef<SceneApi | null>(null);
   const kickRef = useRef<() => void>(() => {});
   const [failed, setFailed] = useState(false);
+  // Date and place come from the hero facts in the site content.
+  const when = factValue(facts, /final|date|when/i);
+  const where = factValue(facts, /where|place|venue/i);
 
   const onReady = useCallback((api: SceneApi) => {
     apiRef.current = api;
@@ -92,7 +101,7 @@ export function Hero3D({
     const root = rootRef.current;
     const sticky = stickyRef.current;
     if (!root || !sticky) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)");
 
     let raf = 0;
     let visible = true;
@@ -126,6 +135,8 @@ export function Hero3D({
       s.setProperty("--end-t", String(endText));
       s.setProperty("--hint-o", String(1 - smooth(0, 0.04, p)));
       root.dataset.end = end > 0.02 ? "true" : "false";
+      // The first-screen Register button is only clickable while it is visible.
+      root.dataset.top = theme < 0.5 ? "true" : "false";
 
       apiRef.current?.render(p, now / 1000);
     };
@@ -180,7 +191,7 @@ export function Hero3D({
   }, []);
 
   return (
-    <section ref={rootRef} className="h3d" aria-label="Introduction" style={fontVars as CSSProperties} data-end="false" data-fallback={failed}>
+    <section ref={rootRef} className="h3d" aria-label="Introduction" style={fontVars as CSSProperties} data-end="false" data-top="true" data-fallback={failed}>
       <div className="h3d-sticky" ref={stickyRef}>
         <div className="h3d-stage">
           <div className="h3d-bg" aria-hidden="true" />
@@ -197,6 +208,17 @@ export function Hero3D({
               </span>
             </h1>
             <p className="h3d-theme">{THEME}</p>
+            <div className="h3d-first">
+              {when || where ? (
+                <p className="h3d-meta">
+                  {when ? <strong>{when}</strong> : null}
+                  {where ? <span>{where}</span> : null}
+                </p>
+              ) : null}
+              <a className="h3d-cta h3d-cta--first" href={registerHref}>
+                Register your team
+              </a>
+            </div>
           </div>
           <ul className="h3d-sr">
             {SCREEN_FACTS.map((f) => (
