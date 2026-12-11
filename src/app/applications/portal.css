@@ -71,3 +71,32 @@ body:has(.admissions){background:#efe6d2}
 @media(max-width:720px){.ad-program .ad-team{font-size:15px}.admissions .ad-program h2{font-size:1.55rem}.admissions .ad-bottom{padding-right:40px}.ad-page h1{font-size:clamp(3rem,13vw,4rem)}}
 
 @media(max-width:720px){body:has(.ad-page .cp-form) .hs-back-to-top{display:none}}
+
+/* Application tabs: horizontal bar on phone and tablet, side menu from 1024px */
+.ap-page{max-width:1040px}
+.ap-layout{display:block;margin-top:18px}
+.ap-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -16px 20px;padding:0 16px;scrollbar-width:none}
+.ap-tabs::-webkit-scrollbar{display:none}
+.ap-tab{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.ap-tab:hover{color:var(--ink)}
+.ap-tab[aria-current]{color:var(--accent);border-bottom-color:var(--accent)}
+.ap-content{min-width:0}
+.ap-h2{font-size:1.35rem;margin:0 0 14px}
+.ap-card{background:var(--hs-surface);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.ap-card p{max-width:65ch}
+.ap-lede{color:var(--muted);font-size:17px;line-height:1.6;margin:0 0 14px}
+.ap-status{font-size:1.15rem;font-weight:700;color:var(--ink);margin:0 0 10px}
+.ap-link{color:var(--accent);font-weight:700;text-decoration:underline}
+.ap-dl{display:grid;gap:0;margin:0}
+.ap-dl>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.ap-dl>div:first-child{border-top:0;padding-top:0}
+.ap-dl dt{color:var(--muted)}.ap-dl dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.ap-page .ap-form.ad-panel{margin-top:0}
+@media(min-width:1024px){
+  .ap-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+  .ap-tabs{flex-direction:column;overflow:visible;border:0;margin:0;padding:0;gap:2px;position:sticky;top:16px}
+  .ap-tab{border-bottom:0;border-left:3px solid transparent;margin:0;padding:0 14px;border-radius:0 8px 8px 0}
+  .ap-tab[aria-current]{border-left-color:var(--accent);background:var(--hs-surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+}
+@media(max-width:720px){.ap-card{border-radius:12px}}
+.ad-promptlink{margin:0;padding:14px clamp(18px,3vw,34px) 20px;border-top:1px solid var(--line)}

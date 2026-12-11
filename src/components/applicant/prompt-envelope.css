@@ -17,7 +17,7 @@
 .pe-paper-clip{overflow:hidden;min-height:0}
 .pe-paper{background:var(--pe-paper);border:1px solid var(--pe-edge);border-radius:8px;padding:clamp(18px,4vw,30px);color:var(--pe-ink)}
 .pe-paper h3{margin:0 0 12px}
-.pe-paper p{margin:0;font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}
+.pe-paper p{margin:0 0 14px;font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}
 .pe-close{margin-top:20px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--pe-edge);background:#fff;font-weight:700;cursor:pointer;color:var(--pe-deep)}
 .pe-close:hover{background:#fdf1f5}
 @media (prefers-reduced-motion:reduce){

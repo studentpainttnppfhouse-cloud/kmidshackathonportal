@@ -43,6 +43,7 @@ function Application({r}:{r:RecordView}){
       <Step n={5} title="Finalist confirmation" detail={r.final==="Selected"?"Your team is a finalist. Confirm by 17 March.":r.final==="Confirmed"?"Your attendance has been confirmed.":"The top 25 teams will be announced on 8 March."}
         status={r.final} href={r.canConfirm?path+"/final":undefined} action="Confirm"/>
     </ol>
+    <p className="ad-promptlink"><Link className="ad-action" href={path+"?tab=prompt"}>Open the challenge prompt <span aria-hidden="true">→</span></Link></p>
   </section>;
 }
 export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start}:Props) {

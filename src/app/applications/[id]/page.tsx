@@ -11,6 +11,8 @@ import { CompetitionForm } from "@/components/competition-form";
 import { InfoButtons } from "@/components/competition-info";
 import { draftNames } from "@/lib/applicant/draft-files";
 import { Markdown, buildInfoDocs } from "@/components/competition-public";
+import { PromptEnvelope } from "@/components/applicant/prompt-envelope";
+import { CHALLENGE_PROMPT, CHALLENGE_TITLE } from "@/components/applicant/challenge-prompt";
 
 export const metadata: Metadata = { title: "Application · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -20,10 +22,11 @@ export const dynamic = "force-dynamic";
  * while registration is open. Once submitted it is read-only: submitting
  * creates the team's registration, which is never edited in place.
  */
-export default async function ApplicationPage({ params, searchParams }: { searchParams: Promise<{step?:string}>; params: Promise<{ id: string }> }) {
+export default async function ApplicationPage({ params, searchParams }: { searchParams: Promise<{step?:string;tab?:string}>; params: Promise<{ id: string }> }) {
   const applicant = await getApplicant();
   if (!applicant) redirect(APPLICANT_LOGIN_PATH);
   const { id } = await params;
+  const { step, tab: tabParam } = await searchParams;
 
   // Scoped to the signed-in account: someone else's id is simply not found.
   const app = id.length <= 64 ? await db.applicantApplication.findFirst({ where: { id, accountId: applicant.id } }) : null;
@@ -36,54 +39,144 @@ export default async function ApplicationPage({ params, searchParams }: { search
   const state = availability(loaded.workflow);
 
   const back = (
-    <Link href="/applications" className="text-sm font-semibold text-brand-deep">
+    <Link href="/applications" className="ad-back text-sm font-semibold text-brand-deep">
       ← My application
     </Link>
   );
+
+  type Tab = { key: string; label: string; body: React.ReactNode };
+  const shell = (title: React.ReactNode, tabs: Tab[], fallback: string) => {
+    const current = tabs.find((t) => t.key === tabParam) ?? tabs.find((t) => t.key === fallback) ?? tabs[0];
+    return (
+      <div className="ad-page ap-page">
+        {back}
+        <h1>{title}</h1>
+        <div className="ap-layout">
+          <nav className="ap-tabs" aria-label="Application sections">
+            {tabs.map((t) => (
+              <Link key={t.key} href={`/applications/${id}?tab=${t.key}`} scroll={false} replace
+                aria-current={t.key === current.key ? "page" : undefined} className="ap-tab">
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+          <section className="ap-content" aria-label={current.label}>
+            <h2 className="ap-h2">{current.label}</h2>
+            {current.body}
+          </section>
+        </div>
+      </div>
+    );
+  };
+  const promptTab: Tab = {
+    key: "prompt",
+    label: "Prompt",
+    body: (
+      <div className="ap-card">
+        <p className="ap-lede">Your challenge prompt is sealed in the envelope. Open it when you are ready to read it.</p>
+        <PromptEnvelope prompt={CHALLENGE_PROMPT} title={CHALLENGE_TITLE} />
+      </div>
+    ),
+  };
 
   if (app.status === "submitted") {
     const team = app.teamId
       ? await db.competitionTeam.findUnique({
           where: { id: app.teamId },
-          select: { teamCode: true, teamName: true, memberCount: true, registrationStatus: true, paymentStatus: true, registeredAt: true },
+          select: {
+            teamCode: true, teamName: true, memberCount: true, registrationStatus: true, paymentStatus: true, registeredAt: true,
+            submissions: { select: { stage: true, status: true } },
+          },
         })
       : null;
-    return (
-      <div className="ad-page">
-        {back}
-        <h1 className="mt-4 text-2xl font-bold text-ink">{definition.title}</h1>
-        <div role="status" className="mt-5 rounded-2xl border border-line bg-tint/40 p-5">
-          <p className="text-lg font-bold text-ink">Submitted</p>
-          {team ? (
-            <dl className="mt-3 space-y-1 text-sm text-muted">
-              <div>Team ID: <strong className="text-ink">{team.teamCode}</strong></div>
-              <div>Team name: <strong className="text-ink">{team.teamName}</strong></div>
-              <div>Members: {team.memberCount}</div>
-              <div>Registered {bangkokTimestamp(team.registeredAt)}</div>
-              <div>Registration: {team.registrationStatus}. Payment: {team.paymentStatus}.</div>
-            </dl>
-          ) : null}
-          <p className="mt-3 text-sm text-muted">
-            Return to My application to check payment and manage your Round 1 entry.
-          </p>
-        </div>
-      </div>
-    );
+    const roundDone = team?.submissions.some((s) => s.stage === "F" && s.status === "final");
+    const active = !!team && !["rejected", "withdrawn"].includes(team.registrationStatus);
+    const tabs: Tab[] = [
+      {
+        key: "overview",
+        label: "Overview",
+        body: (
+          <div role="status" className="ap-card">
+            <p className="ap-status">Submitted</p>
+            {team ? (
+              <p className="ap-lede">
+                {team.teamName} ({team.teamCode}) is registered. Registration: {team.registrationStatus}.
+              </p>
+            ) : null}
+            <p className="ap-lede">Use the other sections to see your team, read the prompt, and manage your Round 1 entry.</p>
+          </div>
+        ),
+      },
+      promptTab,
+      {
+        key: "team",
+        label: "Team",
+        body: (
+          <div className="ap-card">
+            {team ? (
+              <dl className="ap-dl">
+                <div><dt>Team ID</dt><dd>{team.teamCode}</dd></div>
+                <div><dt>Team name</dt><dd>{team.teamName}</dd></div>
+                <div><dt>Members</dt><dd>{team.memberCount}</dd></div>
+                <div><dt>Registered</dt><dd>{bangkokTimestamp(team.registeredAt)}</dd></div>
+                <div><dt>Registration</dt><dd>{team.registrationStatus}</dd></div>
+              </dl>
+            ) : (
+              <p className="ap-lede">Team details are not available yet.</p>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: "submissions",
+        label: "Submissions",
+        body: (
+          <div className="ap-card">
+            <p className="ap-lede">
+              {roundDone ? "Your Round 1 project is submitted." : active ? "Your Round 1 project has not been submitted yet." : "Round 1 is not available for this registration."}
+            </p>
+            {active ? (
+              <p><Link className="ap-link" href={`/applications/${app.id}/project`}>{roundDone ? "View or edit Round 1 project" : "Submit Round 1 project"} →</Link></p>
+            ) : null}
+            <p className="ap-lede">Finalist confirmation is managed from <Link className="ap-link" href="/applications">My application</Link>.</p>
+          </div>
+        ),
+      },
+      {
+        key: "payment",
+        label: "Payment",
+        body: (
+          <div className="ap-card">
+            <p className="ap-lede">
+              {team ? `Payment: ${team.paymentStatus}.` : "Payment details are not available yet."}{" "}
+              Return to My application to check payment.
+            </p>
+          </div>
+        ),
+      },
+    ];
+    return shell(definition.title, tabs, "overview");
   }
 
   const editable = canEditDraft(app, state);
   if (!editable.ok) {
-    return (
-      <div className="ad-page">
-        {back}
-        <h1 className="mt-4 text-2xl font-bold text-ink">{definition.title}</h1>
-        <p className="mt-2 text-xs font-bold text-brand-deep">{statusLabel(app.status)}</p>
-        <p className="mt-4 rounded-2xl border border-line bg-surface-2 p-4 text-sm text-muted">{editable.error}</p>
-        {loaded.workflow.opensAt && state === "not_yet_open" ? (
-          <p className="mt-3 text-sm text-muted">Registration opens {bangkokTimestamp(loaded.workflow.opensAt)}.</p>
-        ) : null}
-      </div>
-    );
+    const tabs: Tab[] = [
+      {
+        key: "overview",
+        label: "Overview",
+        body: (
+          <div className="ap-card">
+            <p className="ap-status">{statusLabel(app.status)}</p>
+            <p className="ap-lede">{editable.error}</p>
+            {loaded.workflow.opensAt && state === "not_yet_open" ? (
+              <p className="ap-lede">Registration opens {bangkokTimestamp(loaded.workflow.opensAt)}.</p>
+            ) : null}
+          </div>
+        ),
+      },
+      promptTab,
+    ];
+    return shell(definition.title, tabs, "overview");
   }
 
   const payment = {
@@ -99,32 +192,44 @@ export default async function ApplicationPage({ params, searchParams }: { search
   const external = loaded.workflow.track === "external";
   const info = buildInfoDocs(form.id, settings, loaded.workflow.track);
   const draft = parseDraft(app.answers);
-  const { step } = await searchParams;
   const hasMembers = draft[external ? "c_E-A05" : "c_I-A04"];
-  return (
-    <div className="ad-page">
-      {back}
-      <h1>{external ? "External" : "KMIDS internal"} registration</h1>
-      <p className="ad-caption">Save your draft to keep answers and attachments. After registration, return to My application to submit your Round 1 project.</p>
-      <InfoButtons info={info} show={["rules","privacy"]}/>
-      <details><summary>Eligibility and deadlines</summary><Markdown source={definition.intro}/></details>
-      <div className="ad-panel">
-        <CompetitionForm
-          mode="register"
-          formId={form.id}
-          sections={definition.sections}
-          maxBytes={MAX_UPLOAD_BYTES}
-          submitLabel={definition.registerLabel}
-          action={submitApplication}
-          payment={external ? payment : null}
-          info={info}
-          draft={draft}
-          savedFiles={await draftNames(app.id)}
-          initialStep={step === "C" && !hasMembers ? "A" : step}
-          draftAction={saveApplicationDraft}
-          hidden={{ applicationId: app.id }}
-        />
-      </div>
-    </div>
-  );
+  const tabs: Tab[] = [
+    {
+      key: "overview",
+      label: "Overview",
+      body: (
+        <div className="ap-card">
+          <p className="ap-lede">Save your draft to keep answers and attachments. After registration, return to My application to submit your Round 1 project.</p>
+          <InfoButtons info={info} show={["rules", "privacy"]} />
+          <details><summary>Eligibility and deadlines</summary><Markdown source={definition.intro} /></details>
+          <p><Link className="ap-link" href={`/applications/${app.id}?tab=registration`}>Continue registration →</Link></p>
+        </div>
+      ),
+    },
+    promptTab,
+    {
+      key: "registration",
+      label: external ? "Registration and payment" : "Registration",
+      body: (
+        <div className="ad-panel ap-form">
+          <CompetitionForm
+            mode="register"
+            formId={form.id}
+            sections={definition.sections}
+            maxBytes={MAX_UPLOAD_BYTES}
+            submitLabel={definition.registerLabel}
+            action={submitApplication}
+            payment={external ? payment : null}
+            info={info}
+            draft={draft}
+            savedFiles={await draftNames(app.id)}
+            initialStep={step === "C" && !hasMembers ? "A" : step}
+            draftAction={saveApplicationDraft}
+            hidden={{ applicationId: app.id }}
+          />
+        </div>
+      ),
+    },
+  ];
+  return shell(`${external ? "External" : "KMIDS internal"} registration`, tabs, step ? "registration" : "overview");
 }

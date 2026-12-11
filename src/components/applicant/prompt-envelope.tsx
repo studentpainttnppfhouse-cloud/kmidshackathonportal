@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import "./prompt-envelope.css";
 
 /** A sealed envelope. Opening it flips the flap, lifts the letter and reveals the prompt. */
-export function PromptEnvelope({ prompt, title = "Challenge prompt" }: { prompt: string; title?: string }) {
+export function PromptEnvelope({ prompt, title = "Phase 1 prompt" }: { prompt: string; title?: string }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
@@ -26,7 +26,9 @@ export function PromptEnvelope({ prompt, title = "Challenge prompt" }: { prompt:
         <div className="pe-paper-clip">
           <article className="pe-paper">
             <h3>{title}</h3>
-            <p>{prompt}</p>
+            {prompt.split(/\n\s*\n/).map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
             <button type="button" className="pe-close" onClick={() => setOpen(false)}>Close and re-seal</button>
           </article>
         </div>
