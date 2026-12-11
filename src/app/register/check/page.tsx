@@ -37,7 +37,7 @@ export default async function InternalCheckPage() {
             <p className="kh-info-eyebrow">Internal track</p>
             <h1 className="kh-info-title">Before you register</h1>
             <p className="kh-gate-lead">
-              The internal track is free and only for teams made entirely of KMIDS students. Answer two quick questions
+              The internal track is only for teams made up entirely of KMIDS students. Answer two quick questions
               to check which track is right for your team.
             </p>
           </div>

@@ -102,7 +102,7 @@ export function KmidsGate({
           <>
             <p className="kg-step kg-step-ok">Both answers: yes</p>
             <h2 className="kg-question">You can register on the internal track.</h2>
-            <p className="kg-hint">The internal track is free and needs no ID uploads.</p>
+            <p className="kg-hint">Every member must be a KMIDS student.</p>
             {mode === "page" ? (
               <a className="kg-btn kg-btn-go" href={INTERNAL_CONFIRMED_PATH}>
                 Continue to internal registration

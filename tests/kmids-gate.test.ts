@@ -49,7 +49,7 @@ test("the server only starts an internal draft after both answers are yes", () =
 
 test("internal entry points all go through the questions", () => {
   // The homepage internal button and the printed /register/internal link.
-  assert.match(src("src/components/site/site-view.tsx"), /card=\{s\.internal\}\s*href=\{GATE_PATH\}/);
+  assert.match(src("src/components/site/site-view.tsx"), /card=\{\{ \.\.\.s\.internal, price: INTERNAL_LABEL, points: INTERNAL_POINTS \}\}\s*href=\{GATE_PATH\}/);
   assert.match(src("src/app/register/[track]/page.tsx"), /if \(track === "internal"\) redirect\(GATE_PATH\)/);
   assert.equal(GATE_PATH, "/register/check");
   // My application: the internal Start button only exists after Yes + Yes.
@@ -57,4 +57,19 @@ test("internal entry points all go through the questions", () => {
   assert.match(gate, /name=\{CONFIRM_FIELDS\.student\} value="yes"/);
   assert.match(gate, /animation|kg-warning/);
   assert.match(src("src/components/kmids-gate.css"), /prefers-reduced-motion[\s\S]*kg-warning::after[\s\S]*animation: none/);
+});
+
+test("the internal track is never described as free", () => {
+  const view = src("src/components/site/site-view.tsx");
+  assert.match(view, /const INTERNAL_LABEL = "Internal only";/);
+  assert.match(view, /const INTERNAL_POINTS = \["Teams made up entirely of KMIDS students\."\];/);
+  for (const file of [
+    "src/lib/site/content.ts",
+    "src/components/kmids-gate.tsx",
+    "src/app/register/check/page.tsx",
+    "src/app/applications/track-chooser.tsx",
+    "src/app/applications/dashboard.tsx",
+  ]) {
+    assert.doesNotMatch(src(file), /\bfree\b|no ID uploads|no fee/i, file);
+  }
 });

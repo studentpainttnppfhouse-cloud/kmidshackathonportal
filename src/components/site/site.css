@@ -2958,3 +2958,13 @@ body:has(.kh-site) .hs-cookie {
     font-size: 17px;
   }
 }
+
+/* The internal panel shows words ("Internal only"), not a price, so the big
+   pixel type is smaller and may wrap instead of running into the button. */
+.kh-site .kh-track-price--label .kh-price-big {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(30px, 4.4vw, 56px);
+  line-height: 1.05;
+  white-space: normal;
+}

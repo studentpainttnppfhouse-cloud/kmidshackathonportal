@@ -44,9 +44,9 @@ function Application({r}:{r:RecordView}){
     <ol className="ad-steps">
       <Step n={1} title="Team registration" detail={done ? r.members+" registered members" : "Add 2 to 4 members and confirm eligibility."}
         status={done?pretty(r.registration==="pending"?"submitted":r.registration):r.open?"Draft":"Closed"} href={path} action={edit?"Continue":"View"}/>
-      <Step n={2} title="Member documents" detail={!ext?"KMIDS students do not need to upload ID.":done?"One ID received for each member.":r.members ? r.ids+" of "+r.members+" IDs saved" : "One student ID, national ID or passport per member."}
+      <Step n={2} title="Member documents" detail={!ext?"Not needed for the internal track.":done?"One ID received for each member.":r.members ? r.ids+" of "+r.members+" IDs saved" : "One student ID, national ID or passport per member."}
         status={!ext?"Not required":done?"Submitted":r.members && r.ids===r.members?"Complete":"To do"} href={ext&&edit?path+"?step=C":undefined} action="Review"/>
-      <Step n={3} title="Payment" detail={ext?(done?"599 THB per team. Staff verify your payment.":"Pay 599 THB once and attach your receipt."):"There is no fee for the internal track."}
+      <Step n={3} title="Payment" detail={ext?(done?"599 THB per team. Staff verify your payment.":"Pay 599 THB once and attach your receipt."):"Not needed for the internal track."}
         status={!ext?"Not required":done?pretty(r.payment):r.paid?"Proof saved":"To do"} href={ext&&edit?path+"?step=E":undefined} action="Payment"/>
       <Step n={4} title="Consent: Round 1" detail={c1.detail}
         status={c1.status} href={r.consent1.open?path+"/consent?part=1":undefined} action={c1.status==="Complete"?"View":"Sign"}/>

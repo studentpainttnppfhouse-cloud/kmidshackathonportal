@@ -327,12 +327,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       internal: {
         name: "Internal",
         audience: "KMIDS students",
-        price: "Free",
-        points: [
-          "Teams made entirely of KMIDS students.",
-          "Up to three teams per school.",
-          "The top 25 teams overall advance to the final.",
-        ],
+        price: "Internal only",
+        points: ["Teams made up entirely of KMIDS students."],
         image: none(),
       },
       external: {
@@ -383,7 +379,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [
         {
           title: "Register your team",
-          body: "Create one applicant account for your team of 2 to 4. Choose your track and save your progress. External teams pay 599 THB and provide one ID per member. KMIDS teams are free and need no ID uploads.",
+          body: "Create one applicant account for your team of 2 to 4. Choose your track and save your progress. External teams pay 599 THB and provide one ID per member.",
         },
         {
           title: "Round 1, online",
@@ -431,7 +427,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           question: "Does it cost anything?",
           answer:
-            "The Internal track is free. The External track costs 599 THB per team, and there is room for up to 150 teams.",
+            "The External track costs 599 THB per team, and there is room for up to 150 teams.",
         },
         {
           question: "Can we use AI to come up with our idea?",

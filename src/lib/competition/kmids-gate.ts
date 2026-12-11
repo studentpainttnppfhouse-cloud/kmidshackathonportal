@@ -5,7 +5,7 @@
  *   1. Are you a KMIDS student?
  *   2. Is your entire team made up of KMIDS students?
  *
- * Yes to both goes on to the free internal form. A no to either goes to the
+ * Yes to both goes on to the internal form. A no to either goes to the
  * external track. Pure functions only, shared by the browser and the server.
  */
 

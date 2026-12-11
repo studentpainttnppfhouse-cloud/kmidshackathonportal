@@ -37,7 +37,7 @@ export function TrackChooser({
           <span className="ad-track-name">
             Internal <span className="ad-track-only">(KMIDS students only)</span>
           </span>
-          <span className="ad-track-facts">Free · No ID uploads · Every member must be a KMIDS student</span>
+          <span className="ad-track-facts">Every member must be a KMIDS student</span>
           <span className="ad-track-pick">{chosen === "internal" ? "Selected" : "Choose internal"}</span>
         </button>
         <button

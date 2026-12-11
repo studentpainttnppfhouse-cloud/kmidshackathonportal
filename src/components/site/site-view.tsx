@@ -241,23 +241,23 @@ function Themes({ s }: { s: SectionOf<"themes"> }) {
 }
 
 /** "599 BAHT per team": the amount very large, the unit small on the line below. */
-function Price({ value }: { value: string }) {
+function Price({ value, label = false }: { value: string; label?: boolean }) {
   const m = /^(.+?)\s+(per\s+.+)$/i.exec(value.trim());
   return (
-    <p className="kh-track-price">
+    <p className={label ? "kh-track-price kh-track-price--label" : "kh-track-price"}>
       <span className="kh-price-big">{m ? m[1] : value}</span>
       {m ? <span className="kh-price-unit">{m[2]}</span> : null}
     </p>
   );
 }
 
-function TrackPanel({ card, href, cta, note }: { card: SectionOf<"tracks">["external"]; href: string; cta: string; note?: string }) {
+function TrackPanel({ card, href, cta, note, label = false }: { card: SectionOf<"tracks">["external"]; href: string; cta: string; note?: string; label?: boolean }) {
   return (
     <article className="kh-track-panel">
       <div className="kh-track-main">
         <h3>{card.name}</h3>
         <p className="kh-track-desc">{card.audience}</p>
-        <Price value={card.price} />
+        <Price value={card.price} label={label} />
       </div>
       <div className="kh-track-side">
         <ul className="kh-points">
@@ -277,6 +277,13 @@ function TrackPanel({ card, href, cta, note }: { card: SectionOf<"tracks">["exte
 }
 
 /**
+ * The internal panel never shows a price or extra rules, whatever older saved
+ * copy says: only that it is for teams made up entirely of KMIDS students.
+ */
+const INTERNAL_LABEL = "Internal only";
+const INTERNAL_POINTS = ["Teams made up entirely of KMIDS students."];
+
+/**
  * Both tracks, same design. Internal goes through the two KMIDS questions
  * (GATE_PATH) before any form; external goes straight to registration.
  */
@@ -287,10 +294,11 @@ function Tracks({ s, externalCta, internalCta }: { s: SectionOf<"tracks">; exter
         <Heading intro="Teams of 2 to 4 students can apply. Each student may join one team only.">Registration</Heading>
         <div className="kh-tracks kh-tracks--panels">
           <TrackPanel
-            card={s.internal}
+            card={{ ...s.internal, price: INTERNAL_LABEL, points: INTERNAL_POINTS }}
             href={GATE_PATH}
             cta={internalCta}
             note="KMIDS students only. Teams with students from other schools are disqualified."
+            label
           />
           <TrackPanel card={s.external} href={REGISTER_EXTERNAL} cta={externalCta} />
         </div>
@@ -348,10 +356,13 @@ function Prizes({ s }: { s: SectionOf<"prizes"> }) {
   );
 }
 
-// The homepage shows both tracks again, so saved copy about the internal
-// track reads as written.
+// The homepage shows both tracks again. Saved copy is shown as written,
+// except that the internal track is never described as free.
 function publicRegistrationCopy(text: string) {
-  return englishOnly(text);
+  // The public site never calls the internal track free.
+  return englishOnly(text)
+    .replace(" KMIDS teams are free and need no ID uploads.", "")
+    .replace("The Internal track is free. The External track costs", "The External track costs");
 }
 
 export function How({ s }: { s: SectionOf<"how"> }) {
