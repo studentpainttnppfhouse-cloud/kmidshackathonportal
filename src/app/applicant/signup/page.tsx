@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth-shell";
 import { getApplicant } from "@/lib/applicant/session";
 import { ApplicantSignUpForm } from "../forms";
+import { GoogleButton } from "../google-button";
 
 export const metadata: Metadata = { title: "Create an applicant account · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -22,7 +23,10 @@ export default async function ApplicantSignUpPage({searchParams}: {searchParams:
         </Link>
       }
     >
-      <ApplicantSignUpForm track={track} />
+      <div className="space-y-4">
+        <GoogleButton track={track} position="before" />
+        <ApplicantSignUpForm track={track} />
+      </div>
     </AuthShell>
   );
 }
