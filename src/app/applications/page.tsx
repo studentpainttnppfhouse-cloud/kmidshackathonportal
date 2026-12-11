@@ -10,11 +10,13 @@ import { availability } from "@/lib/competition/server";
 import { CONSENT_STAGE, consentPartState, consentStatus, formatDue, type ConsentPart } from "@/lib/competition/consent";
 import { Dashboard, type RecordView } from "./dashboard";
 
+const KMIDS_ONLY = "The internal track is only for teams made entirely of KMIDS students. Please use the external track.";
+
 export const metadata = { title: "My application · KMIDS Hackathon 2027", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function ApplicationsPage({searchParams}: {searchParams: Promise<{track?:string;error?:string;registered?:string}>}) {
-  const {track,error,registered} = await searchParams;
+export default async function ApplicationsPage({searchParams}: {searchParams: Promise<{track?:string;error?:string;registered?:string;kmids?:string}>}) {
+  const {track,error,registered,kmids} = await searchParams;
   const selected = track === "internal" || track === "external" ? track : undefined;
   const user = await getApplicant();
   if (!user) redirect("/applicant/login" + (selected ? "?track=" + selected : ""));
@@ -61,5 +63,6 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
   return <Dashboard name={user.name} email={user.email} records={records} selected={selected} start={startApplication}
     internalOpen={!!internal && availability(internal.workflow)==="open"}
     externalOpen={!!external && availability(external.workflow)==="open"}
-    notice={error ? (error==="rate"?"Please wait before trying again.":"Registration is not open right now.") : registered==="1" ? "Registration submitted. Join the LINE group below for updates. You can now submit your Round 1 project." : undefined}/>;
+    preconfirmed={selected==="internal" && kmids==="confirmed"}
+    notice={error ? (error==="rate"?"Please wait before trying again.":error==="kmids"?KMIDS_ONLY:"Registration is not open right now.") : kmids==="no" ? KMIDS_ONLY : registered==="1" ? "Registration submitted. Join the LINE group below for updates. You can now submit your Round 1 project." : undefined}/>;
 }

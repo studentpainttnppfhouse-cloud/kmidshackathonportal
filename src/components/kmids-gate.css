@@ -1,0 +1,207 @@
+/* The internal-track gate: a big warning with a light sweep, then two
+   questions on a cream card. Uses fixed site colours (navy, pink, cream) so it
+   looks the same on the public site and inside the applicant portal. */
+
+.kg {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: var(--f-sans, inherit);
+}
+
+/* ---- The warning: big, centred, impossible to miss. */
+.kg-warning {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  overflow: hidden;
+  padding: clamp(20px, 3.4vw, 32px) clamp(20px, 3.4vw, 36px);
+  border: 3px solid #f2c14e;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fff3c4 0%, #ffe08a 55%, #ffd36a 100%);
+  color: #3a2600;
+  box-shadow: 0 18px 44px -22px rgba(242, 193, 78, 0.9), 0 0 0 6px rgba(242, 193, 78, 0.18);
+}
+/* The light sweep: a soft band of light that crosses the note again and again. */
+.kg-warning::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: kg-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes kg-sweep {
+  0% {
+    left: -60%;
+  }
+  60%,
+  100% {
+    left: 130%;
+  }
+}
+.kg-warning-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 6vw, 60px);
+  height: clamp(44px, 6vw, 60px);
+  border-radius: 50%;
+  background: #c0392b;
+  color: #fff;
+  font: 800 clamp(26px, 4vw, 36px) / 1 var(--f-sans, sans-serif);
+}
+.kg p.kg-warning-title {
+  margin: 0 0 6px;
+  font: 800 clamp(14px, 1.6vw, 16px) / 1.2 var(--f-label, var(--f-sans, sans-serif));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a1c12;
+}
+.kg p.kg-warning-text,
+.kg p.kg-warning-title {
+  margin-top: 0;
+}
+.kg p.kg-warning-text {
+  margin: 0;
+  color: #3a2600;
+  font-size: clamp(19px, 2.4vw, 26px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* ---- The question card. */
+.kg-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 22px;
+  background: #efe6d2;
+  color: #1b2340;
+  text-align: center;
+  box-shadow: 0 18px 40px -24px rgba(15, 22, 48, 0.55);
+}
+.kg p.kg-step {
+  margin: 0;
+  font: 700 14px/1.2 var(--f-label, var(--f-sans, sans-serif));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b02a5e;
+}
+.kg p.kg-step-ok {
+  color: #1d6b3a;
+}
+.kg p.kg-step-stop {
+  color: #8a1c12;
+}
+.kg h2.kg-question {
+  margin: 0;
+  max-width: 28ch;
+  font: 800 clamp(24px, 3.4vw, 36px) / 1.2 var(--f-sans, sans-serif);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #1b2340;
+}
+.kg p.kg-hint {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4a5270;
+}
+.kg-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.kg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: 700 18px/1 var(--f-sans, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.kg-btn:hover:enabled,
+a.kg-btn:hover {
+  transform: translateY(-1px);
+}
+.kg-btn:focus-visible,
+.kg-restart:focus-visible {
+  outline: 3px solid #e0457b;
+  outline-offset: 3px;
+}
+.kg-btn-yes,
+.kg-btn-go {
+  background: #e0457b;
+  color: #fff;
+}
+.kg-btn-yes:hover,
+.kg-btn-go:hover {
+  background: #c43068;
+}
+.kg-btn-no {
+  background: transparent;
+  border-color: #1b2340;
+  color: #1b2340;
+}
+.kg-btn-no:hover {
+  background: rgba(27, 35, 64, 0.08);
+}
+.kg-btn:disabled {
+  background: #d8dbe6;
+  color: #46536e;
+  cursor: default;
+}
+.kg-start {
+  margin: 4px 0 0;
+}
+.kg-restart {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: #4a5270;
+  font: 600 15px/1.2 var(--f-sans, sans-serif);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .kg-warning {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .kg-choices {
+    width: 100%;
+  }
+  .kg-choices .kg-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kg-warning::after {
+    animation: none;
+    display: none;
+  }
+  .kg-btn {
+    transition: none;
+  }
+}

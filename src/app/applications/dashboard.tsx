@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { LineGroupCard } from "@/components/line-group";
+import { TrackChooser } from "./track-chooser";
 
 type Track = "internal"|"external";
 export type RecordView = {id:string;track:Track;open:boolean;status:string;teamName:string;code?:string;registration?:string;payment?:string;members:number;ids:number;paid:boolean;round:boolean;final:string;canConfirm:boolean;consent1:ConsentView;consent2:ConsentView};
 export type ConsentView = {open:boolean;locked:boolean;reason:string;signed:number;total:number;due:string};
-type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>};
+type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>;preconfirmed?:boolean};
 const dates = [
   ["11 Dec 2026", "Registration opens", "12:00 noon"],
   ["14 Feb 2027", "Registration & Round 1 close", "17:00"],
@@ -60,9 +61,7 @@ function Application({r}:{r:RecordView}){
     <p className="ad-promptlink"><Link className="ad-action" href={path+"?tab=prompt"}>Open the challenge prompt <span aria-hidden="true">→</span></Link></p>
   </section>;
 }
-export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start}:Props) {
-  const track = selected ?? "external";
-  const enabled = track === "internal" ? internalOpen : externalOpen;
+export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start,preconfirmed=false}:Props) {
   return <>
     <div className="ad-heading"><div className="ad-kicker">KMIDS Hackathon 2027</div><h1>My application</h1></div>
     {notice && <p role="status" className="ad-notice">{notice}</p>}
@@ -73,11 +72,8 @@ export function Dashboard({name,email,records,selected,internalOpen,externalOpen
     </dl>
     <div className="ad-grid"><div>
       {records.length ? records.map(r=><Application key={r.id} r={r}/>) : <section className="ad-panel ad-choose">
-        <h2>Team registration</h2><p>One account can register one team. Save your progress and return here to finish registration, then submit your Round 1 project.</p>
-        <form action={start}><input type="hidden" name="track" value={track}/>
-            <div><h3>{titles[track]} track</h3><p>{track==="internal"?"KMIDS students only · Free · No ID uploads":"Other schools · 599 THB per team · One ID per member"}</p></div>
-            <button className="ad-button" disabled={!enabled}>{enabled?"Start application":"Not open"}</button>
-        </form>
+        <h2>Team registration</h2><p>One account can register one team. Choose your track, save your progress and return here to finish registration, then submit your Round 1 project.</p>
+        <TrackChooser start={start} internalOpen={internalOpen} externalOpen={externalOpen} initial={selected ?? null} preconfirmed={preconfirmed}/>
       </section>}
       <p className="ad-help"><Link href="/rules">Rules &amp; information</Link> · <Link href="/privacy">Privacy notice</Link></p>
     </div>
