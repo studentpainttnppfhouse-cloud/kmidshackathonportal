@@ -23,6 +23,8 @@ import {
   storeTeamFile,
 } from "@/lib/competition/server";
 import { teamCode } from "@/lib/competition/schema";
+import { after } from "next/server";
+import { runSlipCheck } from "@/lib/competition/slip-check";
 
 const PUBLIC_RULE = { limit: 10, windowMs: 10 * 60 * 1000, blockMs: 15 * 60 * 1000 };
 
@@ -220,6 +222,17 @@ export async function registerCompetitionTeam(_prev: RegisterState, formData: Fo
     id: form.id,
     detail: `Registered ${created.teamCode} "${created.teamName}" (${created.memberCount} member${created.memberCount === 1 ? "" : "s"}) from ${ip}`,
   });
+
+  // The AI slip check runs only after the answer has gone back to the team,
+  // and nothing it does can fail the registration.
+  if (created.track === "external") {
+    const createdId = created.id;
+    try {
+      after(() => runSlipCheck(createdId).then(() => undefined, () => undefined));
+    } catch {
+      // Outside a request (tests, scripts): skip the check.
+    }
+  }
 
   return finishRegistration(created, form.id, definition.receipt, true, token);
 }

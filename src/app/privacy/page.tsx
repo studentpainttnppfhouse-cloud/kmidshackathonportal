@@ -40,13 +40,16 @@ export default function PrivacyPage() {
         </li>
         <li>
           For external teams, payment details: the payer&apos;s name, amount, date, time, transaction
-          reference and the payment slip you upload or link.
+          reference and the payment slip you upload or link. To help staff spot mistakes, an uploaded
+          slip may be read by Google&apos;s Gemini AI service, which reports the amount, recipient and date
+          it can see. This is only a hint for staff: a person always confirms the payment, and the AI
+          never accepts or rejects a team.
         </li>
         <li>Anything you choose to tell us about access or participation support.</li>
       </ul>
       <p>
         <strong>For Round 1 and the final.</strong> The work your team submits, such as links to your
-        MP4 pitch, PDF slides and one-page summary. Each participant also completes a separate Google consent form. For finalists we also collect an on-site contact
+        MP4 pitch, PDF slides and one-page summary. Each participant also signs a consent form in the portal. For finalists we also collect an on-site contact
         number, an emergency contact name and phone number for each member, dietary restrictions or
         food allergies, accessibility needs, and certificate spelling corrections.
       </p>

@@ -8,7 +8,8 @@ import { canCompetition } from "@/lib/policy";
 import { formatBytes } from "@/lib/attachments";
 import { bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
 import { expandSection, type CAnswers, type CSection } from "@/lib/competition/schema";
-import { ArchiveForm, DeleteTeamForm, IssueLinkForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
+import { ArchiveForm, DeleteTeamForm, IssueLinkForm, RecheckSlipForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
+import { loadSlipCheck } from "@/lib/competition/slip-check";
 import { Card, SectionTitle } from "@/components/ui";
 import { ResendConsentButton } from "@/components/competition-consent";
 import {
@@ -55,6 +56,7 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
   });
 
   const reg = team.registration as Stored;
+  const slip = team.track === "external" ? await loadSlipCheck(team.id) : null;
   const { definition, workflow } = loaded;
 
   const answerList = (sections: CSection[], stored: Stored) => {
@@ -140,6 +142,54 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
           <p className="text-sm text-muted">You can read this registration but not change its status.</p>
         )}
       </Card>
+
+      {workflow.track === "external" ? (
+        <Card>
+          <SectionTitle>Payment slip check (AI)</SectionTitle>
+          <p className="mb-3 text-xs text-faint">
+            A hint from Gemini, not proof. It never changes the payment status. Always confirm the money arrived in the
+            school account.
+          </p>
+          {slip ? (
+            <div className="space-y-2 text-sm">
+              <p className="font-semibold text-ink">
+                {slip.verdict === "looks_ok"
+                  ? "✓ Looks consistent"
+                  : slip.verdict === "check_carefully"
+                    ? "⚠ Check carefully"
+                    : slip.verdict === "not_a_slip"
+                      ? "⚠ Not a payment slip"
+                      : slip.status === "error"
+                        ? "Check did not finish"
+                        : "Not checked"}
+                <span className="ml-2 text-xs font-normal text-faint">{bangkokTimestamp(new Date(slip.checkedAt))}</span>
+              </p>
+              <p className="text-muted">{slip.summary}</p>
+              {slip.reasons.length ? (
+                <ul className="list-disc space-y-0.5 pl-5 text-muted">
+                  {slip.reasons.map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {slip.extracted ? (
+                <p className="text-xs text-faint">
+                  Read from the slip: {slip.extracted.amount ?? "?"} {slip.extracted.currency || ""} to{" "}
+                  {slip.extracted.recipientName || "?"} ({slip.extracted.recipientAccount || "?"}) on{" "}
+                  {slip.extracted.transferDate || "?"} {slip.extracted.transferTime} · ref {slip.extracted.reference || "?"}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">Not checked yet.</p>
+          )}
+          {canCompetition(viewer, "review") ? (
+            <div className="mt-3">
+              <RecheckSlipForm teamId={team.id} label={slip ? "Check again" : "Check slip with AI"} />
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
 
       <Card>
         <SectionTitle>Registration answers</SectionTitle>

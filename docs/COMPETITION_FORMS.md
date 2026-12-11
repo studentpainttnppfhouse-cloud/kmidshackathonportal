@@ -70,3 +70,13 @@ Consent is signed inside the portal. The archived 2026 Google Form (`forms.gle/J
 ## Deleting a team (owner only)
 
 A test or duplicate registration can be removed from the team's staff page (Delete team). The owner types the team ID and a reason, both are logged. The team's entries, consent records and judge scores are deleted, its files are soft-deleted, and a linked applicant application goes back to an editable draft. If it was the newest team on its track, the next registration reuses its number.
+
+## AI payment slip check (external track)
+
+After an external team registers, Gemini reads the uploaded slip and staff see the result on the team's page under "Payment slip check (AI)". Staff can press "Check again" at any time.
+
+- **A hint, never a decision.** It compares the amount, recipient name, masked account number, date and reference with what the school expects and what the team typed, and lists visible signs of editing. It never changes payment status.
+- **Failsafe by design.** It runs only after the registration is saved and the team has its answer (`after()`), every step is wrapped, and `runSlipCheck` never throws. No key, no quota, a timeout (25 s) or a Gemini error only shows as "Not checked" or "Check did not finish" on that card. Registration, payment review and everything else carry on.
+- **No database change.** The result is stored as a `competition_submissions` row with stage `SLIP`, which every other query filters out. Deleting a team removes it too.
+- **Cost guard.** At most 250 checks a day across the portal, and 20 re-checks an hour per staff member. Slips given as a link are not fetched; staff open those by hand.
+- **Key.** The same Gemini key as the staff assistant: Settings → AI (stored encrypted), or `GEMINI_API_KEY` as a fallback. Use a key from a Google Cloud project with billing turned on, so Google does not use the slips to improve its products.
