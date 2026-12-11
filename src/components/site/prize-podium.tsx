@@ -40,14 +40,18 @@ export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: P
     return () => io.disconnect();
   }, []);
 
+  const tba = (v: string | undefined) => !v || /^tba$/i.test(v.trim());
+  const allTba = ORDER.every((idx) => tba(places[idx]?.value));
+
   return (
     <div ref={rootRef} className="kh-podium" data-stage={stage}>
+      {allTba ? <p className="kh-pod-soon">Prizes announced soon</p> : null}
       <ol className="kh-podium-places">
         {ORDER.map((idx) => {
           const prize = places[idx] ?? { title: ORDINAL[idx], value: "TBA", body: "" };
           return (
             <li key={idx} className="kh-pod" data-rank={idx + 1}>
-              <p className="kh-pod-value">{prize.value}</p>
+              {tba(prize.value) ? null : <p className="kh-pod-value">{prize.value}</p>}
               <div className="kh-blk" role="img" aria-label={`${ORDINAL[idx]} place`}>
                 <span className="kh-blk-face kh-blk-front">
                   <span className="kh-pod-rank">{ORDINAL[idx]}</span>
@@ -68,7 +72,7 @@ export function PrizePodium({ places, award }: { places: PodiumPrize[]; award: P
             <h3>{award.title}</h3>
             {award.body ? <p>{award.body}</p> : null}
           </div>
-          <p className="kh-award-value">{award.value}</p>
+          <p className="kh-award-value">{tba(award.value) ? "Announced soon" : award.value}</p>
         </div>
       ) : null}
     </div>

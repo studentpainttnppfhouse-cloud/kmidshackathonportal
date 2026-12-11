@@ -161,13 +161,13 @@ function paintContent(ctx: CanvasRenderingContext2D, w: number, h: number, c: Co
     case "prize": {
       pinkBg();
       ctx.fillStyle = INK;
-      fitFont(ctx, "TOTAL PRIZE", f.pixel, h * 0.13, w * 0.8);
-      ctx.fillText("TOTAL PRIZE", w / 2, h * 0.27);
-      const size = fitFont(ctx, "TBA", f.pixel, h * 0.5, w * 0.94);
+      fitFont(ctx, "PRIZES ANNOUNCED", f.pixel, h * 0.13, w * 0.8);
+      ctx.fillText("PRIZES ANNOUNCED", w / 2, h * 0.27);
+      const size = fitFont(ctx, "SOON", f.pixel, h * 0.5, w * 0.94);
       ctx.fillStyle = "rgba(150,20,70,0.55)";
-      ctx.fillText("TBA", w / 2 + size * 0.05, h * 0.74 + size * 0.05);
+      ctx.fillText("SOON", w / 2 + size * 0.05, h * 0.74 + size * 0.05);
       ctx.fillStyle = INK;
-      ctx.fillText("TBA", w / 2, h * 0.74);
+      ctx.fillText("SOON", w / 2, h * 0.74);
       break;
     }
     case "eq": {
