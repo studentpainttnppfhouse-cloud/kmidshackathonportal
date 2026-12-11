@@ -76,12 +76,11 @@ export function SiteNav({
             <ul className="kh-nav-links">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={resolve(link.href)} aria-current={onHome && active === link.href ? "true" : undefined}>
+                  <a href={resolve(link.href)} aria-current={link.href.startsWith("/info") ? (infoActive ? "page" : undefined) : onHome && active === link.href ? "true" : undefined}>
                     {link.label}
                   </a>
                 </li>
               ))}
-              <li><a href="/info/about" aria-current={infoActive ? "page" : undefined}>Information</a></li>
               {!signedIn && <li><a href={accountHref}>{accountLabel}</a></li>}
             </ul>
           </nav>
@@ -114,11 +113,6 @@ export function SiteNav({
                 </a>
               </li>
             ))}
-            <li>
-              <a href="/info/about" onClick={() => setOpen(false)}>
-                Information
-              </a>
-            </li>
             <li>
               <a href={accountHref} onClick={() => setOpen(false)}>
                 {accountLabel}
