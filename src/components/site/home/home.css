@@ -1048,3 +1048,18 @@
 .kh-site .kh-stat-box .kh-stat-label {
   font-size: max(12px, 13px);
 }
+
+/* Shown above the podium while no prize amounts are set. */
+.kh-pod-soon {
+  margin: 0 auto 28px;
+  width: fit-content;
+  padding: 10px 22px;
+  border: 1px solid var(--kh-stroke, rgba(232, 86, 143, 0.35));
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: clamp(16px, 2.2vw, 20px);
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: rgba(232, 86, 143, 0.16);
+  text-align: center;
+}
