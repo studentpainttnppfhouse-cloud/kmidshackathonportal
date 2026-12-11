@@ -865,3 +865,10 @@
     display: none;
   }
 }
+
+/* Phone and tablet: keep the campaign title clear of the scene. The top bar has Register. */
+@media (max-width: 900px) {
+  .h3d .h3d-first {
+    display: none;
+  }
+}
