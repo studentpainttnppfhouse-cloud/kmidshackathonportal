@@ -20,7 +20,7 @@
   --hint-o: 1;
 
   position: relative;
-  height: 190vh;
+  height: 150vh;
   background: var(--h3d-navy);
   color: #fff;
 }
@@ -677,7 +677,7 @@
 
 /* ------------------------------- reduced motion, or no WebGL: no scrolling */
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 700px) {
   .h3d {
     height: auto;
   }
@@ -856,5 +856,12 @@
     padding: 12px 16px;
     font-size: 17px;
     white-space: nowrap;
+  }
+}
+
+/* Phones have no scroll track, and the first screen already shows the date and Register button. */
+@media (max-width: 700px) {
+  .h3d-end {
+    display: none;
   }
 }

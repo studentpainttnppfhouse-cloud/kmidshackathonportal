@@ -51,7 +51,7 @@ function Grain() {
     }
     let k = 0;
     el.style.backgroundImage = frames[0];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)").matches) return;
     const id = window.setInterval(() => {
       if (document.hidden) return;
       k = (k + 1) % frames.length;
@@ -101,7 +101,7 @@ export function Hero3D({
     const root = rootRef.current;
     const sticky = stickyRef.current;
     if (!root || !sticky) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)");
 
     let raf = 0;
     let visible = true;
