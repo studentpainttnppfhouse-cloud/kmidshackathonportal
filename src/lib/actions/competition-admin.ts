@@ -11,7 +11,8 @@ import { appOrigin } from "@/lib/request";
 import { mailEnabled, sendMail } from "@/lib/mail";
 import { consentRecipients, consentPartState, parsePart, type ConsentPart } from "@/lib/competition/consent";
 import { consentEmail } from "@/lib/competition/emails";
-import { rateLimit, retryMessage, RULES } from "@/lib/rate-limit";
+import { rateLimit, rateLimitShared, retryMessage, RULES } from "@/lib/rate-limit";
+import { runSlipCheck } from "@/lib/competition/slip-check";
 import { installCompetitionTemplates } from "@/lib/competition/install";
 import { buildTemplate } from "@/lib/competition/templates";
 import {
@@ -744,4 +745,25 @@ export async function deleteTeam(_prev: AdminState, formData: FormData): Promise
   });
   refresh(team.workflow.formId);
   redirect(`/forms/${team.workflow.formId}`);
+}
+
+/**
+ * Staff: run the AI payment slip check again. It is only a hint, never changes
+ * payment status, and a failure here is shown as a message, nothing more.
+ */
+export async function recheckSlip(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  let viewer: Viewer;
+  try {
+    viewer = await guard("review");
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+  const teamId = String(formData.get("teamId") ?? "");
+  const team = await db.competitionTeam.findUnique({ where: { id: teamId }, select: { id: true, track: true, workflow: { select: { formId: true } } } });
+  if (!team || team.track !== "external") return { error: "Only external teams have a payment slip." };
+  const limit = await rateLimitShared(`competition-slip-recheck:${viewer.id}`, { limit: 20, windowMs: 3600 * 1000, blockMs: 15 * 60 * 1000 });
+  if (!limit.ok) return { error: retryMessage(limit.retryAfter) };
+  const outcome = await runSlipCheck(team.id);
+  revalidatePath(`/forms/${team.workflow.formId}/teams/${team.id}`);
+  return outcome.status === "done" ? { ok: "Checked." } : { error: outcome.summary };
 }

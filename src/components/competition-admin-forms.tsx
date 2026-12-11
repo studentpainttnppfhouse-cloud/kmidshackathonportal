@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Feedback, SubmitButton } from "@/components/form-bits";
 import {
   deleteTeam,
+  recheckSlip,
   issueTeamLink,
   recordArchive,
   reopenSubmission,
@@ -445,6 +446,20 @@ export function DeleteTeamForm({ teamId, teamCode }: { teamId: string; teamCode:
       <SubmitButton className="hs-btn hs-btn-danger" pendingLabel="Deleting…">
         Delete {teamCode}
       </SubmitButton>
+    </form>
+  );
+}
+
+/** Staff: run the AI slip check again. */
+export function RecheckSlipForm({ teamId, label }: { teamId: string; label: string }) {
+  const [state, action] = useActionState(recheckSlip, initial);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="teamId" value={teamId} />
+      <SubmitButton className="hs-btn hs-btn-secondary px-3 py-1.5 text-xs" pendingLabel="Checking… (up to 30 seconds)">
+        {label}
+      </SubmitButton>
+      <Feedback state={state} />
     </form>
   );
 }
