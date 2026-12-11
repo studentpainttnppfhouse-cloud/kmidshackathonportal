@@ -142,6 +142,16 @@
   margin-top: 28px;
   text-align: center;
 }
+.kh-info-contact {
+  margin: 18px auto 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.kh-info-contact a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* The page title is the h1 above. The section's own heading is a quiet h2, not a second display title. */
 .kh-info .kh-info-body .kh-section > .kh-wrap > .kh-h2 {

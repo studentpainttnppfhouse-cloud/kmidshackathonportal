@@ -280,7 +280,7 @@ function stageH(track: Track): CStage {
 // Internal track (section 6)
 // ---------------------------------------------------------------------------
 
-const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027.
+const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. After the organizers confirm your registration, each member and their parent or guardian sign the consent form in the portal. We email the link to every member. KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027.
 
 Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF pitch deck, and a one-page PDF Impact Brief (minimum 10 pt). All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
@@ -373,9 +373,9 @@ function internalSections(): CSection[] {
     {
       key: "D",
       title: "D. Team acknowledgements",
-      intro: "Each participant must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). The representative confirms below for the team.",
+      intro: "Consent forms open after the organizers confirm your registration and documents. We email a link to every member, and you can also sign from My application. Teams selected for the final sign a second consent form for the on-site event.",
       questions: [
-        confirm("I-D01", "Each member has completed the participant consent form. We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
+        confirm("I-D01", "We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
         confirm("I-D02", "Our team meets the KMIDS-only eligibility rules, and every member is entering on this team only."),
         confirm(
           "I-D03",
@@ -412,7 +412,7 @@ function internalSections(): CSection[] {
 // External track (section 7)
 // ---------------------------------------------------------------------------
 
-const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99) and upload one student ID card, national ID card or passport. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
+const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member uploads one student ID card, national ID card or passport. After the organizers confirm your registration, each member and their parent or guardian sign the consent form in the portal. We email the link to every member. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
 
 The Round 1 registration fee is 599 THB per team. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027. Paying the fee does not guarantee a finalist place.
 
@@ -573,9 +573,9 @@ function externalSections(): CSection[] {
     {
       key: "D",
       title: "D. Team acknowledgements",
-      intro: "Each participant must [complete the consent form](https://forms.gle/JJTrhBLV74cLZ9Y99). The representative confirms below for the team.",
+      intro: "Consent forms open after the organizers confirm your registration and documents. We email a link to every member, and you can also sign from My application. Teams selected for the final sign a second consent form for the on-site event.",
       questions: [
-        confirm("E-D01", "Each member has completed the participant consent form. We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
+        confirm("E-D01", "We meet the one-school rule or have an exception, and our school has no more than three competing teams."),
         confirm(
           "E-D02",
           "All members meet the external eligibility rules, none is a KMIDS student, and every member is entering on this team only.",

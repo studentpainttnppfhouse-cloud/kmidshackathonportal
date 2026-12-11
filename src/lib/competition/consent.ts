@@ -76,6 +76,8 @@ export type StoredConsentEntry = {
   signedAt: string;
   guardianSignatureId: string;
   studentSignatureId: string;
+  /** The exact consent text shown when this entry was signed. Older entries have none. */
+  signedText?: string;
 };
 export type ConsentPayload = { members?: Record<string, StoredConsentEntry> };
 
@@ -151,29 +153,51 @@ export function consentRecipients(
 // ---------------------------------------------------------------------------
 // Draft wording (to be approved by the organizers)
 // ---------------------------------------------------------------------------
+//
+// These are only starting points. Staff load them into the editor with
+// "Insert draft", edit, save and approve. Saved text always wins: changing a
+// draft here never changes text an organizer already saved or approved, and
+// every signed entry keeps a copy of the exact text that was signed.
+//
+// Not carried over from the 2026 Google Form, pending school approval for
+// 2027: the liability release, medical costs and property damage clauses.
+
+/** Event facts the drafts use. The dates follow the published Rules V2. */
+export const CONSENT_EVENT = {
+  name: "KMIDS Hackathon 2027",
+  theme: "MedTech & Digital Health",
+  finalDates: "21–22 March 2027",
+  venue: "KMIDS, Lat Krabang, Bangkok",
+} as const;
 
 export const DRAFT_ROUND1 = `DRAFT: to be approved by the organizers.
 
-## Guardian consent: Round 1 (online qualifier)
+## Participant consent: Round 1 (online qualifier)
 
-I am the parent or legal guardian of the student named below. By signing, I confirm that:
+${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. Round 1 takes place online.
 
-- I allow the student to take part in the KMIDS Hackathon 2027 Round 1 online qualifier.
-- The organizers may process the registration details the team gave, to run the competition. This includes checking eligibility and contacting the team.
-- The work the team submits may be reviewed by the competition judges.
+The parent or legal guardian of the student named below, and the student, confirm that:
 
-The student also signs to show they understand and agree to take part.`;
+- The student may take part in the ${CONSENT_EVENT.name} Round 1 online qualifier as a member of this team.
+- The organizers may use the registration details the team gave to run the competition. This includes checking eligibility, contacting the team and keeping records, as described in the privacy notice.
+- The team's Round 1 work (pitch video, pitch deck and Impact Brief) will be reviewed and scored by the competition judges.
+- The student will follow the Rules & Information, including the rules on original work and AI use.
+
+The guardian and the student each sign below.`;
 
 export const DRAFT_ROUND2 = `DRAFT: to be approved by the organizers.
 
-## Guardian consent: Round 2 (on-site final)
+## Participant consent: Round 2 (on-site final)
 
-I am the parent or legal guardian of the student named below. By signing, I confirm that:
+${CONSENT_EVENT.name}: ${CONSENT_EVENT.theme}. The final takes place on ${CONSENT_EVENT.finalDates} at ${CONSENT_EVENT.venue}.
 
-- I allow the student to attend the on-site final of the KMIDS Hackathon 2027 at KMIDS on 21-22 March 2027.
-- I understand the student will be supervised by the organizers while on site.
-- The organizers may use the emergency contact details I give here if they need to reach me during the event.
+The parent or legal guardian of the student named below, and the student, confirm that:
+
+- The student may attend the on-site final on both event days.
+- The student will be supervised by the organizers while on site, and will follow staff instructions and the venue rules.
+- The organizers may use the guardian contact details given on this form if they need to reach the guardian during the event.
+- The team gives each member's emergency contact, and any dietary, allergy or accessibility needs, in the Finalist confirmation form. Staff only use these details to keep participants safe at the event.
 
 Photos and video are not covered by this form. The organizers will ask for separate media permission.
 
-The student also signs to show they understand and agree to take part.`;
+The guardian and the student each sign below.`;

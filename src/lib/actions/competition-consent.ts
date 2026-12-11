@@ -10,6 +10,7 @@ import { clientIp, looksAutomated } from "@/lib/request";
 import { RULES, rateLimit, rateLimitShared, retryMessage } from "@/lib/rate-limit";
 import { keyQuestionIds, parseSettings, settingsSchema, type CAnswers } from "@/lib/competition/schema";
 import { bangkokTimestamp, loadWorkflow, storeTeamFile, teamByToken } from "@/lib/competition/server";
+import { teamForApplication } from "@/lib/applicant/workflow";
 import {
   CONSENT_STAGE,
   consentEntrySchema,
@@ -52,7 +53,9 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
   if (!part) return { error: "This form is not available." };
 
   const loaded = await loadWorkflow(formId);
-  const team = await teamByToken(token);
+  // "app:<id>" signs from the applicant portal; the signed-in account must own
+  // that application. Anything else is a team's secret link.
+  const team = token.startsWith("app:") ? await teamForApplication(token.slice(4)) : await teamByToken(token);
   if (!loaded || !team || team.workflowId !== loaded.workflow.id) {
     return { error: "This link is not valid any more. Use the newest link sent to your team." };
   }
@@ -114,6 +117,7 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
       signedAt: new Date().toISOString(),
       guardianSignatureId: guardianId,
       studentSignatureId: studentId,
+      signedText: part === 1 ? loaded.settings.consentRound1Text : loaded.settings.consentRound2Text,
     };
   } catch (error) {
     await softDelete(stored);

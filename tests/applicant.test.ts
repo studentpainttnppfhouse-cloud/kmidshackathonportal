@@ -75,9 +75,10 @@ test("no staff code imports the applicant modules", () => {
   const offenders: string[] = [];
   for (const file of walk(join(root, "src"))) {
     const rel = file.slice(root.length + 1).replaceAll("\\", "/");
-    // Applicant code itself, and the three places that deliberately wire it up.
+    // Applicant code itself, and the places that deliberately wire it up.
     if (/applicant/i.test(rel) || rel === "src/app/page.tsx" || rel === "src/components/site/site-nav.tsx") continue;
-    if (rel.startsWith("src/app/applications") || rel === "src/lib/actions/competition-public.ts") continue;
+    // The public submit and consent actions accept an "app:<id>" token from the portal.
+    if (rel.startsWith("src/app/applications") || rel === "src/lib/actions/competition-public.ts" || rel === "src/lib/actions/competition-consent.ts") continue;
     if (/@\/lib\/applicant|@\/lib\/actions\/applicant|applicant-nav/.test(readFileSync(file, "utf8"))) offenders.push(rel);
   }
   assert.deepEqual(offenders, []);

@@ -1,4 +1,5 @@
 import { upgradeV2 } from "../src/lib/competition/upgrade-v2";
+import { applyConsent2027 } from "../src/lib/competition/upgrade-consent";
 /**
  * Makes a database usable — at build time, and again on every boot.
  *
@@ -346,6 +347,8 @@ async function main(): Promise<boolean> {
       }
       const english = await applyEnglishOnly(db);
       await upgradeV2(db, process.env.VERCEL_ENV === "production");
+      const consentCopy = await applyConsent2027(db);
+      if (consentCopy > 0) say(`moved consent instructions into the portal on ${consentCopy} saved form(s) or page(s).`);
       const registrations = await db.competitionWorkflow.findMany({
         where: { year: 2027, installKey: { not: null } },
         select: { track: true, status: true, settings: true, opensAt: true, closesAt: true },

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { LineGroupCard } from "@/components/line-group";
 
 type Track = "internal"|"external";
-export type RecordView = {id:string;track:Track;open:boolean;status:string;teamName:string;code?:string;registration?:string;payment?:string;members:number;ids:number;paid:boolean;round:boolean;final:string;canConfirm:boolean};
+export type RecordView = {id:string;track:Track;open:boolean;status:string;teamName:string;code?:string;registration?:string;payment?:string;members:number;ids:number;paid:boolean;round:boolean;final:string;canConfirm:boolean;consent1:ConsentView;consent2:ConsentView};
+export type ConsentView = {open:boolean;locked:boolean;reason:string;signed:number;total:number};
 type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>};
 const dates = [
   ["11 Dec 2026", "Registration opens", "12:00 noon"],
@@ -24,10 +26,17 @@ function Step({n,title,detail,status,href,action}:{n:number;title:string;detail:
   </li>;
 }
 
+function consentStep(c:ConsentView){
+  if(!c.open) return {status:c.locked?"Locked":"Upcoming", detail:c.reason};
+  if(c.total>0 && c.signed>=c.total) return {status:"Complete", detail:"Every member and guardian has signed."};
+  return {status:c.signed+" of "+c.total+" signed", detail:"Each member and their guardian sign. Members can also use the link we emailed them."};
+}
+
 function Application({r}:{r:RecordView}){
   const ext=r.track==="external", done=r.status==="submitted", path="/applications/"+r.id;
   const active=done && !["rejected","withdrawn"].includes(r.registration??"");
   const edit=!done&&r.open;
+  const c1=consentStep(r.consent1), c2=consentStep(r.consent2);
   const pretty=(v?:string)=>v ? v.charAt(0).toUpperCase()+v.slice(1).replaceAll("_"," ") : "";
   return <section className="ad-panel">
     <div className="ad-program"><div><div className="ad-kicker">Selected program</div><h2>{titles[r.track]} track</h2></div><div className="ad-team">{r.teamName || "Team name pending"}{r.code && <strong>{r.code}</strong>}</div></div>
@@ -38,11 +47,16 @@ function Application({r}:{r:RecordView}){
         status={!ext?"Not required":done?"Submitted":r.members && r.ids===r.members?"Complete":"To do"} href={ext&&edit?path+"?step=C":undefined} action="Review"/>
       <Step n={3} title="Payment" detail={ext?(done?"599 THB per team. Staff verify your payment.":"Pay 599 THB once and attach your receipt."):"There is no fee for the internal track."}
         status={!ext?"Not required":done?pretty(r.payment):r.paid?"Proof saved":"To do"} href={ext&&edit?path+"?step=E":undefined} action="Payment"/>
-      <Step n={4} title="Round 1 project" detail={r.round?(r.open?"Update your Drive folder link until the deadline.":"Judges will review your submitted project."):active?"Share one Drive folder with your MP4 and two PDFs.":"Submit your registration first to unlock this step."}
+      <Step n={4} title="Consent: Round 1" detail={c1.detail}
+        status={c1.status} href={r.consent1.open?path+"/consent?part=1":undefined} action={c1.status==="Complete"?"View":"Sign"}/>
+      <Step n={5} title="Round 1 project" detail={r.round?(r.open?"Update your Drive folder link until the deadline.":"Judges will review your submitted project."):active?"Share one Drive folder with your MP4 and two PDFs.":"Submit your registration first to unlock this step."}
         status={r.round?"Submitted":active?(r.open?"Ready":"Closed"):"Locked"} href={active&&(r.open||r.round)?path+"/project":undefined} action={r.round?(r.open?"Edit":"View"):"Submit"}/>
-      <Step n={5} title="Finalist confirmation" detail={r.final==="Selected"?"Your team is a finalist. Confirm by 17 March.":r.final==="Confirmed"?"Your attendance has been confirmed.":"The top 25 teams will be announced on 8 March."}
+      <Step n={6} title="Finalist confirmation" detail={r.final==="Selected"?"Your team is a finalist. Confirm by 17 March.":r.final==="Confirmed"?"Your attendance has been confirmed.":"The top 25 teams will be announced on 8 March."}
         status={r.final} href={r.canConfirm?path+"/final":undefined} action="Confirm"/>
+      <Step n={7} title="Consent: Round 2 (final)" detail={c2.detail}
+        status={c2.status} href={r.consent2.open?path+"/consent?part=2":undefined} action={c2.status==="Complete"?"View":"Sign"}/>
     </ol>
+    {active && <LineGroupCard className="ad-line"/>}
     <p className="ad-promptlink"><Link className="ad-action" href={path+"?tab=prompt"}>Open the challenge prompt <span aria-hidden="true">→</span></Link></p>
   </section>;
 }

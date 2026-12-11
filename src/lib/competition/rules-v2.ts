@@ -159,7 +159,7 @@ Judges’ decisions are final and non-appealable.
 
 1.5. All participants must individually complete the consent form to be allowed to participate in the hackathon.
 
-1.4.1. [Open the participant consent form](https://forms.gle/JJTrhBLV74cLZ9Y99)
+1.5.1. Consent is signed in the portal. Round 1 consent opens after the organizers confirm a team's registration and documents. Round 2 consent opens only for teams selected for the final. The link is emailed to every registered member, and teams can also sign from My application.
 
 ## 2. Awards
 

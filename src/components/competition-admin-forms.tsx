@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Feedback, SubmitButton } from "@/components/form-bits";
 import {
+  deleteTeam,
   issueTeamLink,
   recordArchive,
   reopenSubmission,
@@ -421,6 +422,28 @@ export function IssueLinkForm({ teamId }: { teamId: string }) {
       ) : null}
       <SubmitButton className="hs-btn hs-btn-secondary" pendingLabel="Making…">
         Make a new team link
+      </SubmitButton>
+    </form>
+  );
+}
+
+/** Owner only: delete a team after typing its ID and a reason. */
+export function DeleteTeamForm({ teamId, teamCode }: { teamId: string; teamCode: string }) {
+  const [state, action] = useActionState(deleteTeam, initial);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="teamId" value={teamId} />
+      <label htmlFor={`del-code-${teamId}`} className="hs-label">
+        Type {teamCode} to confirm
+      </label>
+      <input id={`del-code-${teamId}`} name="confirmCode" className="hs-input max-w-xs" autoComplete="off" required />
+      <label htmlFor={`del-reason-${teamId}`} className="hs-label">
+        Reason (logged)
+      </label>
+      <textarea id={`del-reason-${teamId}`} name="reason" rows={2} className="hs-input" required />
+      <Feedback state={state} />
+      <SubmitButton className="hs-btn hs-btn-danger" pendingLabel="Deleting…">
+        Delete {teamCode}
       </SubmitButton>
     </form>
   );
