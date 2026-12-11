@@ -62,7 +62,7 @@ const email = z
   .max(254)
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address.");
 
-/** The guardian's details. Needed when the participant is under 18. */
+/** The guardian's details. Needed when the participant is under 20. */
 export const consentEntrySchema = z.object({
   guardianName: z.string().trim().min(2, "Enter the guardian's full name.").max(200),
   relationship: z.string().trim().min(2, "Enter the guardian's relationship to the student.").max(80),
@@ -117,7 +117,7 @@ export type ValidConsentEntry = {
 };
 
 /**
- * Checks one member's entry. A participant who is 18 or older on the day of
+ * Checks one member's entry. A participant who is 20 or older on the day of
  * signing may sign alone; anyone younger needs a parent or guardian. Round 2
  * also needs the on-site safety details.
  */
@@ -167,7 +167,7 @@ export type StoredConsentEntry = {
   signedText?: string;
   /** Added in the 2027 update. Older entries have none. */
   dateOfBirth?: string;
-  /** 18 or older on the day of signing, so signed without a guardian. */
+  /** 20 or older on the day of signing, so signed without a guardian. */
   adult?: boolean;
   /** Round 2 only: on-site safety details. */
   round2?: Round2Details;

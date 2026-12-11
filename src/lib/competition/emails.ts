@@ -12,13 +12,13 @@ export function consentEmail(part: ConsentPart, team: { teamCode: string; teamNa
   const dueText = due ? `Please sign by ${formatDue(due)}.` : "";
   const text =
     `Your team ${team.teamName} (${team.teamCode}) has a consent form ready for ${what}.\n\n` +
-    `Each member signs. Members under 18 sign with a parent or guardian. Members who are 18 or older may sign alone.\n` +
+    `Each member signs. Members under 20 sign with a parent or guardian. Members who are 20 or older may sign alone.\n` +
     `${dueText ? dueText + "\n" : ""}\nOpen your team's private page:\n${url}\n\n` +
     `Anyone with this link can sign for your team, so keep it within your team. ` +
     `This link replaces any earlier link we sent you.`;
   const html =
     `<p>Your team <strong>${esc(team.teamName)}</strong> (${esc(team.teamCode)}) has a consent form ready for ${esc(what)}.</p>` +
-    `<p>Each member signs. Members under 18 sign with a parent or guardian. Members who are 18 or older may sign alone.</p>` +
+    `<p>Each member signs. Members under 20 sign with a parent or guardian. Members who are 20 or older may sign alone.</p>` +
     (dueText ? `<p>${esc(dueText)}</p>` : "") +
     `<p><a href="${esc(url)}">Open your team's private page</a></p>` +
     `<p style="word-break:break-all"><a href="${esc(url)}">${esc(url)}</a></p>` +

@@ -80,7 +80,7 @@ export function ConsentParts({
                       {entry ? (
                         <p className="mt-1 text-sm text-muted">
                           <span aria-hidden="true">🔒 </span>Signed on {bangkokTimestamp(new Date(entry.signedAt))}.{" "}
-                          {entry.adult ? "Signed alone (18 or older)." : `Guardian: ${entry.guardianName}`}
+                          {entry.adult ? "Signed alone (20 or older)." : `Guardian: ${entry.guardianName}`}
                         </p>
                       ) : (
                         <div className="mt-3">

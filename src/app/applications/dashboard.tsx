@@ -29,7 +29,7 @@ function Step({n,title,detail,status,href,action}:{n:number;title:string;detail:
 function consentStep(c:ConsentView){
   if(!c.open) return {status:c.locked?"Locked":"Upcoming", detail:c.reason};
   if(c.total>0 && c.signed>=c.total) return {status:"Complete", detail:"Every member has signed."};
-  return {status:c.signed+" of "+c.total+" signed", detail:(c.due?"Sign by "+c.due+". ":"")+"Members under 18 sign with a guardian. Members can also use the link we emailed them."};
+  return {status:c.signed+" of "+c.total+" signed", detail:(c.due?"Sign by "+c.due+". ":"")+"Members under 20 sign with a guardian. Members can also use the link we emailed them."};
 }
 
 function Application({r}:{r:RecordView}){

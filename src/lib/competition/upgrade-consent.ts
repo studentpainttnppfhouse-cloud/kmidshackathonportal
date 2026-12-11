@@ -20,6 +20,9 @@ export const ARCHIVED_CONSENT_SHORT = "https://forms.gle/JJTrhBLV74cLZ9Y99";
 export const ARCHIVED_CONSENT_FORM_ID = "1FAIpQLSeZvRHktcgnj4eScoDSMdepUV02m3ZjXuM68dUDnx6BHkBX4Q";
 
 export const CONSENT_INTRO_SENTENCE =
+  "After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 20. We email the link to every member.";
+/** Earlier versions of the sentence: before adults could sign alone, and with an age of 18. */
+const AGE_18_INTRO_SENTENCE =
   "After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member.";
 /** The sentence from the first 2027 update, before adults could sign alone. */
 const FIRST_INTRO_SENTENCE =
@@ -52,7 +55,11 @@ export const DATE_FIXES: readonly [string, string][] = [
   ["On 22 March, pitch for five minutes", "On 21 March, pitch for five minutes"],
 ];
 
-const ALWAYS: readonly [string, string][] = [...DATE_FIXES, [FIRST_INTRO_SENTENCE, CONSENT_INTRO_SENTENCE]];
+const ALWAYS: readonly [string, string][] = [
+  ...DATE_FIXES,
+  [FIRST_INTRO_SENTENCE, CONSENT_INTRO_SENTENCE],
+  [AGE_18_INTRO_SENTENCE, CONSENT_INTRO_SENTENCE],
+];
 export const CONSENT_SECTION_INTRO =
   "Consent forms open after the organizers confirm your registration and documents. We email a link to every member, and you can also sign from My application. Teams selected for the final sign a second consent form for the on-site event.";
 export const ONE_SCHOOL_CONFIRM =
@@ -110,11 +117,23 @@ export function updateConsentText(value: string): string {
  * text empty or untouched, fill empty due dates (Round 1 before registration
  * closes, Round 2 with the finalist confirmation), and mark the wording
  * approved. Text an organizer wrote themselves is kept, and then approval is
- * left to them. After this has run once, it never changes these settings
- * again, so an organizer can still edit or withdraw approval.
+ * left to them. After the first run it only refreshes wording that still
+ * matches an earlier default, so an organizer can still edit or withdraw
+ * approval.
  */
 export function approve2027<T extends CompetitionSettings>(settings: T, year: number): T {
-  if (year !== 2027 || settings.consent2027Applied) return settings;
+  if (year !== 2027) return settings;
+  const isOldDefault = (text: string) => text.trim() !== "" && PREVIOUS_DRAFTS.includes(text.trim());
+  if (settings.consent2027Applied) {
+    // Already approved once: only move wording staff never edited to the
+    // current approved version (for example when the signing age changed).
+    // Approval, due dates and empty or staff-written text stay as they are.
+    return {
+      ...settings,
+      consentRound1Text: isOldDefault(settings.consentRound1Text) ? DRAFT_ROUND1 : settings.consentRound1Text,
+      consentRound2Text: isOldDefault(settings.consentRound2Text) ? DRAFT_ROUND2 : settings.consentRound2Text,
+    };
+  }
   const untouched = (text: string) => text.trim() === "" || PREVIOUS_DRAFTS.includes(text.trim());
   const r1 = untouched(settings.consentRound1Text) ? DRAFT_ROUND1 : settings.consentRound1Text;
   const r2 = untouched(settings.consentRound2Text) ? DRAFT_ROUND2 : settings.consentRound2Text;
