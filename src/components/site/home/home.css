@@ -814,9 +814,11 @@
   /* the end cards lean inward so they stay inside the page */
   .kh-site .kh-zz-item:first-child .kh-zz-card {
     justify-self: start;
+    width: calc(150% + var(--zz-gap) / 2);
   }
   .kh-site .kh-zz-item:last-child .kh-zz-card {
     justify-self: end;
+    width: calc(150% + var(--zz-gap) / 2);
   }
 }
 
