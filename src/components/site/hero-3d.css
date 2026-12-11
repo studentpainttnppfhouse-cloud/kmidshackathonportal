@@ -752,9 +752,9 @@
     padding-top: calc(76px + 3vh);
   }
   .h3d .h3d-theme {
-    margin-top: clamp(22px, 4vh, 36px);
+    margin-top: 6px;
     padding: 0 8px;
-    font-size: clamp(32px, 9.4vw, 44px);
+    font-size: clamp(22px, 6.4vw, 30px);
     line-height: 1.08;
     text-wrap: balance;
   }
