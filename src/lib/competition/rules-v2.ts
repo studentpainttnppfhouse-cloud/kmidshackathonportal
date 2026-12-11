@@ -23,15 +23,15 @@ The theme for this year’s competition is “MedTech & Digital Health,” focus
 
 - Announcement will be made via post on @kmidshack (Instagram and Facebook)
 
-**Hackathon Event Day: 21 – 22 March 2027**
+**Hackathon Event Day: 20 – 21 March 2027**
 
-**21 March 2027: Project Development Day + Extended Prompt Release Date**
+**20 March 2027: Project Development Day + Extended Prompt Release Date**
 
 - Teams will receive the official competition prompt at the start of the day and will be given time to develop their project ideas and presentation. KMIDS mentors will be available throughout the day to provide guidance.
 
 - Final presentations must be submitted by 5:00 PM on this day.
 
-**22 March 2027: Presentation & Award Day**
+**21 March 2027: Presentation & Award Day**
 
 - Teams will present their finalized projects in the form of a pitch deck to a panel of judges.
 
@@ -67,7 +67,7 @@ Refer to ‘Presentation Process’ for details about the required materials nee
 
 Phase 2
 
-Teams must submit their final presentation by 5:00 PM on March 21 2027.
+Teams must submit their final presentation by 5:00 PM on March 20 2027.
 
 Presentations submitted after the deadline will not be accepted.
 
@@ -149,11 +149,11 @@ Judges’ decisions are final and non-appealable.
 
 1.2.1. Phase 1 – Online: 11 December 2026 -14 February 2027
 
-1.2.2. Phase 2 – Onsite: 21-22 March 2027
+1.2.2. Phase 2 – Onsite: 20-21 March 2027
 
-1.2.2.1 21st March (New Prompt Released): An extended prompt which dives deeper into the first prompt will be released on the event venue. All participants will use this event day to generate a solution to the new prompt. Note that all projects must be submitted before 5:00 PM.
+1.2.2.1 20th March (New Prompt Released): An extended prompt which dives deeper into the first prompt will be released on the event venue. All participants will use this event day to generate a solution to the new prompt. Note that all projects must be submitted before 5:00 PM.
 
-1.2.2.2 22nd March (Pitching Day): Teams will present their completed projects to the judging panel. The pitching session will follow the presentation format outlined in Section 6.
+1.2.2.2 21st March (Pitching Day): Teams will present their completed projects to the judging panel. The pitching session will follow the presentation format outlined in Section 6.
 
 1.4. The second phase hackathon event will be held at the KMIDS Campus located in Lat Krabang, Bangkok.
 

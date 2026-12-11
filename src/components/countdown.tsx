@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Ecg } from "@/components/ui";
 
 /**
- * Countdown to 21 March 2027. It sits on every dashboard because it creates
+ * Countdown to 20 March 2027. It sits on every dashboard because it creates
  * useful pressure.
  *
  * Rendered from a server-supplied ISO string and only started after mount, so
@@ -40,7 +40,7 @@ export function Countdown({ targetIso, href }: { targetIso: string; href?: strin
           <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-white">
             Countdown to event
           </p>
-          <p className="mt-0.5 text-sm font-medium text-white">21–22 March 2027</p>
+          <p className="mt-0.5 text-sm font-medium text-white">20–21 March 2027</p>
         </div>
         <Ecg className="w-20 text-pink-200/80" />
       </div>

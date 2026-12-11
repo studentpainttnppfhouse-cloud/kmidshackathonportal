@@ -49,7 +49,7 @@ export default async function ConsentPage({
         {team.teamName} · {team.teamCode} · {roster.join(", ")}
       </p>
       <p>
-        Each member and their parent or guardian sign on that member&apos;s own card. Part 1 opens after the organizers
+        Each member signs on their own card. Members under 18 sign with a parent or guardian. Members who are 18 or older may sign alone. Part 1 opens after the organizers
         confirm your registration and documents. Part 2 opens only if your team is selected for the final. We also email
         a link to every member, so members can sign on their own device.
       </p>

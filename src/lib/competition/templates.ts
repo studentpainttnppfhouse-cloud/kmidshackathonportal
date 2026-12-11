@@ -184,7 +184,7 @@ function stageH(track: Track): CStage {
     key: "H",
     title: "Finalist confirmation and onboarding",
     intro:
-      "Congratulations on being selected for the KMIDS Hackathon 2027 final. Please confirm your full team's attendance for 21-22 March 2027 at KMIDS by 17 March 2027. Your registered roster must remain unchanged. The final is conducted in English and uses a new prompt revealed on Day 1.",
+      "Congratulations on being selected for the KMIDS Hackathon 2027 final. Please confirm your full team's attendance for 20-21 March 2027 at KMIDS by 17 March 2027. Your registered roster must remain unchanged. The final is conducted in English and uses a new prompt revealed on Day 1.",
     sections: [
       {
         key: "H",
@@ -194,7 +194,7 @@ function stageH(track: Track): CStage {
           {
             id: `${p}-H02`,
             type: "radio",
-            label: "Will your complete registered team attend on both 21 and 22 March 2027?",
+            label: "Will your complete registered team attend on both 20 and 21 March 2027?",
             required: true,
             options: ["Yes", "No", "Need organizer assistance"],
           },
@@ -260,7 +260,7 @@ function stageH(track: Track): CStage {
           confirm(`${p}-H09`, "We understand the final presentation is 5 minutes plus 5 minutes of Q&A in English.", "I understand"),
           confirm(
             `${p}-H10`,
-            "We understand that the final PDF is due by 17:00 on 21 March 2027, with no late submissions or edits.",
+            "We understand that the final PDF is due by 17:00 on Saturday 20 March 2027, with no late submissions or edits.",
             "I understand",
           ),
           confirm(
@@ -280,7 +280,7 @@ function stageH(track: Track): CStage {
 // Internal track (section 6)
 // ---------------------------------------------------------------------------
 
-const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. After the organizers confirm your registration, each member and their parent or guardian sign the consent form in the portal. We email the link to every member. KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027.
+const INTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member. KMIDS students do not need to upload identification. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for teams made entirely of KMIDS students. You may enter with 2-4 members, and entry is free. The top 25 teams overall advance to the final at KMIDS on 20-21 March 2027.
 
 Round 1 requires an MP4 pitch of no more than 4 minutes, a PDF pitch deck, and a one-page PDF Impact Brief (minimum 10 pt). All work must be in English. After registering, you will receive a team ID and can submit your work together using one Google Drive folder link in Part F.
 
@@ -394,7 +394,7 @@ function internalSections(): CSection[] {
         ),
         confirm(
           "I-D06",
-          "We understand that the final is on 21-22 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
+          "We understand that the final is on 20-21 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
           "I understand",
         ),
         confirm(
@@ -412,9 +412,9 @@ function internalSections(): CSection[] {
 // External track (section 7)
 // ---------------------------------------------------------------------------
 
-const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member uploads one student ID card, national ID card or passport. After the organizers confirm your registration, each member and their parent or guardian sign the consent form in the portal. We email the link to every member. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
+const EXTERNAL_INTRO = `Register **2 to 4 members** in grades 9–12 or eligible recent graduates (rule 3.5). Up to three teams may compete per school. Each member uploads one student ID card, national ID card or passport. After the organizers confirm your registration, each member signs the consent form in the portal, with a parent or guardian if they are under 18. We email the link to every member. Complete registration and Part F before **17:00 Bangkok time on 14 February 2027**.\n\n This registration is for secondary school students studying in Thailand outside KMIDS. Teams may have 2-4 members from one school unless an exception is granted. Teams containing KMIDS students are not eligible for the external track.
 
-The Round 1 registration fee is 599 THB per team. The top 25 teams overall advance to the final at KMIDS on 21-22 March 2027. Paying the fee does not guarantee a finalist place.
+The Round 1 registration fee is 599 THB per team. The top 25 teams overall advance to the final at KMIDS on 20-21 March 2027. Paying the fee does not guarantee a finalist place.
 
 After registering, you will receive a team ID. Submit your Round 1 video pitch, PDF deck and PDF Impact Brief together using one Google Drive folder link in Part F. Round 1 work must be in English. Read the published prompt, rules, judging weights, payment terms and privacy notice before registering. The published deadline and time appear above the form.`;
 
@@ -597,7 +597,7 @@ function externalSections(): CSection[] {
         ),
         confirm(
           "E-D06",
-          "We understand that the final is on 21-22 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
+          "We understand that the final is on 20-21 March 2027, selected teams confirm by 17 March, the final uses a new prompt, and Round 1 scores do not carry forward.",
           "I understand",
         ),
         confirm(

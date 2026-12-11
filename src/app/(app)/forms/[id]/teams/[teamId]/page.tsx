@@ -13,6 +13,7 @@ import { Card, SectionTitle } from "@/components/ui";
 import { ResendConsentButton } from "@/components/competition-consent";
 import {
   CONSENT_STAGE,
+  PICKUP_OPTIONS,
   consentPartState,
   consentStatus,
   type ConsentPart,
@@ -207,21 +208,43 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
                         {e ? (
                           <div className="mt-1 space-y-0.5 text-muted">
                             <p>Signed {bangkokTimestamp(new Date(e.signedAt))}</p>
-                            <p>
-                              Guardian: {e.guardianName} ({e.relationship}) · {e.guardianPhone} · {e.guardianEmail}
-                            </p>
+                            {e.adult ? (
+                              <p>Signed alone: 18 or older on the day of signing.</p>
+                            ) : (
+                              <p>
+                                Guardian: {e.guardianName} ({e.relationship}) · {e.guardianPhone} · {e.guardianEmail}
+                              </p>
+                            )}
+                            {seeIdentity && e.dateOfBirth ? <p>Date of birth: {e.dateOfBirth}</p> : null}
+                            {seeIdentity && e.round2 ? (
+                              <div className="space-y-0.5">
+                                <p>
+                                  Emergency contact: {e.round2.emergencyName} · {e.round2.emergencyPhone}
+                                </p>
+                                <p>
+                                  Going home: {PICKUP_OPTIONS[e.round2.pickup]}
+                                  {e.round2.pickupName ? ` (${e.round2.pickupName})` : ""}
+                                </p>
+                                <p>Photos and video: {e.round2.media === "yes" ? "allowed" : "not allowed"}</p>
+                                {e.round2.medical ? <p>Medical notes: {e.round2.medical}</p> : null}
+                              </div>
+                            ) : null}
                             {seeIdentity ? (
                               <p>
-                                <a href={`/api/attachments/${e.guardianSignatureId}`} className="text-brand-deep underline">
-                                  Guardian signature
-                                </a>{" "}
-                                ·{" "}
+                                {e.guardianSignatureId ? (
+                                  <>
+                                    <a href={`/api/attachments/${e.guardianSignatureId}`} className="text-brand-deep underline">
+                                      Guardian signature
+                                    </a>{" "}
+                                    ·{" "}
+                                  </>
+                                ) : null}
                                 <a href={`/api/attachments/${e.studentSignatureId}`} className="text-brand-deep underline">
                                   Student signature
                                 </a>
                               </p>
                             ) : (
-                              <p className="text-faint">Signature images: admins and the owner can open them.</p>
+                              <p className="text-faint">Signatures, date of birth and safety details: admins and the owner can see them.</p>
                             )}
                           </div>
                         ) : null}

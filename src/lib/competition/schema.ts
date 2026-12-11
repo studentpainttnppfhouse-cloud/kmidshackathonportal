@@ -210,6 +210,8 @@ export const settingsSchema = z.object({
   /** Optional due dates shown to teams, YYYY-MM-DD (Bangkok). */
   consentRound1Due: z.string().trim().max(10).default(""),
   consentRound2Due: z.string().trim().max(10).default(""),
+  /** Set once the approved 2027 consent wording and due dates were filled in at boot. */
+  consent2027Applied: z.boolean().default(false),
 
   /** Set once the organizer's agreed defaults have been filled in. */
   defaultsApplied: z.boolean().default(false),

@@ -13,8 +13,9 @@ import { bangkokTimestamp, loadWorkflow, storeTeamFile, teamByToken } from "@/li
 import { teamForApplication } from "@/lib/applicant/workflow";
 import {
   CONSENT_STAGE,
-  consentEntrySchema,
+  bangkokDay,
   consentPartState,
+  validateConsentEntry,
   parsePart,
   parseSignatureDataUrl,
   type ConsentPayload,
@@ -71,17 +72,33 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
     return { error: "This member has already signed." };
   }
 
-  const parsed = consentEntrySchema.safeParse({
-    guardianName: formData.get("guardianName") ?? "",
-    relationship: formData.get("relationship") ?? "",
-    guardianPhone: formData.get("guardianPhone") ?? "",
-    guardianEmail: formData.get("guardianEmail") ?? "",
-    agreed: formData.get("agreed") === "on",
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
+  const text = (key: string) => String(formData.get(key) ?? "");
+  const checked = validateConsentEntry(
+    part,
+    {
+      dateOfBirth: text("dateOfBirth"),
+      guardianName: text("guardianName"),
+      relationship: text("relationship"),
+      guardianPhone: text("guardianPhone"),
+      guardianEmail: text("guardianEmail"),
+      agreed: formData.get("agreed") === "on",
+      emergencyName: text("emergencyName"),
+      emergencyPhone: text("emergencyPhone"),
+      pickup: text("pickup"),
+      pickupName: text("pickupName"),
+      media: text("media"),
+      medical: text("medical"),
+      firstAid: formData.get("firstAid") === "on",
+      conduct: formData.get("conduct") === "on",
+    },
+    bangkokDay(),
+  );
+  if (!checked.ok) return { error: checked.error };
+  const { adult, guardian } = checked.data;
 
-  const guardianSig = parseSignatureDataUrl(String(formData.get("guardianSignature") ?? ""));
-  if (!guardianSig.ok) return { error: `Guardian signature: ${guardianSig.error}` };
+  // A participant who is 18 or older signs alone: no guardian signature.
+  const guardianSig = adult ? null : parseSignatureDataUrl(String(formData.get("guardianSignature") ?? ""));
+  if (guardianSig && !guardianSig.ok) return { error: `Guardian signature: ${guardianSig.error}` };
   const studentSig = parseSignatureDataUrl(String(formData.get("studentSignature") ?? ""));
   if (!studentSig.ok) return { error: `Student signature: ${studentSig.error}` };
 
@@ -93,13 +110,16 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
   const stored: string[] = [];
   let entry: StoredConsentEntry;
   try {
-    const guardianId = await storeTeamFile(
-      new File([guardianSig.bytes as BlobPart], `signature-guardian-member${n}-round${part}.png`, { type: "image/png" }),
-      "competition_identity",
-      team.id,
-      ownerId,
-    );
-    stored.push(guardianId);
+    let guardianId = "";
+    if (guardianSig?.ok) {
+      guardianId = await storeTeamFile(
+        new File([guardianSig.bytes as BlobPart], `signature-guardian-member${n}-round${part}.png`, { type: "image/png" }),
+        "competition_identity",
+        team.id,
+        ownerId,
+      );
+      stored.push(guardianId);
+    }
     const studentId = await storeTeamFile(
       new File([studentSig.bytes as BlobPart], `signature-student-member${n}-round${part}.png`, { type: "image/png" }),
       "competition_identity",
@@ -108,16 +128,19 @@ export async function signConsent(_prev: ConsentState, formData: FormData): Prom
     );
     stored.push(studentId);
     entry = {
-      guardianName: parsed.data.guardianName,
-      relationship: parsed.data.relationship,
-      guardianPhone: parsed.data.guardianPhone,
-      guardianEmail: parsed.data.guardianEmail,
+      guardianName: guardian?.guardianName ?? "",
+      relationship: guardian?.relationship ?? "",
+      guardianPhone: guardian?.guardianPhone ?? "",
+      guardianEmail: guardian?.guardianEmail ?? "",
       studentName,
       agreed: true,
       signedAt: new Date().toISOString(),
       guardianSignatureId: guardianId,
       studentSignatureId: studentId,
       signedText: part === 1 ? loaded.settings.consentRound1Text : loaded.settings.consentRound2Text,
+      dateOfBirth: checked.data.dateOfBirth,
+      adult,
+      ...(checked.data.round2 ? { round2: checked.data.round2 } : {}),
     };
   } catch (error) {
     await softDelete(stored);

@@ -5,6 +5,7 @@ import type { CompetitionSettings } from "@/lib/competition/schema";
 import {
   CONSENT_STAGE,
   consentPartState,
+  formatDue,
   type ConsentPart,
   type ConsentPayload,
 } from "@/lib/competition/consent";
@@ -68,7 +69,7 @@ export function ConsentParts({
             ) : (
               <>
                 <Markdown source={text} />
-                {due ? <p className="text-sm font-semibold text-brand-deep">Please sign by {due}.</p> : null}
+                {due ? <p className="text-sm font-semibold text-brand-deep">Please sign by {formatDue(due)}.</p> : null}
                 {roster.map((name, i) => {
                   const entry = members[String(i + 1)];
                   return (
@@ -78,8 +79,8 @@ export function ConsentParts({
                       </p>
                       {entry ? (
                         <p className="mt-1 text-sm text-muted">
-                          <span aria-hidden="true">🔒 </span>Signed on {bangkokTimestamp(new Date(entry.signedAt))}. Guardian:{" "}
-                          {entry.guardianName}
+                          <span aria-hidden="true">🔒 </span>Signed on {bangkokTimestamp(new Date(entry.signedAt))}.{" "}
+                          {entry.adult ? "Signed alone (18 or older)." : `Guardian: ${entry.guardianName}`}
                         </p>
                       ) : (
                         <div className="mt-3">

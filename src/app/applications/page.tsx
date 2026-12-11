@@ -7,7 +7,7 @@ import { draftNames } from "@/lib/applicant/draft-files";
 import { parseDraft } from "@/lib/applicant/rules";
 import { startApplication } from "@/lib/actions/applicant";
 import { availability } from "@/lib/competition/server";
-import { CONSENT_STAGE, consentPartState, consentStatus, type ConsentPart } from "@/lib/competition/consent";
+import { CONSENT_STAGE, consentPartState, consentStatus, formatDue, type ConsentPart } from "@/lib/competition/consent";
 import { Dashboard, type RecordView } from "./dashboard";
 
 export const metadata = { title: "My application · KMIDS Hackathon 2027", robots: { index: false } };
@@ -37,13 +37,14 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
     const confirmed=team?.submissions.find(s=>s.stage==="H")?.status==="final";
     const active=team && !["rejected","withdrawn"].includes(team.registrationStatus);
     const consent=(part:ConsentPart)=>{
-      if(!team || !active || !wf || wf.workflow.status!=="published") return {open:false,locked:true,reason:"Submit your registration first to unlock this step.",signed:0,total:team?.memberCount??0};
+      if(!team || !active || !wf || wf.workflow.status!=="published") return {open:false,locked:true,reason:"Submit your registration first to unlock this step.",signed:0,total:team?.memberCount??0,due:""};
       const state=consentPartState(part,wf.settings,team);
       const row=team.submissions.find(s=>s.stage===CONSENT_STAGE[part]);
       const {signedCount}=consentStatus(row?.payload,team.memberCount);
       // Part 2 stays locked for teams that were not selected; anything else is just waiting.
       const locked=!state.open && part===2 && !team.finalist;
-      return {...state,locked,reason:locked?"Opens only if your team is selected for the final.":state.reason,signed:signedCount,total:team.memberCount};
+      return {...state,locked,reason:locked?"Opens only if your team is selected for the final.":state.reason,signed:signedCount,total:team.memberCount,
+        due:formatDue(part===1?wf.settings.consentRound1Due:wf.settings.consentRound2Due)};
     };
     return {id:app.id, track:wf?.workflow.track??"external", open, status:app.status,
       teamName:team?.teamName || answers["c_E-A04"] || answers["c_I-A03"] || "",
