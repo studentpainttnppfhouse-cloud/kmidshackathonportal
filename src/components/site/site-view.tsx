@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import "./site.css";
 import { renderMarkdown } from "@/lib/markdown";
 import { safeHref } from "@/lib/url";
@@ -67,8 +67,12 @@ export function Watermark({ text, className = "" }: { text: string; className?: 
  * component: the only client code is the top bar.
  */
 
-/** Homepage order. About sits near the bottom so people read the prompt and themes first. */
-const HOME_ORDER: Section["type"][] = ["hero", "stats", "themes", "tracks", "timeline", "prizes", "partners", "contact", "about"];
+/**
+ * Homepage order. About sits near the bottom so people read the prompt and
+ * themes first. "More information" follows About, and Contact ("Ready to
+ * build?") closes the page as the last call to action.
+ */
+const HOME_ORDER: Section["type"][] = ["hero", "stats", "themes", "tracks", "timeline", "prizes", "partners", "about", "contact"];
 const HOME_HIDDEN = new Set<Section["type"]>(["how", "judging", "faq"]);
 const homeRank = (t: Section["type"]) => {
   const i = HOME_ORDER.indexOf(t);
@@ -81,6 +85,27 @@ const NAV_GROUPS: { label: string; types: Section["type"][] }[] = [
   { label: "Timeline", types: ["timeline", "how"] },
   { label: "FAQ", types: ["faq", "contact"] },
 ];
+
+/** The sections the homepage shows, in homepage order. */
+export function homeSections(content: SiteContent, showHostedBy = SHOW_HOSTED_BY): Section[] {
+  return visibleSections(content)
+    .filter((s) => showHostedBy || s.type !== "partners")
+    // How, Judging and FAQ live on their own /info pages now.
+    .filter((s) => !HOME_HIDDEN.has(s.type))
+    .sort((a, b) => homeRank(a.type) - homeRank(b.type));
+}
+
+/**
+ * The top bar links. Used by the homepage and by the /info pages so both show
+ * the same links. On /info pass prefix "/" so each anchor points back to the
+ * homepage section ("/#about").
+ */
+export function buildNavLinks(sections: Section[], prefix = ""): SiteNavLink[] {
+  return NAV_GROUPS.flatMap(({ label, types }) => {
+    const type = types.find((t) => sections.some((s) => s.type === t));
+    return type ? [{ href: `${prefix}#${SECTION_ANCHOR[type]}`, label }] : [];
+  });
+}
 
 /** A picture, or a dashed placeholder that shows where one will go. */
 export function Slot({
@@ -333,7 +358,7 @@ export function Judging({ s }: { s: SectionOf<"judging"> }) {
     <section id={SECTION_ANCHOR.judging} className="kh-section kh-pale kh-judging">
       <div className="kh-wrap">
         <Heading intro={s.intro}>{s.heading}</Heading>
-        {s.items.length ? <JudgingChart items={s.items.map(({ title }) => ({ title, body: "" }))} /> : null}
+        {s.items.length ? <JudgingChart items={s.items.map(({ title, body }) => ({ title, body }))} /> : null}
       </div>
     </section>
   );
@@ -476,20 +501,17 @@ export function SiteView({
   content: SiteContent;
   preview?: boolean;
 }) {
-  const sections = visibleSections(content)
-    .filter((s) => SHOW_HOSTED_BY || s.type !== "partners")
-    // How, Judging and FAQ live on their own /info pages now.
-    .filter((s) => !HOME_HIDDEN.has(s.type))
-    .sort((a, b) => homeRank(a.type) - homeRank(b.type));
+  const sections = homeSections(content);
   const hero = sections.find((s): s is SectionOf<"hero"> => s.type === "hero");
   const externalCta = hero?.externalCta || "Register: other schools";
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
-  const links: SiteNavLink[] = NAV_GROUPS.flatMap(({ label, types }) => {
-    const type = types.find((t) => sections.some((s) => s.type === t));
-    return type ? [{ href: `#${SECTION_ANCHOR[type]}`, label }] : [];
-  });
+  const links = buildNavLinks(sections);
   const registerHref = "/applications";
+  // Where "More information" goes: after About, else before Contact, else last.
+  const moreInfoAfter: Section["type"] | null = sections.some((s) => s.type === "about")
+    ? "about"
+    : (sections.find((s, i) => sections[i + 1]?.type === "contact")?.type ?? null);
 
   const render = (s: Section): ReactNode => {
     switch (s.type) {
@@ -532,11 +554,21 @@ export function SiteView({
       />
       <main id="kh-main">
         {sections.map((section) => (
-          <div key={section.id}>{render(section)}</div>
+          <Fragment key={section.id}>
+            <div>{render(section)}</div>
+            {/* "More information" sits right after About, before the closing contact block. */}
+            {section.type === moreInfoAfter ? (
+              <div>
+                <MoreInfo />
+              </div>
+            ) : null}
+          </Fragment>
         ))}
-        <div>
-          <MoreInfo />
-        </div>
+        {moreInfoAfter === null ? (
+          <div>
+            <MoreInfo />
+          </div>
+        ) : null}
       </main>
       <Footer rulesUrl={rulesUrl} />
       {preview ? <p className="kh-ribbon">Draft preview</p> : null}

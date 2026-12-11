@@ -14,7 +14,7 @@
 /* ------------------------------------------------------------ readability */
 
 .kh-site .kh-section {
-  padding: clamp(56px, 7vw, 96px) 0;
+  padding: var(--kh-section-y) 0;
 }
 .kh-site .kh-h2 {
   font-size: clamp(40px, 6.4vw, 80px);
@@ -68,7 +68,6 @@
 .kh-site .kh-stat-box,
 .kh-site .kh-car,
 .kh-site .kh-more-card,
-.kh-site .kh-mail-list > li,
 .kh-site .kh-logos > li,
 .kh-site .kh-jc,
 .kh-site .kh-faq details,
@@ -886,4 +885,166 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--kh-card-link);
+}
+
+
+/* =====================================================================
+   Design and accessibility pass (homepage).
+   ===================================================================== */
+
+/* ---- phone: left-aligned intro paragraphs, one section padding token ---- */
+@media (max-width: 640px) {
+  .kh-site .kh-section:not(.kh-how) > .kh-wrap > .kh-lead,
+  .kh-site .kh-contact .kh-wrap,
+  .kh-site .kh-contact .kh-lead,
+  .kh-site .kh-about .kh-prose {
+    text-align: left;
+  }
+  .kh-site .kh-section > .kh-wrap > .kh-h2,
+  .kh-site .kh-contact .kh-h2,
+  .kh-site .kh-more-title {
+    text-align: left;
+  }
+  .kh-site .kh-contact .kh-wrap {
+    align-items: stretch;
+  }
+  .kh-site .kh-contact .kh-mail-list > li {
+    align-items: flex-start;
+  }
+  .kh-site .kh-contact .kh-mail-list,
+  .kh-site .kh-contact .kh-actions {
+    justify-items: start;
+    justify-content: flex-start;
+  }
+  .kh-site .kh-contact .kh-actions .kh-pill {
+    width: 100%;
+  }
+  .kh-site main > div > section.kh-about,
+  .kh-site main > div > section.kh-tl,
+  .kh-site main > div > section.kh-stats-band {
+    padding-top: var(--kh-section-y);
+    padding-bottom: var(--kh-section-y);
+  }
+  .kh-site .kh-more {
+    padding: var(--kh-section-y) 0;
+  }
+}
+
+/* ---- contrast ---- */
+.kh-site .kh-car-count {
+  font-size: 14px;
+  color: #ffe0eb;
+}
+.kh-site .kh-car-body {
+  color: #e4e8f5;
+}
+.kh-site .kh-award-value {
+  color: var(--kh-gold-dark);
+  font-weight: 800;
+}
+/* Pink buttons: white text, never navy on pink. */
+.kh-site .kh-track-cta .kh-pill,
+.kh-site .kh-actions .kh-pill,
+.kh-site .kh-track-panel .kh-pill {
+  color: #fff;
+  background: var(--kh-pink-btn);
+  border-color: var(--kh-pink-btn);
+}
+.kh-site .kh-track-cta .kh-pill:hover,
+.kh-site .kh-actions .kh-pill:hover,
+.kh-site .kh-track-panel .kh-pill:hover {
+  background: var(--kh-pink-btn-hover);
+  border-color: var(--kh-pink-btn-hover);
+}
+
+/* ---- registration card: full-width CTA, on phone and desktop ---- */
+.kh-site .kh-track-cta {
+  justify-content: stretch;
+  margin-top: 24px;
+}
+.kh-site .kh-track-cta .kh-pill {
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+/* ---- carousel dots: small dot, 44px hit area ---- */
+.kh-site .kh-car-dots {
+  gap: 0;
+}
+.kh-site .kh-car-dot {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- timeline: readable dates, labelled toggle buttons ---- */
+.kh-site .kh-zz-date {
+  font-family: var(--f-sans, var(--kh-ui));
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.kh-site .kh-zz-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.kh-site .kh-zz-card:hover .kh-zz-more {
+  background: rgba(255, 255, 255, 0.1);
+}
+.kh-site .kh-zz-item[data-open="true"] .kh-zz-card:hover .kh-zz-more {
+  background: rgba(27, 35, 64, 0.08);
+}
+
+/* ---- section watermarks (TIMELINE, ABOUT): faint, behind, clipped by the section ---- */
+.kh-site main > div > section.kh-about,
+.kh-site main > div > section.kh-tl {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.kh-site .kh-about-mark {
+  z-index: -1;
+  opacity: 0.07;
+}
+.kh-site .kh-tl-mark {
+  z-index: -1;
+  opacity: 0.09;
+}
+.kh-site .kh-about-wrap,
+.kh-site .kh-tl-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- podium labels: 12px minimum ---- */
+.kh-site .kh-pod-name {
+  font-size: clamp(12px, 1.5vw, 14px);
+  letter-spacing: 0.03em;
+}
+.kh-site .kh-pod-value {
+  font-size: max(12px, clamp(0.8rem, 3.45vw, 1.6rem));
+}
+.kh-site .kh-pod-body {
+  font-size: max(12px, 14px);
+}
+
+/* ---- more information cards ---- */
+.kh-site .kh-more-go {
+  font-size: 13px;
+}
+.kh-site .kh-more-card {
+  min-height: 44px;
+}
+.kh-site .kh-stat-box .kh-stat-label {
+  font-size: max(12px, 13px);
 }

@@ -54,7 +54,7 @@ export function TimelineZigzag({ items }: { items: ZigzagItem[] }) {
                 {item.body || "More details will be announced here."}
               </span>
               <span className="kh-zz-more" aria-hidden="true">
-                {isOpen ? "Less" : "Details"}
+                {isOpen ? "Hide details" : "Details"}
               </span>
             </button>
           </li>

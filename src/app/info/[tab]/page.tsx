@@ -6,7 +6,7 @@ import { DEFAULT_CONTENT, visibleSections, type SectionOf } from "@/lib/site/con
 import { safeHref } from "@/lib/url";
 import { loadPublished } from "@/lib/site/server";
 import { SiteNav } from "@/components/site/site-nav";
-import { About, Faq, How, Judging } from "@/components/site/site-view";
+import { About, Faq, How, Judging, buildNavLinks, homeSections } from "@/components/site/site-view";
 import { fontVars } from "@/components/site/hero-fonts";
 import { INFO_TABS, isInfoSlug } from "@/components/site/info/tabs";
 import "@/components/site/site.css";
@@ -33,6 +33,8 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
   const sections = visibleSections(content);
   const rulesUrl = content.meta.rulesUrl ? (safeHref(content.meta.rulesUrl) ?? "/rules") : "/rules";
 
+  const navLinks = buildNavLinks(homeSections(content), "/");
+  const current = INFO_TABS.find((t) => t.slug === tab);
   const index = INFO_TABS.findIndex((t) => t.slug === tab);
   const prev = index > 0 ? INFO_TABS[index - 1] : null;
   const next = index < INFO_TABS.length - 1 ? INFO_TABS[index + 1] : null;
@@ -58,14 +60,15 @@ export default async function InfoPage({ params }: { params: Promise<{ tab: stri
         <a className="kh-skip" href="#kh-main">
           Skip to content
         </a>
-        <SiteNav links={[]} registerHref="/applications" floating={false} />
+        <SiteNav links={navLinks} registerHref="/applications" floating={false} />
         <main id="kh-main" className="kh-info-main">
           <header className="kh-info-head">
             <div className="kh-wrap">
               <Link className="kh-info-back" href="/">
                 <span aria-hidden="true">&larr;</span> Back to home
               </Link>
-              <h1 className="kh-display kh-info-title">Information</h1>
+              <p className="kh-info-eyebrow">Information</p>
+              <h1 className="kh-info-title">{current?.label}</h1>
               <nav className="kh-info-tabs" aria-label="Information pages">
                 <ul>
                   {INFO_TABS.map((t) => (

@@ -107,6 +107,19 @@ export function JudgingChart({ items }: { items: Criterion[] }) {
 
   return (
     <div className="kh-jc">
+      {/* Phones: a plain list replaces the bars. CSS shows one or the other. */}
+      <ol className="kh-jc-list" aria-label="Judging criteria, by weight">
+        {parsed.map((p, i) => (
+          <li key={i} className="kh-jc-list-item">
+            <p className="kh-jc-list-title">
+              {p.weight !== null ? <span className="kh-jc-list-pct">{p.weight}%</span> : null}
+              {p.weight !== null ? <span aria-hidden="true"> · </span> : null}
+              <span>{p.name}</span>
+            </p>
+            {p.body ? <p className="kh-jc-list-body">{p.body}</p> : null}
+          </li>
+        ))}
+      </ol>
       <div className="kh-jc-chart" role="tablist" aria-label="Judging criteria, by weight">
         {parsed.map((p, i) => {
           const on = i === selected;

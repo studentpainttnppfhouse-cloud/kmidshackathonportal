@@ -2690,3 +2690,192 @@ html:has(.kh-site) {
   letter-spacing: normal;
 }
 .kh-award-value { color: #ffdc72; }
+
+/* =====================================================================
+   Design and accessibility pass. Loaded last, so it wins ties.
+   Tap targets 44px, contrast 4.5:1 for body text, plain contact block,
+   judging list on phones, calmer footer.
+   ===================================================================== */
+
+.kh-site {
+  --kh-section-y: clamp(56px, 7vw, 96px);
+  --kh-gold-dark: #765a00; /* dark gold, 5.4:1 on cream */
+}
+@media (max-width: 640px) {
+  .kh-site {
+    --kh-section-y: 56px;
+  }
+}
+.kh-site .kh-section {
+  padding: var(--kh-section-y) 0;
+}
+
+/* Nav links: 44px tall hit area, underline stays close to the text. */
+.kh-site .kh-nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+}
+.kh-site .kh-nav-links a::after {
+  left: 2px;
+  right: 2px;
+  bottom: 7px;
+}
+.kh-site .kh-mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Contact block: plain text labels and links, no boxes. */
+.kh-site .kh-mail-list {
+  gap: 18px;
+}
+.kh-site .kh-mail-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+}
+.kh-site .kh-mail-list span {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  font-size: 15px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--kh-muted);
+}
+.kh-site .kh-mail-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline-offset: 2px;
+  font-size: 18px;
+  color: var(--kh-link);
+}
+.kh-site .kh-mail-list a:focus-visible {
+  outline: 2px solid var(--kh-focus);
+}
+
+/* Footer: links get a 44px target, small text stays at 12px or more. */
+.kh-site .kh-footer {
+  font-size: 16px;
+}
+.kh-site .kh-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+.kh-site .kh-footer ul {
+  gap: 0 20px;
+}
+.kh-site .kh-footer-meta {
+  font-size: 14px;
+}
+.kh-site .kh-footer .kh-footer-admin {
+  gap: 0 20px;
+}
+.kh-site .kh-footer .kh-footer-admin a {
+  font-size: 14px;
+}
+
+/* The floating back-to-top button (site-wide chrome) gets a 44px target on these pages. */
+body:has(.kh-site) .hs-back-to-top {
+  width: 44px;
+  height: 44px;
+}
+
+/* Judging chart. Captions use the card's own muted ink, not pale pink on cream. */
+.kh-site .kh-jc-detail-weight {
+  color: var(--kh-card-muted);
+  font-size: 14px;
+}
+.kh-site .kh-jc-detail-count {
+  color: var(--kh-card-muted);
+}
+.kh-site .kh-jc-list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 599px) {
+  .kh-site .kh-jc-chart,
+  .kh-site .kh-jc-detail {
+    display: none;
+  }
+  .kh-site .kh-jc {
+    padding: 8px 20px;
+  }
+  .kh-site .kh-jc-list {
+    display: block;
+  }
+  .kh-site .kh-jc-list-item {
+    padding: 16px 0;
+    border-top: 1px solid rgba(27, 35, 64, 0.18);
+  }
+  .kh-site .kh-jc-list-item:first-child {
+    border-top: 0;
+  }
+  .kh-site .kh-jc-list-title {
+    margin: 0;
+    font-family: var(--f-sans, var(--kh-ui));
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--kh-card-text);
+  }
+  .kh-site .kh-jc-list-pct {
+    color: #b02a5e;
+  }
+  .kh-site .kh-jc-list-body {
+    margin: 4px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--kh-card-muted);
+  }
+}
+
+/* More 44px targets: logo link, inline text links, short nav and footer words. */
+.kh-site .kh-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.kh-site .kh-about .kh-rules-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.kh-site .kh-nav-links a,
+.kh-site .kh-footer a {
+  min-width: 44px;
+  justify-content: center;
+}
+body:has(.kh-site) .hs-cookie .hs-cookie-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+body:has(.kh-site) .hs-cookie .hs-cookie-accept {
+  min-height: 44px;
+  min-width: 56px;
+}
+body:has(.kh-site) .hs-cookie {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.kh-site .kh-footer a {
+  justify-content: flex-start;
+}
