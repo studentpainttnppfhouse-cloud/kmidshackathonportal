@@ -87,12 +87,14 @@ export function Hero3D({
   const apiRef = useRef<SceneApi | null>(null);
   const kickRef = useRef<() => void>(() => {});
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   // Date and place come from the hero facts in the site content.
   const when = factValue(facts, /final|date|when/i);
   const where = factValue(facts, /where|place|venue/i);
 
   const onReady = useCallback((api: SceneApi) => {
     apiRef.current = api;
+    setReady(true);
     kickRef.current();
   }, []);
   const onFail = useCallback(() => setFailed(true), []);
@@ -191,11 +193,15 @@ export function Hero3D({
   }, []);
 
   return (
-    <section ref={rootRef} className="h3d" aria-label="Introduction" style={fontVars as CSSProperties} data-end="false" data-top="true" data-fallback={failed}>
+    <section ref={rootRef} className="h3d" aria-label="Introduction" style={fontVars as CSSProperties} data-end="false" data-top="true" data-fallback={failed} data-ready={ready || failed}>
       <div className="h3d-sticky" ref={stickyRef}>
         <div className="h3d-stage">
           <div className="h3d-bg" aria-hidden="true" />
           {failed ? null : <HeroScene fonts={FONT_STACK} onReady={onReady} onFail={onFail} />}
+          <div className="h3d-loading" role="status" aria-live="polite">
+            <span className="h3d-spinner" aria-hidden="true" />
+            <span>{ready || failed ? "" : "Loading 3D"}</span>
+          </div>
           <div className="h3d-vignette" aria-hidden="true" />
           <Grain />
 

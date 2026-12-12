@@ -6,7 +6,7 @@ import { loadTrackWorkflow } from "@/lib/applicant/workflow";
 import { draftNames } from "@/lib/applicant/draft-files";
 import { parseDraft } from "@/lib/applicant/rules";
 import { startApplication } from "@/lib/actions/applicant";
-import { availability } from "@/lib/competition/server";
+import { availability, loadPublicWorkflow } from "@/lib/competition/server";
 import { CONSENT_STAGE, consentPartState, consentStatus, formatDue, type ConsentPart } from "@/lib/competition/consent";
 import { Dashboard, type RecordView } from "./dashboard";
 
@@ -24,8 +24,21 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
     db.applicantApplication.findMany({ where: {accountId:user.id}, orderBy: [{submittedAt:"desc"},{createdAt:"asc"}] }),
     loadTrackWorkflow("internal"), loadTrackWorkflow("external"),
   ]);
-  const records = await Promise.all(apps.map(async (app):Promise<RecordView> => {
-    const wf = app.workflowId === internal?.workflow.id ? internal : external;
+  // Each application keeps the track it was started on. Load that exact
+  // workflow by id instead of guessing from the two current track forms, which
+  // showed an internal team as external whenever the internal form did not load.
+  const own = new Map<string, Awaited<ReturnType<typeof loadPublicWorkflow>>>();
+  for (const id of new Set(apps.map(a => a.workflowId))) {
+    if (id === internal?.workflow.id) own.set(id, internal);
+    else if (id === external?.workflow.id) own.set(id, external);
+    else {
+      const row = await db.competitionWorkflow.findUnique({ where: { id }, select: { formId: true } });
+      own.set(id, row ? await loadPublicWorkflow(row.formId) : null);
+    }
+  }
+  const records = await Promise.all(apps.map(async (app):Promise<RecordView|null> => {
+    const wf = own.get(app.workflowId) ?? null;
+    if (!wf) return null;
     const [team,files] = await Promise.all([
       app.teamId ? db.competitionTeam.findUnique({where:{id:app.teamId},select:{
         teamName:true,teamCode:true,paymentStatus:true,registrationStatus:true,memberCount:true,finalist:true,
@@ -48,7 +61,7 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
       return {...state,locked,reason:locked?"Opens only if your team is selected for the final.":state.reason,signed:signedCount,total:team.memberCount,
         due:formatDue(part===1?wf.settings.consentRound1Due:wf.settings.consentRound2Due)};
     };
-    return {id:app.id, track:wf?.workflow.track??"external", open, status:app.status,
+    return {id:app.id, track:wf.workflow.track, open, status:app.status,
       teamName:team?.teamName || answers["c_E-A04"] || answers["c_I-A03"] || "",
       code:team?.teamCode, registration:team?.registrationStatus, payment:team?.paymentStatus,
       members:team?.memberCount || Number(answers["c_E-A05"] || answers["c_I-A04"] || 0),
@@ -60,7 +73,7 @@ export default async function ApplicationsPage({searchParams}: {searchParams: Pr
       canConfirm:!!(active && round && announced && team?.finalist && wf?.workflow.stageHActive && !confirmed && finalistWindow() === "open"),
     };
   }));
-  return <Dashboard name={user.name} email={user.email} records={records} selected={selected} start={startApplication}
+  return <Dashboard name={user.name} email={user.email} records={records.filter((r):r is RecordView=>r!==null)} hasApplication={apps.length>0} selected={selected} start={startApplication}
     internalOpen={!!internal && availability(internal.workflow)==="open"}
     externalOpen={!!external && availability(external.workflow)==="open"}
     preconfirmed={selected==="internal" && kmids==="confirmed"}

@@ -5,7 +5,7 @@ import { TrackChooser } from "./track-chooser";
 type Track = "internal"|"external";
 export type RecordView = {id:string;track:Track;open:boolean;status:string;teamName:string;code?:string;registration?:string;payment?:string;members:number;ids:number;paid:boolean;round:boolean;final:string;canConfirm:boolean;consent1:ConsentView;consent2:ConsentView};
 export type ConsentView = {open:boolean;locked:boolean;reason:string;signed:number;total:number;due:string};
-type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>;preconfirmed?:boolean};
+type Props = {name:string;email:string;records:RecordView[];selected?:Track;internalOpen:boolean;externalOpen:boolean;notice?:string;start:(data:FormData)=>Promise<void>;preconfirmed?:boolean;hasApplication?:boolean};
 const dates = [
   ["11 Dec 2026", "Registration opens", "12:00 noon"],
   ["14 Feb 2027", "Registration & Round 1 close", "17:00"],
@@ -61,7 +61,7 @@ function Application({r}:{r:RecordView}){
     <p className="ad-promptlink"><Link className="ad-action" href={path+"?tab=prompt"}>Open the challenge prompt <span aria-hidden="true">→</span></Link></p>
   </section>;
 }
-export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start,preconfirmed=false}:Props) {
+export function Dashboard({name,email,records,selected,internalOpen,externalOpen,notice,start,preconfirmed=false,hasApplication=records.length>0}:Props) {
   return <>
     <div className="ad-heading"><div className="ad-kicker">KMIDS Hackathon 2027</div><h1>My application</h1></div>
     {notice && <p role="status" className="ad-notice">{notice}</p>}
@@ -71,7 +71,7 @@ export function Dashboard({name,email,records,selected,internalOpen,externalOpen
       <div><dt>Application number</dt><dd>{records[0]?applicationNumber(records[0].id):"Assigned when you start"}</dd></div>
     </dl>
     <div className="ad-grid"><div>
-      {records.length ? records.map(r=><Application key={r.id} r={r}/>) : <section className="ad-panel ad-choose">
+      {records.length ? records.map(r=><Application key={r.id} r={r}/>) : hasApplication ? <section className="ad-panel"><h2>Team registration</h2><p>Your application could not be loaded right now. Please reload the page in a moment.</p></section> : <section className="ad-panel ad-choose">
         <h2>Team registration</h2><p>One account can register one team. Choose your track, save your progress and return here to finish registration, then submit your Round 1 project.</p>
         <TrackChooser start={start} internalOpen={internalOpen} externalOpen={externalOpen} initial={selected ?? null} preconfirmed={preconfirmed}/>
       </section>}

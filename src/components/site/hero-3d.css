@@ -872,3 +872,47 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------- loading */
+/* The page scrolls freely while this shows; it never takes pointer events. */
+.h3d-canvas {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.h3d[data-ready="true"] .h3d-canvas {
+  opacity: 1;
+}
+.h3d-loading {
+  position: absolute;
+  left: 50%;
+  bottom: 18vh;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(18, 26, 54, 0.6);
+  color: var(--h3d-cream);
+  font: 700 13px/1 var(--f-label, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.h3d[data-ready="true"] .h3d-loading {
+  opacity: 0;
+}
+.h3d-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(239, 230, 210, 0.3);
+  border-top-color: var(--h3d-pink);
+  border-radius: 50%;
+  animation: h3d-spin 0.8s linear infinite;
+}
+@keyframes h3d-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
