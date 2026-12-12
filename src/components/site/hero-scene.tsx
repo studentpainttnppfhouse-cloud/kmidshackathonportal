@@ -921,12 +921,32 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Build the scene only once the page has painted and the browser is idle,
+    // so loading the 3D never blocks scrolling on phones or laptops.
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    const go = () => {
+      if (!cancelled) cleanup = build(canvas);
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const idle = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 1200 }) : window.setTimeout(go, 200);
+    return () => {
+      cancelled = true;
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      cleanup?.();
+    };
+    // The scene is built once; fonts and callbacks are read at mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function build(canvas: HTMLCanvasElement): (() => void) | undefined {
     const stage = canvas.parentElement as HTMLElement;
     const lite = window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
 
     let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+      renderer = new WebGLRenderer({ canvas, antialias: !lite, alpha: false, powerPreference: lite ? "default" : "high-performance" });
     } catch {
       cb.current.onFail();
       return;
@@ -943,7 +963,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
 
     const scene = new Scene();
     const pmrem = new PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), lite ? 0.08 : 0.04);
     scene.environment = envRT.texture;
     scene.environmentIntensity = 0.55;
     pmrem.dispose();
@@ -978,7 +998,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     const key = new DirectionalLight(0xffe6c4, 2.6);
     key.position.set(-4.5, 8, 6.5);
     key.castShadow = true;
-    key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
+    key.shadow.mapSize.set(lite ? 512 : 1024, lite ? 512 : 1024);
     Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -3, near: 1, far: 25 });
     key.shadow.bias = -0.0003;
     key.shadow.normalBias = 0.02;
@@ -1065,7 +1085,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     rig.updateMatrixWorld(true);
     key.shadow.camera.updateProjectionMatrix();
 
-    const floaters = buildFloaters(lite ? 18 : 34, glow.blue, ecgTexture());
+    const floaters = buildFloaters(lite ? 10 : 22, glow.blue, ecgTexture());
     scene.add(floaters.group);
     renderer.shadowMap.needsUpdate = true;
 
@@ -1115,7 +1135,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
       width = Math.max(1, stage.clientWidth);
       height = Math.max(1, stage.clientHeight);
       aspect = width / height;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.5));
       renderer.setSize(width, height, false);
       camera.aspect = aspect;
       computeShots();
@@ -1268,7 +1288,12 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
     ro.observe(stage);
     resize();
     void loadFonts();
-    cb.current.onReady({ render: (p, t) => render(p, t) });
+    // Compile shaders in the background where supported, then show the scene.
+    const ready = () => {
+      if (!disposed) cb.current.onReady({ render: (p, t) => render(p, t) });
+    };
+    if (typeof renderer.compileAsync === "function") renderer.compileAsync(scene, camera).then(ready, ready);
+    else ready();
 
     return () => {
       disposed = true;
@@ -1290,9 +1315,7 @@ export default function HeroScene({ fonts, onReady, onFail }: Props) {
       envRT.dispose();
       renderer.dispose();
     };
-    // The scene is built once; fonts and callbacks are read at mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }
 
   return <canvas ref={canvasRef} className="h3d-canvas" aria-hidden="true" />;
 }
