@@ -22,6 +22,7 @@ import { joinLinkStatus } from "@/lib/join-links";
 import { Avatar, Banner, Card, EmptyState, PageHeader, SectionTitle, Stat } from "@/components/ui";
 import { formatDateLong, timeAgo } from "@/lib/dates";
 import { guardPage } from "@/lib/page-guard";
+import { ResetRegistrations } from "@/components/reset-registrations";
 
 export const metadata: Metadata = { title: "Admin" };
 export const dynamic = "force-dynamic";
@@ -63,6 +64,10 @@ export default async function AdminPage() {
   ]);
 
   const eventVisible = settings[SETTING_KEYS.eventPanel] === "1";
+  const teamCounts = owner
+    ? await db.competitionTeam.groupBy({ by: ["track"], _count: { _all: true } })
+    : [];
+  const teamsOn = (track: string) => teamCounts.find((t) => t.track === track)?._count._all ?? 0;
 
   const lockedOut = users.filter((u) => u.lockedUntil && u.lockedUntil.getTime() > Date.now());
   const recycleBin = deletedCounts.reduce((a, b) => a + b, 0);
@@ -347,6 +352,13 @@ export default async function AdminPage() {
               Audit log
             </Link>
           </div>
+        </Card>
+      ) : null}
+
+      {owner ? (
+        <Card>
+          <SectionTitle>Reset registrations</SectionTitle>
+          <ResetRegistrations internal={teamsOn("internal")} external={teamsOn("external")} />
         </Card>
       ) : null}
     </div>
