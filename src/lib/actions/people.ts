@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isStaffEmailBlocked, STAFF_BLOCK_MESSAGE } from "@/lib/staff-block";
 import { audit } from "@/lib/audit";
 import { requireViewer, isAdmin } from "@/lib/authorize";
 import { emailSchema, generateCode, hashCode, normalizeEmail, usernameSchema } from "@/lib/auth";
@@ -75,6 +76,7 @@ export async function addPerson(_prev: LinkState, formData: FormData): Promise<L
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  if (await isStaffEmailBlocked(d.email)) return { error: STAFF_BLOCK_MESSAGE };
 
   // Only the owner adds admins. An admin adding another admin for a mailbox
   // they control would be a lasting back door, which is exactly what the

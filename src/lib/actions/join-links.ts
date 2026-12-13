@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isStaffEmailBlocked, STAFF_BLOCK_MESSAGE } from "@/lib/staff-block";
 import { audit } from "@/lib/audit";
 import { assertCan, requireViewer } from "@/lib/authorize";
 import { emailSchema, generateCode, hashPassword, normalizeEmail, passwordSchema } from "@/lib/auth";
@@ -192,6 +193,7 @@ export async function useJoinLink(_prev: FormState, formData: FormData): Promise
   const parsedEmail = emailSchema.safeParse(formData.get("email") ?? "");
   if (!parsedEmail.success) return { error: parsedEmail.error.issues[0].message };
   const email = normalizeEmail(parsedEmail.data);
+  if (await isStaffEmailBlocked(email)) return { error: STAFF_BLOCK_MESSAGE };
 
   const link = await db.inviteLink.findUnique({ where: { code } });
   const status = joinLinkStatus(link);

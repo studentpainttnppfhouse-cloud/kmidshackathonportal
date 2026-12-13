@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { isStaffEmailBlocked, STAFF_BLOCK_MESSAGE } from "@/lib/staff-block";
 import { audit } from "@/lib/audit";
 import {
   activeFailedLogins,
@@ -205,6 +206,7 @@ export async function acceptInvite(_prev: FormState, formData: FormData): Promis
   if (!safeEqual(invite.code, code)) return { error: stale };
 
   const email = normalizeEmail(invite.email);
+  if (await isStaffEmailBlocked(email)) return { error: STAFF_BLOCK_MESSAGE };
   // Re-check the domain here too: an invite row is not a licence to skip it.
   const emailOk = emailSchema.safeParse(email);
   if (!emailOk.success) return { error: "This invite has an invalid email address on it." };

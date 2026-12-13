@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isStaffEmailBlocked, STAFF_BLOCK_MESSAGE } from "@/lib/staff-block";
 import { audit } from "@/lib/audit";
 import { assertCan, requireViewer, isAdmin } from "@/lib/authorize";
 import { emailSchema, generateCode } from "@/lib/auth";
@@ -71,6 +72,7 @@ export async function createInvite(
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  if (await isStaffEmailBlocked(d.email)) return { error: STAFF_BLOCK_MESSAGE };
 
   // Nobody hands out a tier above their own. Stated as an ordering rather than
   // a special case for T4, so a tier added later cannot be escalated into by an
