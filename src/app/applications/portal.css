@@ -95,8 +95,8 @@ body:has(.admissions){background:#efe6d2}
 .ap-page .ap-form.ad-panel{margin-top:0}
 @media(min-width:1024px){
   .ap-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
-  .ap-tabs{flex-direction:column;overflow:visible;border:0;margin:0;padding:0;gap:2px;position:sticky;top:16px}
-  .ap-tab{border-bottom:0;border-left:3px solid transparent;margin:0;padding:0 14px;border-radius:0 8px 8px 0}
+  .ap-tabs{min-width:0;flex-direction:column;overflow:visible;border:0;margin:0;padding:0;gap:2px;position:sticky;top:16px}
+  .ap-tab{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;border-bottom:0;border-left:3px solid transparent;margin:0;padding:11px 14px;border-radius:0 8px 8px 0}
   .ap-tab[aria-current]{border-left-color:var(--accent);background:var(--hs-surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 }
 @media(max-width:720px){.ap-card{border-radius:12px}}
