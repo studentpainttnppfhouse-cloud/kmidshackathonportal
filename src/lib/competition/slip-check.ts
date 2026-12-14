@@ -35,7 +35,7 @@ function result(status: SlipCheck["status"], summary: string, extra: Partial<Sli
   return { status, verdict: null, summary, reasons: [], extracted: null, model: "", checkedAt: new Date().toISOString(), ...extra };
 }
 
-async function readBytes(attachmentId: string): Promise<{ bytes: Buffer; mimeType: string } | string> {
+export async function readBytes(attachmentId: string): Promise<{ bytes: Buffer; mimeType: string } | string> {
   const file = await db.attachment.findUnique({
     where: { id: attachmentId },
     select: { mimeType: true, size: true, deletedAt: true, storage: true },

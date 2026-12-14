@@ -15,6 +15,7 @@ import {
   type CSection,
 } from "@/lib/competition/schema";
 import { formatBytes } from "@/lib/attachments";
+import { parseSlipQr } from "@/lib/competition/slip-qr-core";
 import { renderMarkdown } from "@/lib/markdown";
 import type { RegisterState, StageState } from "@/lib/actions/competition-public";
 import { InfoButtons, type InfoDocs } from "@/components/competition-info";
@@ -677,7 +678,9 @@ export function Field({ q, maxBytes, team, initialValue, savedFile, receiptLink,
             id={id}
             name={name}
             type={type}
-            defaultValue={initialValue}
+            // A number question with an expected value is the fixed fee: filled in and locked.
+            defaultValue={q.type === "number" && q.expect ? q.expect : initialValue}
+            readOnly={q.type === "number" && !!q.expect}
             aria-describedby={description}
             inputMode={q.type === "duration" ? "numeric" : undefined}
             placeholder={placeholder}
@@ -758,7 +761,7 @@ function ProofField({ q, id, name, maxBytes, savedFile, receiptLink }: {
         </div>
       ) : null}
       {method === "upload" ? (
-        <FilePicker id={id} name={name} maxBytes={maxBytes} savedFile={savedFile} />
+        <FilePicker id={id} name={name} maxBytes={maxBytes} savedFile={savedFile} readSlipQr />
       ) : (
         <input
           id={`${id}-link`}
@@ -780,8 +783,11 @@ function ProofField({ q, id, name, maxBytes, savedFile, receiptLink }: {
  * payment slip fit comfortably in one registration. HEIC is sent as it is:
  * most browsers cannot decode it, and the server accepts it.
  */
-function FilePicker({ id, name, maxBytes, savedFile }: { id: string; name: string; maxBytes: number; savedFile?: string }) {
+function FilePicker({ id, name, maxBytes, savedFile, readSlipQr }: {
+  id: string; name: string; maxBytes: number; savedFile?: string; readSlipQr?: boolean;
+}) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [qrNote, setQrNote] = useState("");
   const [file, setFile] = useState<{ name: string; size: number; preview: string | null } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -819,6 +825,11 @@ function FilePicker({ id, name, maxBytes, savedFile }: { id: string; name: strin
       preview: chosen.type.startsWith("image/") ? URL.createObjectURL(chosen) : null,
     });
     input.form?.dispatchEvent(new Event("change", { bubbles: true }));
+    if (readSlipQr) {
+      setQrNote("");
+      const note = await fillReferenceFromSlip(chosen, input.form).catch(() => "");
+      setQrNote(note);
+    }
   };
 
   return (
@@ -849,6 +860,11 @@ function FilePicker({ id, name, maxBytes, savedFile }: { id: string; name: strin
         onChange={onChange}
       />
       {busy ? <p className="mt-1.5 text-xs text-faint">Making the photo smaller…</p> : null}
+      {qrNote ? (
+        <p role="status" className="mt-1.5 text-xs text-muted">
+          {qrNote}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-1.5 text-xs text-danger-strong">
           {error}
@@ -871,6 +887,43 @@ function FilePicker({ id, name, maxBytes, savedFile }: { id: string; name: strin
       ) : null}
     </div>
   );
+}
+
+/** The question the slip QR's transaction reference goes into. */
+const REFERENCE_QUESTION = "E-E05";
+
+/**
+ * Reads the QR on a bank slip in the browser (no upload, no AI) and puts its
+ * transaction reference into the reference question, if that is still empty.
+ * Returns a short line for the team. Staff see the full check later.
+ */
+async function fillReferenceFromSlip(file: File, form: HTMLFormElement | null): Promise<string> {
+  if (!file.type.startsWith("image/")) return "";
+  const { default: jsQR } = await import("jsqr");
+  const bitmap = await createImageBitmap(file);
+  let found = "";
+  for (const size of [1600, 1000, 2400]) {
+    const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) break;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    found = jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: "attemptBoth" })?.data ?? "";
+    if (found) break;
+  }
+  bitmap.close();
+  if (!found) return "We could not read a QR code on this slip. That is fine, staff will check it by hand.";
+  const qr = parseSlipQr(found);
+  if (!qr.slipFormat || !qr.checksumOk) return "The QR on this image is not a bank slip QR. Please upload the slip from your banking app.";
+  const field = form?.elements.namedItem(fieldName(REFERENCE_QUESTION));
+  if (field instanceof HTMLInputElement && !field.value.trim()) {
+    field.value = qr.transRef;
+    form?.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  return `Slip QR read: ${qr.bankName}, reference ${qr.transRef}.`;
 }
 
 async function shrinkImage(file: File): Promise<File> {

@@ -5,6 +5,7 @@ import { Feedback, SubmitButton } from "@/components/form-bits";
 import {
   deleteTeam,
   recheckSlip,
+  confirmPayment,
   issueTeamLink,
   recordArchive,
   reopenSubmission,
@@ -451,6 +452,21 @@ export function DeleteTeamForm({ teamId, teamCode }: { teamId: string; teamCode:
 }
 
 /** Staff: run the AI slip check again. */
+export function ConfirmPaymentForm({ teamId, note, verified }: { teamId: string; note: string; verified: boolean }) {
+  const [state, action] = useActionState(confirmPayment, initial);
+  if (verified) return <p className="text-sm font-semibold text-ok-strong">✓ Payment verified</p>;
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="teamId" value={teamId} />
+      <input type="hidden" name="note" value={note} />
+      <SubmitButton className="hs-btn hs-btn-primary px-3 py-1.5 text-xs" pendingLabel="Saving…">
+        Confirm payment successful
+      </SubmitButton>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
 export function RecheckSlipForm({ teamId, label }: { teamId: string; label: string }) {
   const [state, action] = useActionState(recheckSlip, initial);
   return (

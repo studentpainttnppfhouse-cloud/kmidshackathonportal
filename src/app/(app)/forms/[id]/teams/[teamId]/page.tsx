@@ -8,8 +8,9 @@ import { canCompetition } from "@/lib/policy";
 import { formatBytes } from "@/lib/attachments";
 import { bangkokTimestamp, loadWorkflow } from "@/lib/competition/server";
 import { expandSection, type CAnswers, type CSection } from "@/lib/competition/schema";
-import { ArchiveForm, DeleteTeamForm, IssueLinkForm, RecheckSlipForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
+import { ArchiveForm, ConfirmPaymentForm, DeleteTeamForm, IssueLinkForm, RecheckSlipForm, ReopenForm, ReviewForm } from "@/components/competition-admin-forms";
 import { loadSlipCheck } from "@/lib/competition/slip-check";
+import { runSlipQrCheck } from "@/lib/competition/slip-qr";
 import { Card, SectionTitle } from "@/components/ui";
 import { ResendConsentButton } from "@/components/competition-consent";
 import {
@@ -56,7 +57,8 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
   });
 
   const reg = team.registration as Stored;
-  const slip = team.track === "external" ? await loadSlipCheck(team.id) : null;
+  const [slip, qrCheck] =
+    team.track === "external" ? await Promise.all([loadSlipCheck(team.id), runSlipQrCheck(team.id)]) : [null, null];
   const { definition, workflow } = loaded;
 
   const answerList = (sections: CSection[], stored: Stored) => {
@@ -142,6 +144,71 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
           <p className="text-sm text-muted">You can read this registration but not change its status.</p>
         )}
       </Card>
+
+      {workflow.track === "external" ? (
+        <Card>
+          <SectionTitle>Payment slip QR check (no AI)</SectionTitle>
+          <p className="mb-3 text-xs text-faint">
+            Reads the QR code that Thai bank apps print on every transfer slip and checks its format and checksum. The QR
+            holds the sending bank and the transaction reference, not the amount, so still find this reference in the
+            school account before confirming.
+          </p>
+          {qrCheck ? (
+            <div className="space-y-2 text-sm">
+              <p className="font-semibold text-ink">
+                {qrCheck.verdict === "valid"
+                  ? "✓ Real bank slip QR"
+                  : qrCheck.verdict === "bad_checksum"
+                    ? "⚠ QR checksum is wrong (possible fake)"
+                    : qrCheck.verdict === "not_slip_qr"
+                      ? "⚠ Not a bank slip QR"
+                      : qrCheck.verdict === "no_qr"
+                        ? "⚠ No QR found"
+                        : "Not checked"}
+              </p>
+              <p className="text-muted">{qrCheck.summary}</p>
+              {qrCheck.qr?.slipFormat ? (
+                <dl className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-faint">Sending bank</dt>
+                  <dd className="text-ink">{qrCheck.qr.bankName}</dd>
+                  <dt className="text-faint">Transaction ref (QR)</dt>
+                  <dd className="font-mono text-ink">{qrCheck.qr.transRef}</dd>
+                  <dt className="text-faint">Ref the team typed</dt>
+                  <dd className="text-ink">
+                    {(reg.answers?.["E-E05"] as string | undefined) || "—"}
+                    {qrCheck.referenceMatches === true ? " ✓ matches" : qrCheck.referenceMatches === false ? " ✗ differs" : ""}
+                  </dd>
+                  <dt className="text-faint">Amount the team typed</dt>
+                  <dd className="text-ink">
+                    {(reg.answers?.["E-E02"] as string | undefined) || "—"} THB
+                    {qrCheck.amountMatches === true ? " ✓ equals the fee" : qrCheck.amountMatches === false ? " ✗ not the fee" : ""}
+                  </dd>
+                </dl>
+              ) : qrCheck.qr ? (
+                <p className="break-all font-mono text-xs text-faint">QR text: {qrCheck.qr.raw}</p>
+              ) : null}
+              {qrCheck.notes.length ? (
+                <ul className="list-disc space-y-0.5 pl-5 text-muted">
+                  {qrCheck.notes.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">The QR check could not run. Check the slip by hand.</p>
+          )}
+          {canCompetition(viewer, "review") ? (
+            <div className="mt-3">
+              <ConfirmPaymentForm
+                teamId={team.id}
+                verified={team.paymentStatus === "verified"}
+                note={qrCheck?.qr?.transRef ? `ref ${qrCheck.qr.transRef}` : ""}
+              />
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
 
       {workflow.track === "external" ? (
         <Card>
