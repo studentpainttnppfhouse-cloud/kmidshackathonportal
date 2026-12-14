@@ -767,3 +767,34 @@ export async function recheckSlip(_prev: AdminState, formData: FormData): Promis
   revalidatePath(`/forms/${team.workflow.formId}/teams/${team.id}`);
   return outcome.status === "done" ? { ok: "Checked." } : { error: outcome.summary };
 }
+
+/**
+ * One click from the slip QR card: mark an external team's payment as
+ * verified. Staff press it after checking the slip and the school account; the
+ * QR check itself never changes payment status.
+ */
+export async function confirmPayment(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  let viewer: Viewer;
+  try {
+    viewer = await guard("review");
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+  const teamId = String(formData.get("teamId") ?? "");
+  const team = await db.competitionTeam.findUnique({
+    where: { id: teamId },
+    select: { id: true, track: true, teamCode: true, paymentStatus: true, workflow: { select: { formId: true } } },
+  });
+  if (!team || team.track !== "external") return { error: "Only external teams pay a fee." };
+  if (team.paymentStatus === "verified") return { ok: "Payment is already verified." };
+  await db.competitionTeam.update({ where: { id: team.id }, data: { paymentStatus: "verified" } });
+  const note = String(formData.get("note") ?? "").slice(0, 200);
+  await audit(viewer.id, "competition.team.reviewed", {
+    type: "form",
+    id: team.workflow.formId,
+    detail: `${team.teamCode}: payment ${team.paymentStatus} → verified (confirmed from slip QR check${note ? `, ${note}` : ""})`,
+  });
+  refresh(team.workflow.formId);
+  revalidatePath(`/forms/${team.workflow.formId}/teams/${team.id}`);
+  return { ok: "Payment confirmed as successful." };
+}
